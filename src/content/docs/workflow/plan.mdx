@@ -68,7 +68,7 @@ Inside it:
 2. **Find the SPEC**, if you named one. If none matches, it stops instead of planning without it.
 3. **Pick the planner model.** On Opus or Fable the planner uses your model. Otherwise Claude asks: Opus (recommended), Fable, or your current model. The planner runs at your session's `/effort`, so a higher effort drafts a deeper plan.
 4. **Plan.** A planner sub-agent writes the folder.
-5. **Verify.** A script checks that every required file is there and that the orchestrator's instructions carry every step they need, word for word. For a SPEC's plan, it also checks that each task belongs to exactly one phase.
+5. **Verify.** A script checks that every required file is there and that the orchestrator's instructions carry every step they need, word for word. For a SPEC's plan, it also checks that each task belongs to exactly one phase. On every plan, it also flags two tasks in one phase that change the same file, a project-wide command such as lint in the acceptance criteria of a task that runs beside others, and a path a task names that does not exist and is not marked `(new)`, the mark for a file the task creates. The planner runs this check before it hands back the plan, and fixes each flag or explains under `## Audit notes` in `README.md` why it stays.
 6. **Plan review.** Reviewers check the plan before anything is built from it. See [The plan review](#the-plan-review).
 7. **Test stage.** Claude asks whether to run the [test stage](/workflow/test-stage/), which decides each task's tests, with **Run the test stage** recommended, or **Skip**.
 8. **Report.** A [cost line](/models-and-context/cost/#what-you-see), a note when you skipped the test stage, then the prompt:
@@ -99,9 +99,9 @@ Each of these lenses' findings has a clear yes-or-no answer against your code, s
 
 ### What you see
 
-Critical and major findings are printed as one list headed **Plan review**, each with its evidence and recommended fix, then one question: **Accept all as recommended** or **Revise**. Minor findings are applied without asking.
+Findings that call for the same fix are grouped into one item. Items with a critical or major finding are printed as one list headed **Plan review**, each with its evidence and recommended fix. Any flags the planner chose to keep (step 5) are listed too, then one question: **Accept all as recommended** or **Revise**. Items with only minor findings are applied without asking.
 
-A finding about one spot, such as a wrong contract, is fixed in the plan's files and noted under `## Audit notes` in `README.md`. A fix that removes or rewrites an acceptance criterion must say where each case it removed now lives, and a script checks it, as in the [SPEC review](/workflow/spec/#the-fixer). A finding that the task split itself is wrong sends the plan back to the planner, and the rewritten plan is verified again (step 5).
+A fix inside the plan's files, such as a wrong contract, goes to a Sonnet sub-agent, several at once, and is noted under `## Audit notes` in `README.md`. A fix that removes or rewrites an acceptance criterion must say where each case it removed now lives, and a script checks it, as in the [SPEC review](/workflow/spec/#the-fixer). A fix that changes the tasks or phases sends the plan back to the planner, at most once per review, and the rewritten plan is verified again (step 5) before the other fixes are applied.
 
 ## Execution
 
