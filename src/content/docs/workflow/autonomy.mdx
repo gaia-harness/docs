@@ -50,6 +50,8 @@ To park, Claude saves its place, pushes the branch, and comments on the pull req
 | An audit checkpoint | In an interactive session on that branch, send any message first. Then type the grant line from the pull request comment as the whole prompt. |
 | A merge waiting for you | Review the pull request and merge it. GAIA turned the merge back because `may_merge` is `false`, and it did not check the audit. |
 
+On `main`, or with no branch checked out, Claude cannot park a question or a write to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
+
 ## The decision log
 
 Every answer GAIA took for you, every audit unit it spent, and every merge it allowed goes into a log first, in `.gaia/local/protected/autonomy-log.jsonl`. Claude cannot edit it. Each entry has the time, session, branch, and the question header and option taken.
