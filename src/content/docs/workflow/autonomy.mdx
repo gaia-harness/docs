@@ -9,16 +9,16 @@ By default Claude stops and asks you whenever a decision is yours. The autonomy 
 
 The switch is one file, `.gaia/local/protected/autonomy.json` in your main checkout. Only you can write it, from your own terminal. GAIA keeps Claude from writing it, so don't ask Claude, don't type it in the Claude prompt, and don't use `!`. A prompt that a loop or a schedule sends to Claude looks the same as one you typed, so GAIA never reads the switch from one.
 
-From the root of your main checkout, this turns it on for 8 hours (change `8` for another length):
+From the root of your main checkout, this turns it on for 8 hours (change `8` for another length). It keeps any [usage line](#the-fields) already in the file:
 
 ```
-mkdir -p .gaia/local/protected && jq -n --argjson hours 8 '{enabled: true, expires_at: (now + $hours * 3600 | todate), may_merge: false, audit_extra_units_per_pr: 1, audit_units_pool: 3}' > .gaia/local/protected/autonomy.json
+f=.gaia/local/protected/autonomy.json && mkdir -p .gaia/local/protected && { [ -f "$f" ] || echo '{}' > "$f"; } && jq --argjson hours 8 '. + {enabled: true, expires_at: (now + $hours * 3600 | todate), may_merge: false, audit_extra_units_per_pr: 1, audit_units_pool: 3}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 ```
 
-To turn it off:
+To turn it off, keeping any usage line:
 
 ```
-rm -f .gaia/local/protected/autonomy.json
+f=.gaia/local/protected/autonomy.json && jq 'del(.enabled, .expires_at, .may_merge, .audit_extra_units_per_pr, .audit_units_pool)' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 ```
 
 The switch covers the whole checkout. While it is on, every session in your main checkout and in each of its [worktrees](/workflow/work-lifecycle/#isolation-policy) runs unattended, and each new session starts with a notice that says so, until when, and whether it may merge. Nothing counts the time down for you. When `expires_at` passes, the file reads as off. A missing, disabled, or malformed file reads as off too, for example one with an unknown field or a time in another format.
@@ -32,8 +32,16 @@ The switch covers the whole checkout. While it is on, every session in your main
 | `may_merge` | `true` lets an unattended run merge a pull request once the audit has cleared it. `false` stops it before every merge. |
 | `audit_extra_units_per_pr` | Optional. The most extra audit units one pull request may use. |
 | `audit_units_pool` | Optional. Audit units shared by every pull request while this file stands. |
+| `usage_line_five_hour` | Optional. The 5-hour [usage](/workflow/statusline/#usage-limits) percentage at which [`/gaia-next`](#run-it-in-a-loop) stops taking new jobs, a whole number from 1 to 100. Default `90`. |
+| `usage_line_seven_day` | Optional. The same for the 7-day usage. Default `90`. |
 
 Leave out either audit field and its budget is zero. The switch still works, and the run parks at the first audit checkpoint instead.
+
+The usage lines apply whether the switch is on or off, so they bound a loop you are watching too. A file that holds only usage lines reads as off. A line that is not a whole number from 1 to 100 reads as `90`. To set one (change the field name and the number):
+
+```
+f=.gaia/local/protected/autonomy.json && mkdir -p .gaia/local/protected && { [ -f "$f" ] || echo '{}' > "$f"; } && jq '.usage_line_five_hour = 80' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+```
 
 ## What an unattended run does
 
@@ -64,7 +72,7 @@ The [Code Audit Team](/workflow/code-audit-team/#the-branch-checkpoint) stops at
 
 Some checkpoints always wait for you, whatever the budget. These include the round limit, a finding that came back after it was fixed, a checkpoint after you accepted the remaining findings, and any case where the budget is empty. The `## Audit rounds` line of the pull request reports the units spent as `budget grants:`, apart from the rounds you granted (`human grants:`) and the ones GAIA continued on its own (`automatic grants:`).
 
-Rewriting the switch file starts a fresh budget.
+Rewriting the switch file starts a fresh budget, and so does changing a usage line.
 
 ## Merging
 
@@ -81,6 +89,8 @@ With `may_merge` set to `false`, GAIA turns back every `gh pr merge`, and the ru
 5. The top [tech-debt](/workflow/debt/) issue, the way `/gaia-debt` would pick it.
 
 When none is left that this run may take, it ends the loop. It also ends the loop once your session's context reaches the [red band](/models-and-context/token-efficiency/#context-bands). It then takes no new job, saves its place, and prints a prompt to paste after `/clear`. The prompt starts the loop again in a fresh session, and each job picks up from where it stopped. You can also type `/gaia-next` yourself to run the next job once.
+
+Before each job, `/gaia-next` also checks your session's 5-hour and 7-day usage against their [lines](#the-fields). When either is at or past its line, it takes no new job, so the loop stops between jobs instead of in the middle of one. An unattended run pauses on its own. With you there, Claude asks first and recommends the pause. A paused `/loop` starts again on its own a couple of minutes after that limit resets, as long as the session stays open. A single `/gaia-next` says when the limit resets and ends. A session with no usage figures of its own, such as a `claude -p` run, never pauses.
 
 With the switch off, a `/loop` still stops at each question and waits for your answer, so turn the switch on before you leave a loop running.
 
