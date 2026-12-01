@@ -72,7 +72,6 @@ Use the gaia wiki CLI to tell me why /gaia-wiki reports drift: run gaia wiki sta
 | `commit-classify --since <sha> [--json]` | Mark each commit since `<sha>` as `WORTHY` (worth a wiki update) or `SKIP`. |
 | `state-init <sha>` | Create `wiki/.state.json` (refuses if the file already exists). |
 | `state-bump <field> <value>` | Update one field in `wiki/.state.json`, keeping all the others. |
-| `log-prepend --sha <h> --decision <D> --reason "..."` | Prepend a decision line to `wiki/log.md`. |
 | `page-index [--json]` | List every wiki page with its frontmatter and wikilinks. |
 | `orphans [--json]` | Pages no other page links to. |
 | `near-collisions [--max-distance N]` | Page names in the same domain that differ by only a few characters (Levenshtein distance). |

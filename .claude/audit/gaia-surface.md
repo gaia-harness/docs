@@ -20,7 +20,7 @@ User-only commands set `disable-model-invocation` (`/gaia-init`, `/setup-gaia`, 
 
 spec-kit is gone: no `.specify/`, no `speckit.*` commands. The spec lifecycle lives in `.gaia/scripts/spec/`, `.gaia/templates/spec/` and `references/spec/`. Specs, plans and research live in the gitignored `.notebook/` at the main checkout.
 
-**Layer 4: bundled CLI** at `gaia/.gaia/cli/gaia` (ships): `scaffold`, `react-perf reduce`, `wiki` (state, commit-classify, state-init, state-bump, log-prepend, page-index, orphans, near-collisions, dead-paths, frontmatter, empty-sections, broken-links, chain), `fitness`, `labels sync`, `packages sync-settings`, `migrate-csf4` (2.3.0), `codify-ledger`, `codify-tally`, `update`, `update-deps`, `init`, `setup`, `sandbox`, `ping`, `residue-tally`, `residue-cursor`, `residue-record`. `gaia --help` is authoritative. The release namespace lives only in `.gaia/cli/gaia-maintainer` (contributor-only). CLI source (`.gaia/cli/src/`, `test-fixtures/`, configs) and `.gaia/cli/health/` are contributor-only.
+**Layer 4: bundled CLI** at `gaia/.gaia/cli/gaia` (ships): `scaffold`, `react-perf reduce`, `wiki` (state, commit-classify, state-init, state-bump, page-index, orphans, near-collisions, dead-paths, frontmatter, empty-sections, broken-links, chain), `fitness`, `labels sync`, `packages sync-settings`, `migrate-csf4` (2.3.0), `codify-ledger`, `codify-tally`, `update`, `update-deps`, `init`, `setup`, `sandbox`, `ping`, `residue-tally`, `residue-cursor`, `residue-record`. `gaia --help` is authoritative. The release namespace lives only in `.gaia/cli/gaia-maintainer` (contributor-only). CLI source (`.gaia/cli/src/`, `test-fixtures/`, configs) and `.gaia/cli/health/` are contributor-only.
 
 **Layer 5: supporting machinery**:
 
