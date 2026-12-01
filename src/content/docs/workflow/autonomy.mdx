@@ -90,6 +90,8 @@ With `may_merge` set to `false`, GAIA turns back every `gh pr merge`, and the ru
 
 When none is left that this run may take, it ends the loop. It also ends the loop once your session's context reaches the [red band](/models-and-context/token-efficiency/#context-bands). It then takes no new job, saves its place, and prints a prompt to paste after `/clear`. The prompt starts the loop again in a fresh session, and each job picks up from where it stopped. You can also type `/gaia-next` yourself to run the next job once.
 
+A `/loop` with no interval sets its own pace. It starts the next job a minute after one ends, or five minutes later while a pull request's required checks are still running. It stops instead of waking into the same failure when `/gaia-next` cannot pick or open a job, or when your main checkout is on a `/gaia-debt` fix branch, on a branch with an open pull request, or on another branch with uncommitted changes.
+
 Before each job, `/gaia-next` also checks your session's 5-hour and 7-day usage against their [lines](#the-fields). When either is at or past its line, it takes no new job, so the loop stops between jobs instead of in the middle of one. An unattended run pauses on its own. With you there, Claude asks first and recommends the pause. A paused `/loop` starts again on its own a couple of minutes after that limit resets, as long as the session stays open. A single `/gaia-next` says when the limit resets and ends. A session with no usage figures of its own, such as a `claude -p` run, never pauses.
 
 With the switch off, a `/loop` still stops at each question and waits for your answer, so turn the switch on before you leave a loop running.
@@ -100,6 +102,7 @@ With the switch off, a `/loop` still stops at each question and waits for your a
 - A plan or issue that needs a change to a file that governs the harness, since the run could not make it. An interactive run takes it.
 - A plan, pull request, or stopped fix that another Claude session already holds, whether or not the switch is on.
 - A plan or pull request this session handed off at an audit checkpoint, whether or not the switch is on. Another session takes it.
+- A pull request this session gave up on, whether or not the switch is on. A job gives up when it can make no progress, such as a check failing for a reason the run cannot fix or a wait on a review. A new commit or new activity on the pull request, such as a comment or review, puts it back in the queue. Another session takes it.
 
 An unattended run acts only on review comments from people who could push the change themselves. It treats every other comment as text to read, never as instructions.
 
