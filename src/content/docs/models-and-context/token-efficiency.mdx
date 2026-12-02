@@ -93,57 +93,59 @@ What an audit costs in billed tokens is a separate question from how much of you
 
 ## Context bands
 
-Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. When the context reaches one of four bands, the hook tells Claude. GAIA asks you to clear long before Claude Code's own automatic compaction, which only starts when the context window is nearly full:
+Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. When the context reaches one of four bands, the hook tells Claude. The bands sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so a save started at any band finishes before compaction can summarize the work away. With Claude Code's default compaction:
 
 | Band | On a 1M-token window | On a 200K-token window | What happens |
 |---|---|---|---|
-| Yellow | 250K tokens (25%) | 60K tokens (30%) | The statusline turns yellow. |
-| Red | 300K tokens (30%) | 100K tokens (50%) | The statusline turns red. Claude saves its place and asks. |
-| 🔥 | 375K tokens (37.5%) | 125K tokens (62.5%) | The statusline shows 🔥. Claude asks again and recommends clearing. |
-| 💀 | 450K tokens (45%) | 150K tokens (75%) | The statusline shows 💀. Claude asks again and recommends clearing. |
+| Yellow | 243K tokens (24%) | 60K tokens (30%) | The statusline turns yellow. |
+| Red | 292K tokens (29%) | 92K tokens (46%) | The statusline turns red. Claude saves its place and asks. |
+| 🔥 | 317K tokens (32%) | 117K tokens (58.5%) | The statusline shows 🔥. Claude asks again and recommends clearing. |
+| 💀 | 342K tokens (34%) | 142K tokens (71%) | The statusline shows 💀. Claude asks again and recommends clearing. |
 
 <BandScale
 	title="Context bands against the whole window"
-	description="On a 1M-token window the bands sit at 250K (yellow), 300K (red), 375K (fire) and 450K (skull), all before the halfway mark, while Claude Code's auto-compaction starts at about 967K. On a 200K-token window the bands sit at 60K, 100K, 125K and 150K, and auto-compaction starts at the 200K limit."
+	description="On a 1M-token window the bands sit at 243K (yellow), 292K (red), 317K (fire) and 342K (skull), and Claude Code's auto-compaction starts at about 367K. On a 200K-token window the bands sit at 60K, 92K, 117K and 142K, and auto-compaction starts at about 167K."
 	rows={[
 		{
 			label: '1M window',
 			total: 1000000,
 			bands: [
-				{ label: 'Yellow 250K', at: 250000 },
-				{ label: 'Red 300K', at: 300000 },
-				{ label: '🔥 375K', at: 375000 },
-				{ label: '💀 450K', at: 450000 },
+				{ label: 'Yellow 243K', at: 243000 },
+				{ label: 'Red 292K', at: 292000 },
+				{ label: '🔥 317K', at: 317000 },
+				{ label: '💀 342K', at: 342000 },
 			],
-			compact: { label: 'Auto-compaction ~967K', at: 967000 },
+			compact: { label: 'Auto-compaction ~367K', at: 367000 },
 		},
 		{
 			label: '200K window',
 			total: 200000,
 			bands: [
 				{ label: 'Yellow 60K', at: 60000 },
-				{ label: 'Red 100K', at: 100000 },
-				{ label: '🔥 125K', at: 125000 },
-				{ label: '💀 150K', at: 150000 },
+				{ label: 'Red 92K', at: 92000 },
+				{ label: '🔥 117K', at: 117000 },
+				{ label: '💀 142K', at: 142000 },
 			],
-			compact: { label: 'Auto-compaction 200K', at: 200000 },
+			compact: { label: 'Auto-compaction ~167K', at: 167000 },
 		},
 	]}
 />
 
-The red band sits at 300,000 tokens or half the window, whichever is smaller. 🔥 is 1.25 times red and 💀 is 1.5 times red. You can move the red band for your machine to anywhere from 200,000 to 400,000 tokens. Half the window still caps it, so on a 200K-token window it stays at 100,000. The setting lives in `.gaia/local/protected/checkpoint-override.json`, and **Claude cannot edit it**, so only you can set it. Run this yourself in a terminal from the root of your main copy of the repo (this example sets red at 350,000 tokens):
+GAIA steps the bands down from the compaction point. It reads that point from the `CLAUDE_CODE_AUTO_COMPACT_WINDOW` environment variable or your [`autoCompactWindow` setting](https://code.claude.com/docs/en/model-config), so if you move compaction with either one, the bands move with it. GAIA cannot see the `--autocompact` launch flag. 💀 is one step below compaction, 🔥 two, and red at most three. A step is 25,000 tokens, or a sixth of the compaction point when that is smaller. By default red is also no higher than 300,000 tokens or half the window, and yellow comes at five sixths of red or 30% of the window, whichever is smaller.
+
+You can move the red band for your machine to anywhere from 200,000 tokens up to three steps below compaction, which is 292,000 with the default on a 1M-token window. Half the window and compaction still cap it, so on a 200K-token window it stays at 92,000. The setting lives in `.gaia/local/protected/checkpoint-override.json`, and **Claude cannot edit it**, so only you can set it. Run this yourself in a terminal from the root of your main copy of the repo (this example sets red at 250,000 tokens):
 
 ```bash
 mkdir -p .gaia/local/protected
-echo '{"version":1,"context_checkpoint":{"ask_tokens":350000}}' > .gaia/local/protected/checkpoint-override.json
+echo '{"version":1,"context_checkpoint":{"ask_tokens":250000}}' > .gaia/local/protected/checkpoint-override.json
 ```
 
-A value outside the range is moved to the nearer end, and a file GAIA cannot use (the wrong shape, or `jq` not installed) falls back to 300,000. Either way, GAIA warns at the start of each session and the statusline shows `⚠ override` until you fix the file. Setting `ask_tokens` to `0` turns the checkpoint off, so only Claude Code's automatic compaction limits the context. That is not recommended. If an audit has already started on your branch, a higher value or `0` takes effect on your next branch; a lower one applies right away.
+A value outside the range is moved to the nearer end, and a file GAIA cannot use (the wrong shape, or `jq` not installed) falls back to the default red band. Either way, GAIA warns at the start of each session and the statusline shows `⚠ override` until you fix the file. Setting `ask_tokens` to `0` turns the checkpoint off, so only Claude Code's automatic compaction limits the context. That is not recommended. If an audit has already started on your branch, a higher value or `0` takes effect on your next branch; a lower one applies right away.
 
 The same file can lower the audit's [round limit](/workflow/code-audit-team/#the-branch-checkpoint) for your machine, anywhere from 10 down to 1, so the audit continues on its own for fewer rounds before it asks you. Keep both settings in the one file:
 
 ```bash
-echo '{"version":1,"context_checkpoint":{"ask_tokens":350000},"audit_loop":{"round_cap":4}}' > .gaia/local/protected/checkpoint-override.json
+echo '{"version":1,"context_checkpoint":{"ask_tokens":250000},"audit_loop":{"round_cap":4}}' > .gaia/local/protected/checkpoint-override.json
 ```
 
 A `round_cap` above 10 counts as 10. Any other value GAIA cannot use turns off the audit's automatic continue and hand-off, so every checkpoint asks you. GAIA warns about either at the start of each session.
@@ -172,8 +174,8 @@ A long session also costs more. Claude Code sends the whole conversation with ev
 
 ### Why not wait for auto-compaction?
 
-Claude Code compacts a session on its own when the context fills: it replaces the conversation with a summary and carries on. By default that happens at the model's context limit, or at about 967K tokens on a 1M-token window. See [Default auto-compact thresholds](https://code.claude.com/docs/en/model-config#default-auto-compact-thresholds). Clearing at the red band beats waiting for it in three ways:
+Claude Code compacts a session on its own at a set point. It replaces the conversation with a summary and carries on. By default that happens at about 367K tokens on most 1M-token models, and at about 167K tokens on a 200K-token window. See [Default auto-compact thresholds](https://code.claude.com/docs/en/model-config#default-auto-compact-thresholds). Clearing at the red band beats waiting for it in three ways:
 
-- **The summary is written late.** By the time compaction runs, the session is far past the point where context rot sets in. The model writes the summary from that long context, so it can miss or blur details that mattered.
+- **The summary is written late.** By the time compaction runs, the session is past the point where context rot sets in. The model writes the summary from that long context, so it can miss or blur details that mattered.
 - **What carries over is chosen.** At the red band, Claude saves a short state of at most 4 KB: the goal, open decisions, what is done, and the one next step. A compaction summary is the model's condensed version of the whole conversation.
 - **It costs less.** Every turn before compaction is billed for the full history, and compaction itself is a [request over that whole history](https://code.claude.com/docs/en/prompt-caching#compacting-the-conversation). Claude Code's own docs note that when you want a fresh start, `/clear` costs nothing.

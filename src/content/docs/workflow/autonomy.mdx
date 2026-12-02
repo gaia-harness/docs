@@ -58,7 +58,7 @@ To park, Claude saves its place, pushes the branch, and comments on the pull req
 | An audit checkpoint | In an interactive session on that branch, send any message first. Then type the grant line from the pull request comment as the whole prompt. |
 | A merge waiting for you | Review the pull request and merge it. GAIA turned the merge back because `may_merge` is `false`, and it did not check the audit. |
 
-On `main`, or with no branch checked out, Claude cannot park a question or a write to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
+On `main`, Claude saves its place without a push or a comment, and your next `/gaia-next` in an interactive session offers that run before anything else. A second run that would park on `main` before you take up the first, or one with no branch checked out, cannot park a question or a write to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
 
 ## The decision log
 
@@ -82,11 +82,12 @@ With `may_merge` set to `false`, GAIA turns back every `gh pr merge`, and the ru
 
 `/gaia-next` runs one GAIA job and ends. GAIA ships a `.claude/loop.md` that tells a bare `/loop` (or `/loop` with only an interval) to run it, so one `/loop` drives GAIA from job to job. Each run takes the first of these that exists:
 
-1. A plan that is running, resumed from where it stopped.
-2. An open pull request you authored, which it tends by fixing failing checks and acting on review comments, then drives through the merge workflow.
-3. A [`/gaia-debt`](/workflow/debt/#resuming-a-stopped-fix) fix that stopped before its pull request opened, continued on its branch.
-4. A draft SPEC, which it continues with you. Only an interactive terminal `claude` session with the switch off takes it. Unattended runs skip it, since a SPEC's answers are requirements and nobody would be there to give them.
-5. The top [tech-debt](/workflow/debt/) issue, the way `/gaia-debt` would pick it.
+1. A run that [parked on `main`](#what-an-unattended-run-does), which it resumes with you. Only an interactive terminal `claude` session with the switch off takes it.
+2. A plan that is running, resumed from where it stopped.
+3. An open pull request you authored, which it tends by fixing failing checks and acting on review comments, then drives through the merge workflow.
+4. A [`/gaia-debt`](/workflow/debt/#resuming-a-stopped-fix) fix that stopped before its pull request opened, continued on its branch.
+5. A draft SPEC, which it continues with you. Only an interactive terminal `claude` session with the switch off takes it. Unattended runs skip it, since a SPEC's answers are requirements and nobody would be there to give them.
+6. The top [tech-debt](/workflow/debt/) issue, the way `/gaia-debt` would pick it.
 
 When none is left that this run may take, it ends the loop. It also ends the loop once your session's context reaches the [red band](/models-and-context/token-efficiency/#context-bands). It then takes no new job, saves its place, and prints a prompt to paste after `/clear`. The prompt starts the loop again in a fresh session, and each job picks up from where it stopped. You can also type `/gaia-next` yourself to run the next job once.
 
@@ -98,7 +99,7 @@ With the switch off, a `/loop` still stops at each question and waits for your a
 
 `/gaia-next` runs unattended while the switch is on, and in every session other than an interactive terminal `claude` session even with the switch off (a `claude -p` or scheduled run, the desktop app, or an IDE extension). An unattended run skips a few things and says so, one line each:
 
-- Work that is already parked. A new commit on its branch puts it back in the queue, and an interactive run picks it up with you.
+- Work that is already parked. A new commit on its branch puts it back in the queue, and an interactive run picks it up with you. A run parked on `main` waits for an interactive run.
 - A plan or issue that needs a change to a file that governs the harness, since the run could not make it. An interactive run takes it.
 - A plan, pull request, or stopped fix that another Claude session already holds, whether or not the switch is on.
 - A plan or pull request this session handed off at an audit checkpoint, whether or not the switch is on. Another session takes it.
