@@ -86,7 +86,7 @@ Projects get these scripts as code GAIA controls and never edit, so the tests on
 Triggers on pull requests to `main`. Two advisory jobs:
 
 - **Shellcheck**: runs shellcheck over every tracked `*.sh` and `*.bats` file through `.gaia/tests/shell-lint.sh`.
-- **Bash 3.2 parse**: on a macOS runner, checks that every tracked `*.sh` file parses under the `/bin/bash` 3.2 that ships with macOS, since GAIA's shell scripts must run there.
+- **Bash 3.2 parse**: on a Linux runner, checks that every tracked `*.sh` file parses under GNU bash 3.2.57 from a digest-pinned official `bash:3.2` image, the version macOS ships as `/bin/bash`, since GAIA's shell scripts must run there.
 
 ## forensics-triage.yml
 
