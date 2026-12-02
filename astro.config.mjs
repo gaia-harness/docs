@@ -54,10 +54,20 @@ export default defineConfig({
 		starlight({
 			title: 'GAIA Docs',
 			description: 'Documentation for GAIA. Order and focus for Claude Code.',
-			customCss: ['./src/styles/theme.css'],
+			// The website's fonts, self-hosted from the same @fontsource packages
+			// (website/src/styles.css), so the CSP's font-src 'self' holds.
+			customCss: [
+				'@fontsource/ibm-plex-sans/latin-400.css',
+				'@fontsource/ibm-plex-sans/latin-500.css',
+				'@fontsource/ibm-plex-sans/latin-600.css',
+				'@fontsource/jetbrains-mono/latin-400.css',
+				'@fontsource/jetbrains-mono/latin-500.css',
+				'./src/styles/theme.css',
+			],
 			// Claude prompts are ```text blocks; wrap them instead of scrolling sideways.
-			// The site is dark-only, so code blocks use the dark theme alone; with
-			// the light theme too, a light-mode browser got white code blocks.
+			// The site is dark only, like gaiaharness.com, so code blocks use the
+			// dark theme alone; with the light theme too, a light-mode browser got
+			// white code blocks.
 			expressiveCode: {
 				themes: ['starlight-dark'],
 				defaultProps: {
@@ -67,7 +77,19 @@ export default defineConfig({
 				// stripe only. The background lives in theme.css: Starlight's per-theme
 				// frame colors win over a frames override here.
 				styleOverrides: {
-					borderColor: 'var(--gaia-line)',
+					borderColor: 'var(--gaia-rule-strong)',
+					borderRadius: '0',
+					codeFontFamily: 'var(--gaia-font-mono)',
+					uiFontFamily: 'var(--gaia-font-sans)',
+					frames: {
+						shadowColor: 'transparent',
+						editorTabBarBackground: 'var(--gaia-bg-sunken)',
+						editorActiveTabBackground: 'var(--gaia-bg-sunken)',
+						editorTabBarBorderBottomColor: 'var(--gaia-rule-strong)',
+						terminalTitlebarBackground: 'var(--gaia-bg-sunken)',
+						terminalTitlebarBorderBottomColor: 'var(--gaia-rule-strong)',
+						terminalTitlebarDotsOpacity: '0',
+					},
 				},
 			},
 			// Same icon and social card as gaiaharness.com (copied from website/public/).
@@ -88,6 +110,7 @@ export default defineConfig({
 			components: {
 				Header: './src/overrides/Header.astro',
 				MobileMenuFooter: './src/overrides/MobileMenuFooter.astro',
+				MobileMenuToggle: './src/overrides/MobileMenuToggle.astro',
 				PageSidebar: './src/overrides/PageSidebar.astro',
 			},
 			social: [

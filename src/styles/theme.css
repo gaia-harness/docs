@@ -1,33 +1,46 @@
-/* GAIA palette: mirrors website/src/styles.css @theme tokens. */
+/* The GAIA visual system, shared with gaiaharness.com. Source of truth:
+   studio/branding/DESIGN.md; the values mirror website/src/styles.css @theme.
+   Dark only, as on the website. Fonts load through the @fontsource entries
+   in astro.config.mjs customCss, the same packages the website uses. */
 :root {
-	--gaia-canvas: #141413;
-	--gaia-surface: #1f1e1d;
-	--gaia-surface-raised: #262624;
-	--gaia-ink: #faf9f5;
-	--gaia-ink-dim: #b0aea5;
-	--gaia-muted: #87867f;
+	/* Neutrals */
+	--gaia-bg: #0e0e0d;
+	--gaia-bg-raised: #151513;
+	--gaia-bg-raised-2: #1c1b18;
+	--gaia-bg-sunken: #090908;
+	--gaia-rule: #262522;
+	--gaia-rule-strong: #3a3834;
+	--gaia-fg: #f3f1ed;
+	--gaia-fg-dim: #b3aea5;
+	--gaia-fg-faint: #8a857d;
+
+	/* Primary: burnt orange */
 	--gaia-accent: #d97757;
 	--gaia-accent-2: #c96442;
 	--gaia-accent-soft: #efa58e;
+
+	/* Accent: slate teal */
 	--gaia-secondary: #5b8a8a;
 	--gaia-secondary-2: #436c6c;
 	--gaia-secondary-soft: #8eb4b4;
-	--gaia-secondary-low: #16231f; /* dark slate-teal tint for callout backgrounds */
+
+	/* Accent: amber */
 	--gaia-warn: #d9a857;
 	--gaia-warn-2: #b88a3f;
 	--gaia-warn-soft: #ecc781;
-	--gaia-warn-low: #2a2010; /* dark amber tint for caution callout backgrounds */
-	--gaia-line: #3d3d3a;
-	--gaia-line-soft: #2e2e2b;
 
-	/* Georgia, not the website's Fraunces: it reads better at docs heading sizes. */
-	--gaia-font-display: Georgia, serif;
-	--gaia-font-body: ui-sans-serif, system-ui, sans-serif;
-	--gaia-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
+	/* Terminal and code text */
+	--gaia-term: #d6d2ca;
 
-/* Force dark scheme: website is dark-only, docs should match. */
-:root {
+	/* The logo's own colors (DESIGN.md, The animated logo) */
+	--gaia-logo-top: #d97757;
+	--gaia-logo-bottom: #e89275;
+	--gaia-logo-stroke: #efa58e;
+	--gaia-logo-shimmer: #fff4ec;
+
+	--gaia-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+	--gaia-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
 	color-scheme: dark;
 }
 
@@ -35,82 +48,296 @@
 :root,
 :root[data-theme='dark'],
 :root[data-theme='light'] {
-	--sl-color-accent-low: #3a1d12;
+	--sl-color-accent-low: #2a170f;
 	--sl-color-accent: var(--gaia-accent);
 	--sl-color-accent-high: var(--gaia-accent-soft);
 
-	--sl-color-white: var(--gaia-ink);
-	--sl-color-gray-1: #ebe9e0;
-	--sl-color-gray-2: #d3d1c8;
-	--sl-color-gray-3: var(--gaia-ink-dim);
-	--sl-color-gray-4: var(--gaia-muted);
-	--sl-color-gray-5: var(--gaia-line);
-	--sl-color-gray-6: var(--gaia-line-soft);
-	--sl-color-black: var(--gaia-canvas);
+	--sl-color-white: var(--gaia-fg);
+	--sl-color-gray-1: #e4e1db;
+	--sl-color-gray-2: #cfcbc3;
+	--sl-color-gray-3: var(--gaia-fg-dim);
+	--sl-color-gray-4: var(--gaia-fg-faint);
+	--sl-color-gray-5: var(--gaia-rule-strong);
+	--sl-color-gray-6: var(--gaia-rule);
+	--sl-color-black: var(--gaia-bg);
 
-	--sl-color-bg: var(--gaia-canvas);
-	--sl-color-bg-nav: rgba(20, 20, 19, 0.85);
-	--sl-color-bg-sidebar: var(--gaia-canvas);
-	--sl-color-bg-inline-code: var(--gaia-surface);
+	--sl-color-bg: var(--gaia-bg);
+	--sl-color-bg-nav: var(--gaia-bg);
+	--sl-color-bg-sidebar: var(--gaia-bg);
+	--sl-color-bg-inline-code: var(--gaia-bg-raised);
 	--sl-color-bg-accent: var(--gaia-accent);
 
-	--sl-color-text: var(--gaia-ink-dim);
-	--sl-color-text-accent: var(--gaia-accent);
-	--sl-color-text-invert: var(--gaia-canvas);
+	--sl-color-text: var(--gaia-fg-dim);
+	--sl-color-text-accent: var(--gaia-fg);
+	--sl-color-text-invert: var(--gaia-bg);
 
-	--sl-color-hairline: var(--gaia-line);
-	--sl-color-hairline-light: var(--gaia-line-soft);
-	--sl-color-hairline-shade: var(--gaia-line);
+	--sl-color-hairline: var(--gaia-rule);
+	--sl-color-hairline-light: var(--gaia-rule);
+	--sl-color-hairline-shade: var(--gaia-rule);
 
-	--sl-font: var(--gaia-font-body);
+	--sl-font: var(--gaia-font-sans);
 	--sl-font-mono: var(--gaia-font-mono);
 
-	--sl-nav-height: 4rem;
+	/* Body 17px/1.55 (DESIGN.md, Type scale). */
+	--sl-text-body: 1.0625rem;
+	--sl-line-height: 1.55;
+	--sl-line-height-headings: 1.15;
+
+	/* Header 60px, the website's min-h-15; the Menu button needs room on a phone. */
+	--sl-nav-height: 3.75rem;
+	--sl-menu-button-size: 4.5rem;
 }
 
-@media (min-width: 50rem) {
-	:root {
-		--sl-nav-height: 4rem;
-	}
-}
-
-/* Display font for headings. */
-h1,
-h2,
-h3 {
-	font-family: var(--gaia-font-display);
-	font-weight: 300;
-	letter-spacing: -0.02em;
-	line-height: 1.15;
-}
-
-/* Site-wide body matches website. */
 body {
-	background-color: var(--gaia-canvas);
-	color: var(--gaia-ink);
-	font-family: var(--gaia-font-body);
-	/* Same text rendering as gaiaharness.com; without it macOS draws text heavier. */
+	background-color: var(--gaia-bg);
+	color: var(--gaia-fg);
+	font-family: var(--gaia-font-sans);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }
 
-/* Header backdrop blur: mirror website's translucent bar. */
-.header {
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
-	background-color: rgba(20, 20, 19, 0.85);
+::selection {
+	background: color-mix(in oklab, var(--gaia-accent) 45%, transparent);
+	color: var(--gaia-fg);
 }
 
-/* Zero Starlight's outer header padding: padding lives on the inner container instead,
-   so max-width centering + explicit padding both stack toward the correct left offset. */
+:focus-visible {
+	outline: 2px solid var(--gaia-accent-soft);
+	outline-offset: 3px;
+}
+
+/* Real terminal output doesn't use ligatures. */
+code,
+kbd,
+pre,
+samp {
+	font-variant-ligatures: none;
+	font-feature-settings:
+		'liga' 0,
+		'calt' 0;
+}
+
+/* Headings: IBM Plex Sans 600 in --fg, the website's scale stepped down one
+   role for a reference page (the page title takes the h2 scale, h2 the
+   statement scale). Weight 700 is never used. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--gaia-font-sans);
+	font-weight: 600;
+	color: var(--gaia-fg);
+	text-wrap: balance;
+}
+
+h1#_top {
+	font-size: clamp(1.75rem, 1.35rem + 2vw, 2.75rem);
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+.sl-markdown-content h2 {
+	font-size: clamp(1.375rem, 1.15rem + 1.1vw, 1.875rem);
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+
+.sl-markdown-content h3 {
+	font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.375rem);
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+
+.sl-markdown-content h4,
+.sl-markdown-content h5,
+.sl-markdown-content h6 {
+	font-size: 1.0625rem;
+	line-height: 1.35;
+}
+
+.sl-markdown-content strong {
+	color: var(--gaia-fg);
+	font-weight: 500;
+}
+
+/* Running-text links: --fg, underlined, as on the website. Orange marks
+   answer moments, not links. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+	color: var(--gaia-fg);
+	text-decoration-line: underline;
+	text-decoration-color: var(--gaia-fg-faint);
+	text-underline-offset: 0.22em;
+	text-decoration-thickness: 1px;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+	text-decoration-color: var(--gaia-fg);
+}
+
+/* Inline code: mono 0.86em on --bg-raised with a --rule border, never wrapping. */
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+	font-size: 0.86em;
+	color: var(--gaia-fg);
+	background: var(--gaia-bg-raised);
+	border: 1px solid var(--gaia-rule);
+	border-radius: 0;
+	padding: 0.05em 0.35em;
+	white-space: nowrap;
+}
+
+/* In prose, long inline code may still break in a narrow column rather than
+   scroll the page sideways; the border then wraps with each piece. */
+.sl-markdown-content p code {
+	white-space: normal;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+/* Tables: --rule-strong top, --rule hairlines, labels in --fg. */
+.sl-markdown-content table {
+	border-collapse: collapse;
+}
+
+.sl-markdown-content th {
+	color: var(--gaia-fg);
+	font-weight: 600;
+	background: none;
+	border-bottom: 1px solid var(--gaia-rule-strong);
+}
+
+.sl-markdown-content td,
+.sl-markdown-content th {
+	border-color: var(--gaia-rule);
+}
+
+.sl-markdown-content tr:nth-child(2n) {
+	background: none;
+}
+
+/* Keep inline code in table cells on one line: command names like
+   `/gaia-wiki sync` should never break across the space. */
+.sl-markdown-content table code {
+	white-space: nowrap;
+}
+
+.sl-markdown-content hr {
+	border-color: var(--gaia-rule);
+}
+
+/* Code blocks: the terminal surface (DESIGN.md, Terminal and code
+   illustrations): --bg-sunken with a --rule-strong border, square corners.
+   :root lifts specificity over Expressive Code's .frame defaults. */
+:root .expressive-code .frame,
+:root .expressive-code .frame.is-terminal {
+	--code-background: var(--gaia-bg-sunken);
+}
+
+:root .expressive-code .frame.is-terminal .header,
+:root .expressive-code .frame.has-title .header {
+	font-family: var(--gaia-font-mono);
+	font-size: 0.6875rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--gaia-fg-faint);
+}
+
+/* Header: opaque --bg with a --rule underline, as on the website. */
 header.header {
 	--sl-nav-pad-x: 0;
+	background-color: var(--gaia-bg);
+	border-bottom: 1px solid var(--gaia-rule);
 }
 
-/* Subtle bottom hairline on the nav, matching the website. */
-header.header,
-.page > header {
-	border-bottom: 1px solid var(--gaia-line);
+/* Square corners everywhere (DESIGN.md, Components). */
+site-search button[data-open-modal],
+.pagination-links a,
+.starlight-aside,
+starlight-tabs [role='tab'],
+.sl-badge,
+.expressive-code .copy button {
+	border-radius: 0;
+}
+
+/* Search trigger: a ghost field, --rule-strong border. */
+site-search button[data-open-modal] {
+	background-color: transparent;
+	border-color: var(--gaia-rule-strong);
+	color: var(--gaia-fg-dim);
+}
+
+site-search button[data-open-modal]:hover {
+	border-color: var(--gaia-fg-dim);
+	color: var(--gaia-fg);
+}
+
+site-search dialog {
+	border-radius: 0;
+	background-color: var(--gaia-bg-raised);
+}
+
+/* Sidebar: links --fg-dim, --fg on hover; the current page is --fg with a 2px
+   orange left edge (the current-item marker of the website's menu). */
+.sidebar-content a {
+	color: var(--gaia-fg-dim);
+	border-radius: 0;
+	border-inline-start: 2px solid transparent;
+}
+
+.sidebar-content a:hover {
+	color: var(--gaia-fg);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	background-color: transparent;
+	color: var(--gaia-fg);
+	font-weight: 500;
+	border-inline-start-color: var(--gaia-accent);
+}
+
+/* Group labels: the .lab style (Plex Sans 600, 15px, --fg-faint). */
+.sidebar-content .group-label .large {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--gaia-fg-faint);
+}
+
+/* Sidebar links marked with the sidebar-child class in astro.config.mjs sit
+   indented under the page before them. */
+.sidebar-content a.sidebar-child {
+	margin-inline-start: 1rem;
+}
+
+/* The phone menu panel sits on --bg-raised, as on the website. */
+@media (max-width: 49.99rem) {
+	.sidebar-pane {
+		background-color: var(--gaia-bg-raised);
+	}
+}
+
+/* Pagination: linked cards. Hover fills --bg-raised and turns the link line
+   orange-soft (DESIGN.md, Linked cards). */
+.pagination-links a {
+	border-color: var(--gaia-rule-strong);
+	box-shadow: none;
+	color: var(--gaia-fg-dim);
+}
+
+.pagination-links a:hover {
+	background-color: var(--gaia-bg-raised);
+	border-color: var(--gaia-rule-strong);
+}
+
+.pagination-links a .link-title {
+	color: var(--gaia-fg);
+	font-weight: 600;
+}
+
+.pagination-links a:hover .link-title {
+	color: var(--gaia-accent-soft);
 }
 
 /* Narrow the "On this page" right column and let main content stretch to
@@ -138,30 +365,66 @@ header.header,
 	max-width: none;
 }
 
-/* Keep inline code in table cells on one line: command names like
-   `/gaia-wiki sync` should never break across the space. */
-.sl-markdown-content table code {
-	white-space: nowrap;
+/* Right TOC: fit the inner container to its parent so long entries wrap,
+   and give the right edge breathing room. Full padding shorthand to ensure
+   the override sticks against the layered default. */
+.right-sidebar-panel {
+	padding: 1rem 1.75rem 1rem 1rem;
 }
 
-/* Code blocks sit on the elevated surface (DESIGN.md: cards, code blocks),
-   darker than note callouts on surface-raised. :root lifts specificity over
-   Expressive Code's .frame and .frame.is-terminal defaults. */
-:root .expressive-code .frame,
-:root .expressive-code .frame.is-terminal {
-	--code-background: var(--gaia-surface);
+.right-sidebar-panel .sl-container {
+	width: auto;
+	max-width: 100%;
 }
 
-/* Callouts (Asides). Starlight ships stock purple/blue accents that aren't in
-   the GAIA palette. Re-theme each variant to its palette job: tip = slate teal
-   (secondary register), note = neutral warm gray, caution = brand amber
-   (semantic warning). danger keeps Starlight's red until a GAIA danger color
-   lands. customCss is unlayered, so these win over Starlight's layered defaults
-   without a specificity fight. */
+/* "On this page" reads like the website's pinned list: 14px links in
+   --fg-dim with a --rule left edge; the current one is --fg with an orange
+   left edge. */
+.right-sidebar-panel h2 {
+	font-size: 1.0625rem;
+}
+
+starlight-toc a {
+	font-size: 0.875rem;
+	color: var(--gaia-fg-dim);
+	border-inline-start: 2px solid var(--gaia-rule);
+	padding-inline-start: 0.75rem;
+}
+
+starlight-toc a:hover {
+	color: var(--gaia-fg);
+}
+
+starlight-toc a[aria-current='true'],
+starlight-toc a[aria-current='true']:hover,
+starlight-toc a[aria-current='true']:focus {
+	color: var(--gaia-fg);
+	border-inline-start-color: var(--gaia-accent);
+}
+
+/* Callouts (Asides): neutral boxes with colored labels (DESIGN.md, Color
+   rules): --bg-raised fill and a --rule-strong border; only the title and
+   icon carry the variant's color. note = neutral, tip = teal (reserved for
+   safety callouts), caution = amber. */
+.starlight-aside {
+	background-color: var(--gaia-bg-raised);
+	border: 1px solid var(--gaia-rule-strong);
+}
+
+.starlight-aside--note {
+	--sl-color-asides-text-accent: var(--gaia-fg);
+	--sl-color-asides-border: var(--gaia-rule-strong);
+}
+
 .starlight-aside--tip {
 	--sl-color-asides-text-accent: var(--gaia-secondary-soft);
-	--sl-color-asides-border: var(--gaia-secondary);
-	background-color: var(--gaia-secondary-low);
+	--sl-color-asides-border: var(--gaia-rule-strong);
+}
+
+.starlight-aside--caution,
+.starlight-aside--danger {
+	--sl-color-asides-text-accent: var(--gaia-warn-soft);
+	--sl-color-asides-border: var(--gaia-rule-strong);
 }
 
 /* tip is reserved for safety callouts, so swap Starlight's rocket for a
@@ -175,32 +438,61 @@ header.header,
 	display: none;
 }
 
-.starlight-aside--note {
-	--sl-color-asides-text-accent: var(--gaia-ink);
-	--sl-color-asides-border: var(--gaia-muted);
-	background-color: var(--gaia-surface-raised);
+/* The animated logo (DESIGN.md, The animated logo): a shimmer across the "A"
+   and "I", an 8s linear loop with the sweep in the first 18%. Hidden under
+   reduced motion. */
+.gaia-logo-top {
+	stop-color: var(--gaia-logo-top);
 }
 
-.starlight-aside--caution {
-	--sl-color-asides-text-accent: var(--gaia-warn-soft);
-	--sl-color-asides-border: var(--gaia-warn);
-	background-color: var(--gaia-warn-low);
+.gaia-logo-bottom {
+	stop-color: var(--gaia-logo-bottom);
 }
 
-/* Right TOC: fit the inner container to its parent so long entries wrap,
-   and give the right edge breathing room. Full padding shorthand to ensure
-   the override sticks against the layered default. */
-.right-sidebar-panel {
-	padding: 1rem 1.75rem 1rem 1rem;
+.gaia-logo-shimmer-stop {
+	stop-color: var(--gaia-logo-shimmer);
 }
 
-.right-sidebar-panel .sl-container {
-	width: auto;
-	max-width: 100%;
+.gaia-logo-letters {
+	stroke: var(--gaia-logo-stroke);
 }
 
-/* Sidebar links marked with the sidebar-child class in astro.config.mjs sit
-   indented under the page before them. */
-.sidebar-content a.sidebar-child {
-	margin-inline-start: 1rem;
+.gaia-logo-shimmer {
+	animation: gaia-logo-shimmer 8s linear infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gaia-logo-shimmer {
+		display: none;
+	}
+}
+
+@keyframes gaia-logo-shimmer {
+	0% {
+		transform: translateX(-2000px);
+	}
+
+	18% {
+		transform: translateX(5400px);
+	}
+
+	100% {
+		transform: translateX(5400px);
+	}
+}
+
+/* The phone "On this page" toggle: square, like every other control. */
+mobile-starlight-toc summary .toggle {
+	border-radius: 0;
+	border-color: var(--gaia-rule-strong);
+}
+
+/* An untitled terminal frame has nothing for its title bar to say. */
+:root .expressive-code .frame.is-terminal:not(.has-title) .header {
+	display: none;
+}
+
+/* Search results (Pagefind): square corners. */
+site-search {
+	--pagefind-ui-border-radius: 0;
 }

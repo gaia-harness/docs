@@ -156,19 +156,19 @@ const drawings = [WIDE, NARROW].map((layout) => ({ layout, ...draw(layout) }));
 		display: block;
 		width: 100%;
 		height: auto;
-		font-family: var(--gaia-font-body);
+		font-family: var(--gaia-font-sans);
 	}
 	figcaption {
 		margin-top: 0.5rem;
 		font-size: var(--sl-text-sm);
-		color: var(--gaia-muted);
+		color: var(--gaia-fg-faint);
 	}
 	.row-label {
-		fill: var(--gaia-ink);
+		fill: var(--gaia-fg);
 	}
 	.track {
-		fill: var(--gaia-surface-raised);
-		stroke: var(--gaia-line);
+		fill: var(--gaia-bg-raised-2);
+		stroke: var(--gaia-rule-strong);
 	}
 	.zone-0 {
 		fill: var(--gaia-warn-soft);
@@ -183,16 +183,16 @@ const drawings = [WIDE, NARROW].map((layout) => ({ layout, ...draw(layout) }));
 		fill: var(--sl-color-accent-low);
 	}
 	.tick {
-		stroke: var(--gaia-ink-dim);
+		stroke: var(--gaia-fg-dim);
 		stroke-width: 1.5;
 	}
 	.compact {
 		stroke-dasharray: 3 3;
 	}
 	.mark {
-		fill: var(--gaia-ink);
+		fill: var(--gaia-fg);
 	}
 	.compact-label {
-		fill: var(--gaia-ink-dim);
+		fill: var(--gaia-fg-dim);
 	}
 </style>

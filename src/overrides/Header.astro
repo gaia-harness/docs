@@ -1,10 +1,13 @@
 ---
+// The site header, matching website/src/components/Nav.tsx (studio/branding/
+// DESIGN.md, Nav) with Starlight's search added. Phone first: logo, search,
+// Get started, and the Menu button (MobileMenuToggle.astro), whose panel ends
+// with the site links (MobileMenuFooter.astro). From 50rem, Starlight's
+// sidebar breakpoint, the five links sit in a row after the logo.
 import config from 'virtual:starlight/user-config';
 import Search from 'virtual:starlight/components/Search';
-import { Image } from 'astro:assets';
-import gaiaLogo from '../assets/gaia-logo.svg';
-import GitHubIcon from '../components/GitHubIcon.astro';
-import { GITHUB_URL, NAV, WEB } from '../site-nav.mjs';
+import Logo from '../components/Logo.astro';
+import { GET_STARTED_URL, NAV, WEB, linkTarget } from '../site-nav.mjs';
 
 const shouldRenderSearch =
 	config.pagefind ||
@@ -12,160 +15,149 @@ const shouldRenderSearch =
 ---
 
 <div class="gaia-header">
-	<div class="gaia-header__left">
-		<a class="gaia-header__logo" href={WEB} aria-label="GAIA, home">
-			<Image src={gaiaLogo} alt="GAIA" height={24} />
-		</a>
+	<a class="gaia-header__logo" href={WEB} aria-label="GAIA home">
+		<Logo class="gaia-header__logo-mark" idPrefix="gaia-nav-logo" />
+	</a>
 
-		<nav class="gaia-header__nav" aria-label="Main navigation">
-			{NAV.map((item) => (
-				<a
-					class="gaia-header__nav-link"
-					class:list={[{ 'gaia-header__nav-link--active': item.active }]}
-					href={item.href}
-					aria-current={item.active ? 'page' : undefined}
-				>
-					{item.label}
-				</a>
-			))}
-		</nav>
-	</div>
+	<nav class="gaia-header__nav" aria-label="Main">
+		{NAV.map((item) => (
+			<a
+				class="gaia-header__nav-link"
+				href={item.href}
+				aria-current={item.current ? 'page' : undefined}
+				{...linkTarget(item)}
+			>
+				{item.label}
+			</a>
+		))}
+	</nav>
 
-	<div class="gaia-header__search print:hidden">
+	<div class="gaia-header__actions print:hidden">
 		{shouldRenderSearch && <Search />}
-	</div>
-
-	<div class="gaia-header__right print:hidden">
-		<a
-			class="gaia-header__github"
-			href={GITHUB_URL}
-			rel="noopener noreferrer"
-			target="_blank"
-			aria-label="GitHub"
-		>
-			<GitHubIcon />
-			<span>GitHub</span>
-		</a>
-		<a class="gaia-header__cta" href={`${WEB}/get-started/`}>Get Started</a>
+		<a class="gaia-header__cta" href={GET_STARTED_URL}>Get started</a>
 	</div>
 </div>
 
 <style>
 	.gaia-header {
-		display: grid;
-		grid-template-columns: auto 1fr auto;
-		align-items: center;
-		gap: 1.5rem;
-		height: 100%;
-		width: 100%;
-		padding-inline: 1rem;
-	}
-
-	@media (min-width: 40rem) {
-		.gaia-header {
-			padding-inline: 2rem;
-		}
-	}
-
-	.gaia-header__left {
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
-		min-width: 0;
+		gap: 1rem;
+		height: 100%;
+		width: 100%;
+		padding-inline: max(1rem, env(safe-area-inset-left, 0px));
+	}
+
+	/* On a phone the fixed Menu button (MobileMenuToggle.astro) sits at the
+	   right edge: leave its width, its 1rem inset and an 8px gap. */
+	@media (max-width: 49.99rem) {
+		:global([data-has-sidebar]) .gaia-header {
+			padding-inline-end: calc(var(--sl-menu-button-size) + max(1rem, env(safe-area-inset-right, 0px)) + 0.5rem);
+		}
 	}
 
 	.gaia-header__logo {
 		display: flex;
 		align-items: center;
 		flex-shrink: 0;
+		margin-inline-end: auto;
+		padding-block: 0.5rem;
 	}
-	.gaia-header__logo :global(img) {
-		height: 1.5rem;
-		width: auto;
+
+	.gaia-header__logo :global(.gaia-header__logo-mark) {
+		height: 1.75rem;
 	}
 
 	.gaia-header__nav {
 		display: none;
 		align-items: center;
-		gap: 0.125rem;
+		gap: 1.75rem;
 	}
 
 	.gaia-header__nav-link {
-		color: var(--gaia-ink-dim, #b0aea5);
-		font-family: var(--gaia-font-body);
-		font-size: 0.8125rem;
-		letter-spacing: 0.02em;
+		color: var(--gaia-fg-dim);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1;
+		padding-block: 0.875rem;
 		white-space: nowrap;
 		text-decoration: none;
-		padding: 0.375rem 0.625rem;
-		border-radius: 2px;
-		transition: color 150ms;
-	}
-	.gaia-header__nav-link:hover {
-		color: var(--gaia-accent, #d97757);
-	}
-	.gaia-header__nav-link--active {
-		color: var(--gaia-accent, #d97757);
 	}
 
-	.gaia-header__search {
+	.gaia-header__nav-link:hover,
+	.gaia-header__nav-link[aria-current='page'] {
+		color: var(--gaia-fg);
+	}
+
+	.gaia-header__actions {
 		display: flex;
-		justify-content: center;
+		align-items: center;
+		gap: 0.5rem;
 		min-width: 0;
 	}
 
-	.gaia-header__right {
-		display: none;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.gaia-header__github {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		color: var(--gaia-ink-dim, #b0aea5);
-		font-size: 0.8125rem;
-		letter-spacing: 0.02em;
-		text-decoration: none;
-		padding: 0.375rem 0.625rem;
-		border-radius: 2px;
-		transition: color 150ms;
-		white-space: nowrap;
-	}
-	.gaia-header__github:hover {
-		color: var(--gaia-ink, #faf9f5);
-	}
-
+	/* Primary button, nav size (DESIGN.md, Buttons): 40px tall, 15px 600. */
 	.gaia-header__cta {
 		display: inline-flex;
 		align-items: center;
-		background-color: var(--gaia-accent, #d97757);
-		color: var(--gaia-canvas, #141413);
-		font-size: 0.8125rem;
+		min-height: 2.5rem;
+		padding-inline: 1rem;
+		border: 1px solid transparent;
+		background-color: var(--gaia-accent);
+		color: var(--gaia-bg);
+		font-size: 0.9375rem;
 		font-weight: 600;
-		letter-spacing: 0.02em;
-		text-decoration: none;
-		padding: 0.4375rem 0.875rem;
-		border-radius: 2px;
+		line-height: 1;
 		white-space: nowrap;
-		transition: background-color 150ms;
-	}
-	.gaia-header__cta:hover {
-		background-color: var(--gaia-accent-2, #c96442);
+		text-decoration: none;
 	}
 
-	@media (min-width: 50rem) {
-		.gaia-header__nav,
-		.gaia-header__right {
-			display: flex;
+	.gaia-header__cta:hover {
+		background-color: var(--gaia-accent-2);
+		color: var(--gaia-bg);
+	}
+
+	/* The search trigger: a 40px square on a phone and while the link row is
+	   tight, a ghost field with its label once there is room. */
+	.gaia-header__actions :global(button[data-open-modal]) {
+		height: 2.5rem;
+		width: 2.5rem;
+		padding: 0;
+		justify-content: center;
+		border: 1px solid var(--gaia-rule-strong);
+		font-size: 0.9375rem;
+	}
+
+	@media (max-width: 71.99rem) {
+		.gaia-header__actions :global(button[data-open-modal] > :not(svg)) {
+			display: none !important;
 		}
 	}
 
-	/* Hand the search element a sensible width without fighting Starlight. */
-	.gaia-header__search :global(site-search) {
-		width: 100%;
-		max-width: 22rem;
-		margin-inline: auto;
+	@media (min-width: 50rem) {
+		.gaia-header {
+			gap: 1.75rem;
+			padding-inline: 2rem;
+		}
+
+		.gaia-header__nav {
+			display: flex;
+		}
+
+		.gaia-header__logo {
+			margin-inline-end: 0;
+		}
+
+		.gaia-header__actions {
+			margin-inline-start: auto;
+		}
+	}
+
+	@media (min-width: 72rem) {
+		.gaia-header__actions :global(button[data-open-modal]) {
+			width: 15rem;
+			padding-inline: 0.75rem;
+			justify-content: flex-start;
+		}
 	}
 </style>

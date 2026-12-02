@@ -1,0 +1,62 @@
+---
+// The phone Menu button, matching website/src/components/Nav.tsx: a 40px
+// ghost button reading "Menu", "Close" while the panel is open. It opens
+// Starlight's sidebar popover, so Escape and focus trapping keep working.
+---
+
+<button popovertarget="starlight__sidebar" class="gaia-menu-button sl-flex md:sl-hidden print:hidden">
+	<span class="open-menu">Menu</span>
+	<span class="close-menu" aria-hidden="true">Close</span>
+	<span class="sr-only">{Astro.locals.t('menuButton.accessibleLabel')}</span>
+</button>
+
+<style>
+	@layer starlight.core {
+		.gaia-menu-button {
+			position: fixed;
+			top: calc((var(--sl-nav-height) - 2.5rem) / 2);
+			inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+			z-index: var(--sl-z-index-navbar);
+			align-items: center;
+			justify-content: center;
+			min-height: 2.5rem;
+			width: var(--sl-menu-button-size);
+			padding-inline: 0.875rem;
+			border: 1px solid var(--gaia-rule-strong);
+			border-radius: 0;
+			background-color: transparent;
+			color: var(--gaia-fg);
+			font-family: var(--gaia-font-sans);
+			font-size: 0.9375rem;
+			font-weight: 600;
+			line-height: 1;
+			cursor: pointer;
+		}
+
+		.gaia-menu-button:hover {
+			border-color: var(--gaia-fg-dim);
+		}
+
+		.gaia-menu-button:has(~ :popover-open) .open-menu {
+			display: none;
+		}
+
+		.gaia-menu-button:not(:has(~ :popover-open)) .close-menu {
+			display: none;
+		}
+	}
+</style>
+
+<style is:global>
+	@layer starlight.core {
+		body:has(#starlight__sidebar:popover-open) {
+			overflow: hidden;
+		}
+
+		@media (min-width: 50rem) {
+			body:has(#starlight__sidebar:popover-open) {
+				overflow: auto;
+			}
+		}
+	}
+</style>

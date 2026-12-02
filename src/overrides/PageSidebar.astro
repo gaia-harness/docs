@@ -91,10 +91,10 @@ const year = new Date().getFullYear();
 		align-items: center;
 		gap: 0 0.375rem;
 		padding: 0.5rem var(--sl-sidebar-pad-x) 0;
-		font-family: var(--gaia-font-body);
+		font-family: var(--gaia-font-sans);
 		font-size: var(--sl-text-xs);
 		letter-spacing: 0.02em;
-		color: var(--gaia-ink-dim, #b0aea5);
+		color: var(--gaia-fg-dim);
 	}
 	/* Mobile: version flows inline with the copyright on one line.
 	   Desktop (right sidebar, >=72rem): version sits on its own line above. */
@@ -110,11 +110,11 @@ const year = new Date().getFullYear();
 		}
 	}
 	.gaia-colophon a {
-		color: var(--gaia-ink-dim, #b0aea5);
+		color: var(--gaia-fg-dim);
 		text-decoration: none;
 		transition: color 150ms;
 	}
 	.gaia-colophon a:hover {
-		color: var(--gaia-accent, #d97757);
+		color: var(--gaia-fg);
 	}
 </style>
