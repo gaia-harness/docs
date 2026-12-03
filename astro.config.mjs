@@ -109,6 +109,7 @@ export default defineConfig({
 			},
 			components: {
 				Header: './src/overrides/Header.astro',
+				Sidebar: './src/overrides/Sidebar.astro',
 				MobileMenuFooter: './src/overrides/MobileMenuFooter.astro',
 				MobileMenuToggle: './src/overrides/MobileMenuToggle.astro',
 				PageSidebar: './src/overrides/PageSidebar.astro',

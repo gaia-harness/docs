@@ -1,0 +1,62 @@
+---
+// Starlight's sidebar with the search field on top. The header mirrors the
+// website's Nav exactly, which has no search, so search lives here: at the
+// top of the left sidebar on desktop and of the Menu panel on a phone.
+// Cmd+K / Ctrl+K still opens it from anywhere.
+import config from 'virtual:starlight/user-config';
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import Search from 'virtual:starlight/components/Search';
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+
+const { sidebar } = Astro.locals.starlightRoute;
+const shouldRenderSearch =
+	config.pagefind ||
+	config.components.Search !== '@astrojs/starlight/components/Search.astro';
+---
+
+{shouldRenderSearch && (
+	<div class="gaia-sidebar-search print:hidden">
+		<Search />
+	</div>
+)}
+
+<SidebarPersister>
+	<SidebarSublist sublist={sidebar} />
+</SidebarPersister>
+
+<div class="md:sl-hidden">
+	<MobileMenuFooter />
+</div>
+
+<style>
+	.gaia-sidebar-search {
+		margin-block-end: 1rem;
+	}
+
+	/* A full-width ghost field with its label at every width. */
+	.gaia-sidebar-search :global(button[data-open-modal]) {
+		width: 100%;
+		max-width: none;
+		height: 2.5rem;
+		padding-inline: 0.75rem 0.5rem;
+		justify-content: flex-start;
+		border: 1px solid var(--gaia-rule-strong);
+		background-color: transparent;
+		color: var(--gaia-fg-dim);
+		font-size: 0.9375rem;
+	}
+
+	.gaia-sidebar-search :global(button[data-open-modal]:hover) {
+		border-color: var(--gaia-fg-dim);
+		color: var(--gaia-fg);
+	}
+
+	.gaia-sidebar-search :global(button[data-open-modal] > span) {
+		display: block !important;
+	}
+
+	.gaia-sidebar-search :global(button[data-open-modal] > :last-child) {
+		margin-inline-start: auto;
+	}
+</style>

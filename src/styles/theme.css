@@ -83,8 +83,8 @@
 	--sl-line-height: 1.55;
 	--sl-line-height-headings: 1.15;
 
-	/* Header 60px, the website's min-h-15; the Menu button needs room on a phone. */
-	--sl-nav-height: 3.75rem;
+	/* Header 61px, the website's min-h-15 plus its 1px rule; the Menu button needs room on a phone. */
+	--sl-nav-height: calc(3.75rem + 1px);
 	--sl-menu-button-size: 4.5rem;
 }
 
