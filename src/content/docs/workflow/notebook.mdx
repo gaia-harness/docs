@@ -59,14 +59,13 @@ If something in your notebook should reach your team, put it somewhere tracked, 
 
 ## Notebook references stay out of shared history
 
-A SPEC, FLOW, or plan number (such as `SPEC-012`) or a path to a notebook entry means nothing to anyone else: it names a document on one machine, and only until it is cleared. GAIA catches these references where your team reads most, and Claude rewrites the text to describe the work instead:
+A path to a notebook entry, or an old SPEC, FLOW, or plan number (such as `SPEC-012`), means nothing to anyone else: it names a document on one machine, and only until it is cleared. GAIA catches these references where your team reads most, and Claude rewrites the text to describe the work instead:
 
 | Where | What catches it |
 | --- | --- |
 | Commit messages | The `commit-msg` git hook |
 | Lines a commit adds | The `pre-commit` git hook: prose files in full, code only in whole-line comments, skipping tests and fixtures |
 | Pull request and issue titles and bodies | A Claude Code hook on `gh pr create`, `gh pr edit`, `gh issue create`, and `gh issue edit` |
-| [Playwright](https://playwright.dev/) tests | A scan of `apps/web/.playwright/` while a plan runs |
 
 Paths to a run folder under `.gaia/local/runs/` (GAIA's machine-local state) are caught too. Placeholders such as `SPEC-NNN` and plain issue numbers such as `#142` pass. If you commit by hand and hit one of these checks, reword the text or ask Claude to. See the [gate reference](/reference/gates/#machine-local-references).
 

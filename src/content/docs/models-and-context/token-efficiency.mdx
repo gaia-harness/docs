@@ -154,17 +154,7 @@ What Claude does at each band, and how to clear and pick up where you left off, 
 
 ### Sub-agents
 
-The bands also apply to sub-agents that do long stretches of work. You have nothing to do here; it is why a long plan does not degrade as it goes.
-
-A sub-agent has no statusline, so a separate hook reads its context from its own transcript after each of its tool calls. It uses the same red, 🔥, and 💀 bands as your session, on the same window size. When a sub-agent reaches one:
-
-- **Red:** it stops at the next clean point, with no tool call running and no file half-edited.
-- **🔥:** it stops before starting any new piece of work.
-- **💀:** it stops right away.
-
-Before it stops, it writes a short handoff (the goal, what is done, what is next). The workflow starts a fresh sub-agent with the same instructions and scope, plus the handoff. A task can hand off twice. If it would need a third, the workflow stops and shows you every handoff, so you can decide how to continue.
-
-This covers the sub-agents that do long stretches of work: the planner in [`/gaia-plan`](/workflow/plan/) and each task's sub-agent when a plan is carried out. The [audit loop](/workflow/code-audit-team/#the-audit-loop) gets the same effect another way: it runs a few rounds at a time, each batch in a fresh sub-agent. Short, single-purpose sub-agents, such as reviewers, finish well inside their context and need neither.
+The bands apply only to your session. The [audit loop](/workflow/code-audit-team/#the-audit-loop), GAIA's longest stretch of sub-agent work, runs a few rounds at a time, each batch in a fresh sub-agent. Short, single-purpose sub-agents, such as reviewers, finish well inside their context.
 
 ### Why so early?
 

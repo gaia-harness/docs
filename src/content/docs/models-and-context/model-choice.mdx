@@ -18,10 +18,10 @@ GAIA ranks models by how well they fit the work: how much reasoning it needs, an
 | Reading widely and making a call on each item: research, checking a finding, verifying | Sonnet | The instructions carry the judgment, and Sonnet applies it one item at a time without straying from them. |
 | A bounded change with a written plan and a check behind it | Sonnet | The plan carries the judgment, and Sonnet sticks to the plan. |
 | Review: finding what a change got wrong | Opus | It needs sustained judgment and a wide view. A missed defect costs more than the price difference. |
-| Specs, plans, and design or architecture decisions | Opus (or Fable) | One weak choice here carries into everything built on it. |
+| Wording, architecture, and design decisions | Opus (or Fable) | One weak choice here carries into everything built on it. |
 
 <Aside type="note" title="GAIA never chooses Fable on its own">
-A step runs on Fable only when your session is on Fable and the step uses your model, or when you pick Fable at `/gaia-plan`'s planner question.
+A step runs on Fable only when your session is on Fable and the step uses your model.
 </Aside>
 
 Some steps never leave your session: a step that asks you something (a sub-agent cannot), small work, and quick edit-run-fix loops, where handing off costs more than it saves. For the roles sub-agents take and why only your session commits, see [Who does what](/workflow/work-lifecycle/#who-does-what).
@@ -36,18 +36,14 @@ A step not listed here runs on your session's model. That covers `/gaia-debt`, `
 
 | Workflow | Step | Model |
 |---|---|---|
-| [`/gaia-spec`](/workflow/spec/) | Writing the SPEC, asking you questions, its review | Your model. On a model other than Opus or Fable, Claude first offers to stop so you can switch with `/model`. Auto mode skips the offer. |
-| [`/gaia-plan`](/workflow/plan/) | The planner | Opus or Fable. On Opus or Fable it keeps your model. Otherwise Claude asks: Opus (recommended), Fable, or your model. Auto mode uses Opus without asking. |
-| | Each phase's task sub-agents | Sonnet. The planner can raise a phase to Opus when it judges that phase to be deep design work, and names the phase and the reason in the plan. |
-| | The simplify pass's lead sub-agent | Opus. The `simplify` skill chooses its reviewers' models. |
-| | [`security-test-writer`](/reference/agents/#security-test-writer) | Sonnet |
-| | [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), for every test the work changed | Opus |
-| [Code Audit Team](/workflow/code-audit-team/) | [`audit-loop-unit`](/reference/agents/#audit-loop-unit), which runs the rounds | Opus |
+| [Code Audit Team](/workflow/code-audit-team/) | [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), for every test the pull request changed, before the first round | Opus |
+| | [`audit-loop-unit`](/reference/agents/#audit-loop-unit), which runs the rounds | Opus |
 | | Members: [`code-audit-frontend`](/reference/agents/#code-audit-frontend), [`code-audit-github-workflows`](/reference/agents/#code-audit-github-workflows), [`code-audit-shell`](/reference/agents/#code-audit-shell) | Opus |
 | | [`audit-rule-specialist`](/reference/agents/#audit-rule-specialist), started by `code-audit-frontend` | Haiku |
 | | [`audit-refuter`](/reference/agents/#audit-refuter), for `code-audit-frontend`'s own Critical and Major findings | Sonnet |
 | | [`audit-light-reviewer`](/reference/agents/#audit-light-reviewer) | Sonnet |
 | | The fixer | Sonnet |
+| | [`security-test-writer`](/reference/agents/#security-test-writer), for each security behavior a fix adds or changes | Sonnet |
 | | The [code review](/workflow/code-audit-team/#the-code-review), Claude Code's `/code-review` | Opus, at the `high` review level |
 | [`tdd` skill](/workflow/testing/#test-driven-development-with-tdd) | [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator) | Opus |
 | [`/gaia-fitness`](/maintenance/fitness/) | [`fitness-judge`](/reference/agents/#fitness-judge), and the agent that proposes fixes | Sonnet |
@@ -73,7 +69,6 @@ Set a model on a skill you write only when every use of it is template or rule-i
 ## What you control
 
 - **Your session's model**, with `/model`. It runs every step that is not listed in the table, and everything that needs you.
-- **The planner's model**, when `/gaia-plan` asks.
 - **Effort**, with `/effort`, for your session and every sub-agent.
 
 What each step costs shows up in the [cost and usage ledger](/models-and-context/cost/).

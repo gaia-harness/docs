@@ -74,7 +74,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
 - **Stops:** a [sub-agent](/workflow/work-lifecycle/#who-does-what) running `git commit`, `push`, `reset`, `checkout`, `switch`, `restore`, `rebase`, `merge`, `pull`, `clean`, `cherry-pick`, `revert`, `am`, or a `git stash` that writes, in your repository. Read-only git, such as `status`, `diff`, `log`, and `stash list`, and git in another repository stay allowed.
 - **Why:** sub-agents working side by side share one working tree, so one stray checkout, reset, or stash discards a sibling's edits.
-- **When:** before the `git` command runs (`block-main-destructive-git`). The audit's own fix rounds are exempt. A sub-agent working in its own isolated worktree may run `commit` and `push` there, which is how an isolated [`/gaia-plan`](/workflow/plan/) or [`/gaia-debt`](/workflow/debt/) run commits. It may also catch up when `main` moved while it worked, with `git merge` or `git rebase` of the remote copy of `main` alone (the branch the clone's `origin/HEAD` points at, so `master` or `develop` in a repository that uses one), or `--abort` or `--continue` for a conflicted one. Any other branch, extra option, or other worktree stays denied. Catching up needs `origin/HEAD` set, or it stays denied.
+- **When:** before the `git` command runs (`block-main-destructive-git`). The audit's own fix rounds are exempt. A sub-agent working in its own isolated worktree may run `commit` and `push` there, which is how an isolated [`/gaia-debt`](/workflow/debt/) run commits. It may also catch up when `main` moved while it worked, with `git merge` or `git rebase` of the remote copy of `main` alone (the branch the clone's `origin/HEAD` points at, so `master` or `develop` in a repository that uses one), or `--abort` or `--continue` for a conflicted one. Any other branch, extra option, or other worktree stays denied. Catching up needs `origin/HEAD` set, or it stays denied.
 - **Who acts:** Claude. Nothing for you to do.
 - **Clear it:** the sub-agent leaves its changes in the working tree and reports them, and your session commits them.
 
@@ -261,7 +261,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
 ### Worthiness verdict
 
-- **Stops:** `gh pr merge` when a test the pull request changed has no worthiness record for its current content. This covers every test in the React app, including stories, Playwright tests, route tests, component and page tests, utility, service, and hook tests, and the tests in `apps/web/test/`, plus each test of a [critical flow](/workflow/spec/#critical-flows) that runs from the command line. An exact rename is skipped. A story file in the old format, from before GAIA 2.3.0, also stops it, with the command that converts it, and so does a story file whose shape the check cannot read.
+- **Stops:** `gh pr merge` when a test the pull request changed has no worthiness record for its current content. This covers every test in the React app, including stories, Playwright tests, route tests, component and page tests, utility, service, and hook tests, and the tests in `apps/web/test/`. An exact rename is skipped. A story file in the old format, from before GAIA 2.3.0, also stops it, with the command that converts it, and so does a story file whose shape the check cannot read.
 - **Why:** every changed test is judged. The [worthiness review](/workflow/testing/#the-worthiness-review) judges each one on whether it can fail for a real reason and is worth keeping. The hook checks only that a record exists for the test's current content. It does not read the verdict or prove how the judging was done.
 - **When:** before `gh pr merge` runs (`worthiness-presence-check`).
 - **Who acts:** Claude. Nothing for you to do.
@@ -383,7 +383,7 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
 ### Out-of-date or unpushed main
 
-- **Stops:** starting new work (a SPEC, a plan, a debt drain, a maintenance run, ad-hoc work) while your checkout's GAIA version is behind the remote's, or while your local `main` has commits you have not pushed.
+- **Stops:** starting new work (a debt drain, a maintenance run, ad-hoc work) while your checkout's GAIA version is behind the remote's, or while your local `main` has commits you have not pushed.
 - **Why:** the new work would branch from an out-of-date `main`. A new worktree is cut from the remote's `main`, so unpushed commits would be missing from the branch and its pull request.
 - **When:** at the start of the command. Resuming earlier work is never stopped.
 - **Who acts:** You. For a version behind, you make one choice, and in auto mode Claude makes it for you. For unpushed commits, only you can act, since Claude never pushes for you, and auto mode stops too.
@@ -468,20 +468,6 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 - **When:** before any download or change.
 - **Who acts:** You, to say go.
 - **Clear it:** Claude offers to run the 2.0.0 migration instead. Choose **Run it**, and Claude follows the migration in the same session.
-
-### Notebook not moved
-
-- **Stops:** the spec and plan commands on a machine that still has the 1.x specs or plans records and has not run the one-time move into `.notebook/`.
-- **Why:** a session must not hand out new SPEC or plan numbers while the move is pending, or work from a half-moved notebook.
-- **When:** at the start of the command. Claude stops, reports the one-line reason, and runs nothing else.
-- **Who acts:** You, to say go.
-- **Clear it:** from the main checkout, ask Claude to run the move once:
-
-  ```text
-  Run GAIA's one-time notebook move and show me the report.
-  ```
-
-  The move renames the files into place, merges the old records into the new catalog, keeps the old records as backups, and deletes nothing. If the move itself stops, Claude follows the cause and fix it prints.
 
 ### Teammate's update in progress
 

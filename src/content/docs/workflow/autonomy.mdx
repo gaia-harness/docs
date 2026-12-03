@@ -46,7 +46,6 @@ f=.gaia/local/protected/autonomy.json && mkdir -p .gaia/local/protected && { [ -
 ## What an unattended run does
 
 - **Takes the recommended answer.** When Claude would ask you a question with exactly one recommended option, GAIA picks that option and Claude carries on.
-- **Repairs a failed phase gate once.** When a [plan run's](/workflow/plan/#execution) phase gate fails in a way that would stop the plan, Claude fixes the cause once per phase, and GAIA checks the edit before the whole gate runs again. GAIA turns back a repair that deletes a file or touches a file the phase's tasks do not name. A turned-back repair, or a gate that fails again, ends the run.
 - **Parks instead of guessing.** A question with no recommended option or several, a question on a short list GAIA keeps for humans only, and an [audit checkpoint](/workflow/code-audit-team/#the-branch-checkpoint) all park the run. So does a recommended merge while `may_merge` is `false`.
 - **Leaves GAIA's own rules alone.** A write to a file that governs the harness (settings, hooks, rules, agents, skills, commands, `CLAUDE.md`) parks the run, so an unattended run cannot loosen its own guards.
 
@@ -99,6 +98,7 @@ With the switch off, a `/loop` still stops at each question and waits for your a
 
 - Work that is already parked. A new commit on its branch puts it back in the queue, and an interactive run picks it up with you. A run parked on `main` waits for an interactive run.
 - An issue that needs a change to a file that governs the harness, since the run could not make it. An interactive run takes it.
+- A tech-debt issue labeled `footprint:unknown`, since its [design pass](/workflow/debt/#what-one-run-does) needs your calls. An interactive run takes it.
 - A pull request or stopped fix that another Claude session already holds, whether or not the switch is on.
 - A pull request this session handed off at an audit checkpoint, whether or not the switch is on. Another session takes it.
 - A pull request this session gave up on, whether or not the switch is on. A job gives up when it can make no progress, such as a check failing for a reason the run cannot fix or a wait on a review. A new commit or new activity on the pull request, such as a comment or review, puts it back in the queue. Another session takes it.

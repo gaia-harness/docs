@@ -19,7 +19,7 @@ A GAIA project is a [pnpm](https://pnpm.io/) workspace, one repo holding several
 | `.githooks/` | Git's own `pre-commit` and `commit-msg` hooks |
 | `.github/` | The Tests, Chromatic, and PR Conventions workflows, and your `CODEOWNERS` |
 | `wiki/` | The project wiki Claude maintains |
-| `.notebook/` | The [Notebook](/workflow/notebook/) of specs, plans, and research (gitignored, in your main copy of the repo only) |
+| `.notebook/` | The [Notebook](/workflow/notebook/) of research (gitignored, in your main copy of the repo only) |
 | `apps/`, `packages/` | Your workspace packages. A new project has `apps/web/` and an empty `packages/`. GAIA's checks cover every [package](/reference/gaia-folder/#packagesjson). |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | The workspace, with one lockfile for the whole repo |
 
@@ -38,7 +38,7 @@ Every dependency is pinned to an exact version, so every install gets the versio
 | `apps/web/app/` | The [React Router](https://reactrouter.com/) app: `routes/`, `pages/`, `components/` (with [shadcn/ui](https://ui.shadcn.com/) in `components/ui/`), `hooks/`, `services/`, `state/`, `languages/`, `styles/` |
 | `apps/web/test/` | Test setup, mocks, and utilities |
 | `apps/web/.storybook/` | [Storybook](https://storybook.js.org/) config |
-| `apps/web/.playwright/` | [Playwright](https://playwright.dev/) specs and helpers. `flows/` holds one test for each of a SPEC's [critical flows](/workflow/spec/#critical-flows), named after the flow |
+| `apps/web/.playwright/` | [Playwright](https://playwright.dev/) helpers, with the tests in `e2e/` |
 | `apps/web/.env` | Your environment file (gitignored), copied from `apps/web/.env.example` |
 
 File and folder names are kebab-case:

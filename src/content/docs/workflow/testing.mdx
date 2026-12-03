@@ -1,22 +1,21 @@
 ---
 title: Testing
-description: What GAIA has Claude test once the code exists, where each kind of test goes, how the test stage decides a plan's tests, how GAIA judges every test, and when to reach for test-driven development with /tdd.
+description: What GAIA has Claude test once the code exists, where each kind of test goes, how GAIA judges every test, and when to reach for test-driven development with /tdd.
 ---
 
-GAIA's rule is to test what matters, after the code exists. GAIA's testing rules decide which test to write and at which layer, and every session and sub-agent follows them, so you don't need to ask for tests. A plan's tests are listed before the build by the [test stage](/workflow/test-stage/). Every test a change adds or changes then gets an independent [worthiness review](#the-worthiness-review). A [merge gate](/reference/gates/#worthiness-verdict) checks that every changed test was judged.
+GAIA's rule is to test what matters, after the code exists. GAIA's testing rules decide which test to write and at which layer, and every session and sub-agent follows them, so you don't need to ask for tests. Every test a change adds or changes then gets an independent [worthiness review](#the-worthiness-review). A [merge gate](/reference/gates/#worthiness-verdict) checks that every changed test was judged.
 
 ## What gets a test
 
-Claude tests only what was asked for. That means a SPEC's behaviors, flows, success criteria, and answered questions, a plan's description, or your issue or request. A corner case or error path none of them names gets no test. Once the code exists, Claude writes these tests.
+Claude tests only what was asked for. That means what your issue or request states, such as a success criterion or your answer to a question, or a directive from the audit. A corner case or error path none of them names gets no test. Once the code exists, Claude writes these tests.
 
-- **One test per critical user flow**, starting where a user starts it, covering its journey through the happy path and the happy path's effects that take several requests or sessions to set up, such as signing out ending a session. A SPEC names these flows (see [Flow tests from a SPEC](#flow-tests-from-a-spec)).
 - **A test for each guard** the code adds, meaning code that refuses, such as an access check or a validation. The test makes the guard refuse, at the lowest layer that shows it, usually a route test. A test that only watches a guard pass cannot tell a working guard from a broken one.
 - **A unit test** for tricky logic.
 - **A test that reproduces the bug**, for each bug fix.
 
 Writing the test first is optional. See [Test-driven development with `/tdd`](#test-driven-development-with-tdd).
 
-GAIA follows the [testing trophy](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications). Most tests check pieces working together, and there are not too many of them. A behavior a user can observe gets at most one test, and one test that runs over a table of cases (`test.each`) counts as one. That is a limit, not a target. A happy path gets no test of its own when a flow test walks it and checks its effect, but an effect the flow test cannot see keeps its own route test, and a flow test repeats no refusal another test already checks. Nothing the type checker or lint already proves gets a test. A tiny app gets few tests.
+GAIA follows the [testing trophy](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications). Most tests check pieces working together, and there are not too many of them. A behavior a user can observe gets at most one test, and one test that runs over a table of cases (`test.each`) counts as one. That is a limit, not a target. Nothing the type checker or lint already proves gets a test. A tiny app gets few tests.
 
 Claude writes a unit test only when both of these hold.
 
@@ -49,14 +48,14 @@ In the React app, a route test is the default home for a behavior, story tests c
 | Hook | `renderHook` from `vitest-browser-react` | Return values, state changes, callbacks |
 | Utility or service | [Vitest](https://vitest.dev/) with [MSW](https://mswjs.io/) mocking the network | Parsed responses, request payloads, error cases |
 | Route | A route module's `loader` or `action` called with a `Request` in Vitest, no browser and no server, in `app/route-tests/<feature>/tests/` | Status, redirect, returned data, validation errors, authorization outcome, side effects, including page text that only shows what the loader returns, and a refusal or error even when an error page shows it |
-| Real server | [Playwright](https://playwright.dev/) sending requests to the dev server, with no page, in `apps/web/.playwright/e2e/`. Rendered HTML is read with the `parseHtml` helper in `apps/web/.playwright/html.ts` | What only the live server shows, such as middleware, the HTTP status a guarded route serves for a refusal, a forged request whose guard a direct loader or action call skips, the form the server serves, plain HTML form posts that belong to no [critical flow's test](#flow-tests-from-a-spec), or server-rendered HTML that is a requirement of its own. `serializeForm`, in the same file, builds the form body from the page the server returned |
-| Browser | Playwright driving a real page against the dev server, in `apps/web/.playwright/e2e/` | Client JavaScript (an update without a reload), layout or position on screen, focus or the keyboard, an accessibility scan of the rendered page, or browser navigation such as the back button. Nothing else needs a browser, and a [critical flow's test](#flow-tests-from-a-spec) is the one exception. One browser test per user flow |
+| Real server | [Playwright](https://playwright.dev/) sending requests to the dev server, with no page, in `apps/web/.playwright/e2e/`. Rendered HTML is read with the `parseHtml` helper in `apps/web/.playwright/html.ts` | What only the live server shows, such as middleware, the HTTP status a guarded route serves for a refusal, a forged request whose guard a direct loader or action call skips, the form the server serves, plain HTML form posts that must work without JavaScript, or server-rendered HTML that is a requirement of its own. `serializeForm`, in the same file, builds the form body from the page the server returned |
+| Browser | Playwright driving a real page against the dev server, in `apps/web/.playwright/e2e/` | Client JavaScript (an update without a reload), layout or position on screen, focus or the keyboard, an accessibility scan of the rendered page, or browser navigation such as the back button. Nothing else needs a browser. One browser test per user flow |
 
 **What a route test cannot prove.** A route test that calls the loader or action directly skips middleware. A middleware guard is tested by a route test that runs the real middleware chain, or else by a live-server check, never by a unit test that calls the middleware itself, which cannot show the guard is wired in. On a single-fetch request, a parent route's loader guards neither a child's action nor its loader, so each write action guards itself and its own test proves it, and a parent-loader guard on a read needs a live-server check. And it cannot prove an authorization outcome an upstream API owns, because the MSW handler answers however the test wrote it. What your app does with an upstream refusal, such as creating no session and showing the error, is still tested, as an access [security test](#security-tests).
 
 **Playwright workers each get their own mock data.** A Playwright test can run against a dev server of its own for each parallel worker. Test setup adds the records a test needs to that server's mock API through builders, so workers never share data. Keep the builders in a file you own, such as `apps/web/.playwright/project-fixtures.ts`, because GAIA replaces its `fixtures.ts` on update.
 
-**A real backend is yours to test.** GAIA's tests run against the mock API, never your backend. A SPEC lists anything only a real backend can show, such as data surviving a restart, as yours to test end to end. GAIA writes no test for it. To run the same Playwright tests against your backend, swap in builders that add records to it and point the tests at a server running without the mock API.
+**A real backend is yours to test.** GAIA's tests run against the mock API, never your backend. Anything only a real backend can show, such as data surviving a restart, is yours to test end to end, and GAIA writes no test for it. To run the same Playwright tests against your backend, swap in builders that add records to it and point the tests at a server running without the mock API.
 
 **Stories are the component tests.** A story shows one visual state of a component, and each behavior is a named test attached to that story with `.test()`. The test clicks and types like a user and checks the result, in a real Chromium browser. A story can also have a play function, a script that clicks or types to bring the component into the state the story shows, but it checks nothing itself. Each test is reported by its own name, so a failure tells you which behavior broke. Claude does not write a separate test file that renders the component again.
 
@@ -68,31 +67,25 @@ Stories and hook tests need Chromium. [`/gaia-init`](/getting-started/gaia-init/
 ! pnpm install:browsers
 ```
 
-## Flow tests from a SPEC
-
-A [SPEC](/workflow/spec/) names the feature's [critical flows](/workflow/spec/#critical-flows). The [test stage](/workflow/test-stage/) adds a final phase to the plan, after the build, that writes one test per flow. For a flow in the web app, the test is a Playwright test in `apps/web/.playwright/flows/`, named after the flow, and it may drive a real browser even when a cheaper layer could check the same thing. A command-line flow's test goes where the SPEC says. Before the audit, GAIA checks that every flow has its test and that the branch changed it, or reports a gap when the test stage was skipped. See [Flow tests](/workflow/plan/#flow-tests).
-
 ## How GAIA judges tests
 
-A test that passes may still check nothing. The [worthiness review](#the-worthiness-review) judges every test a change adds or changes, from a plan or not. Security tests are written apart from the code they test.
+A test that passes may still check nothing. The [worthiness review](#the-worthiness-review) judges every test a change adds or changes. A security test for an audit fix is written apart from the code it tests.
 
 ### Security tests
 
-A SPEC gives each [behavior](/workflow/spec/#behaviors) a kind, and three kinds are security kinds:
+Three kinds of behavior are security behaviors:
 
 - **Access**: who may act or see something, such as signing in and its refusals, roles, ownership, and what a page offers only to those who may use it.
 - **Forgery**: the server refuses or ignores a forged or edited value. It also refuses a destination outside the allowed ones, such as an off-site redirect target or an unregistered callback URL, or swaps in an allowed one.
 - **Secret**: a value that must stay on the server never reaches the page, a cookie, returned data, or an outgoing request.
 
-The [test stage](/workflow/test-stage/) marks each test of such a behavior with its kind. A separate sub-agent, `security-test-writer`, writes these tests at the end of the phase that builds the code. It writes each one from the stated behavior and the plan's shared contracts, and reads the code only to find where to call it, so its test cannot repeat the code's mistake. A security test on a story, such as a check that a control is hidden from a user who may not use it, adds to the route or real-server test the guard needs and never replaces it.
+When a [Code Audit Team](/workflow/code-audit-team/) fix adds or changes a security behavior, a separate sub-agent, `security-test-writer`, writes its test before that round's checks run. It writes the test from the stated rule and reads the code only to find where to call it, so its test cannot repeat the code's mistake.
 
-When a security test fails, a fresh sub-agent fixes the code, never the test. If it fails again, the plan stops and asks you what to do. Only you can rule a security test wrong or retire one. When a [Code Audit Team](/workflow/code-audit-team/) fix adds or changes a security behavior, `security-test-writer` writes its test before that round's checks run.
-
-Skipping the test stage skips these tests too.
+When a security test fails, the audit's fixer fixes the code, never the test. If it fails again, the audit stops and asks you what to do. Only you can rule a security test wrong or retire one.
 
 ### The worthiness review
 
-Every piece of work gets this review on every test it changes in the React app, flow tests included, once the tests pass. A separate reviewer with no shared context reads each test, plus the test files next to it and, for a test of a shared helper, the tests of the helper's other callers. The session that wrote the tests never judges them, since it would share their blind spots.
+Every piece of work gets this review on every test it changes in the React app, once the tests pass. A separate reviewer with no shared context reads each test, plus the test files next to it and, for a test of a shared helper, the tests of the helper's other callers. The session that wrote the tests never judges them, since it would share their blind spots.
 
 Nothing checks mechanically that a test can fail, so this review is what judges it. Each test is judged on two questions:
 
@@ -101,13 +94,11 @@ Nothing checks mechanically that a test can fail, so this review is what judges 
 
 When a component's own code handles keys or moves focus (a menu's arrow keys, or focus moved when a dialog opens or closes or when an error appears), the reviewer also expects its story tests to drive it from the keyboard and check where focus lands. Without that, the verdict is a fix. An accessibility scan of a rendered component tests neither. Native form controls in their normal order get this from the browser and need no keyboard test. The reviewer gives a delete verdict to a test that only checks their tab order, or a `required` attribute set as a plain prop. A `required` attribute your form's schema sets is yours to test.
 
-A flow test is also judged against its flow in the SPEC. The verdict is a fix when the test never checks the flow's outcome (a heading after submit, but never that the save took effect) or, for a web app flow, when its `@covers` line leaves out an app folder the branch changed for the flow. That line is a comment at the top of the test that lists the app folders the flow runs through. The reviewer never asks for a test of an error path nothing stated.
-
 Each test gets a keep, fix, or delete verdict. The reviewer edits no test or source file itself.
 
 ### The worthiness step
 
-A plain request, `/gaia-debt`, and a plan each finish this review once the draft pull request is open and before the first audit round. If no changed test needs a verdict, the step ends with no commit.
+A plain request and `/gaia-debt` each finish this review once the draft pull request is open and before the first audit round. If no changed test needs a verdict, the step ends with no commit.
 
 - **Keep**: nothing more happens. A test that already has a keep for its current content is not reviewed again.
 - **Fix**: a fresh sub-agent fixes the test, GAIA commits the fix, and the reviewer judges the changed test once more. If it still gets a fix verdict, or the fixer cannot fix it, it becomes an [accepted residual](/maintenance/residue/#what-a-residual-is). If it now gets a delete verdict, the delete steps below apply. A fix for a test this branch did not change goes to [tech debt](/workflow/tech-debt/) instead.

@@ -15,7 +15,7 @@ GAIA's labels give every issue the same few facts: what kind of work it is, how 
 Sync GAIA's GitHub labels. Show me what would change first.
 ```
 
-To replace your own label colors with GAIA's, say so in the same request. A label of your own that GAIA does not define is left in place: the sync reports it and never removes it. To create one, ask Claude. It adds the label on GitHub and leaves `.gaia/labels.json` as GAIA's list, so updates never merge against it. If your GitHub account is not allowed to edit labels, the sync prints the `gh label` commands instead, for someone who has that permission, such as a repository admin, to run.
+To replace your own label colors with GAIA's, say so in the same request. A label of your own that GAIA does not define is left in place: the sync reports it and never removes it. To create one, ask Claude. It adds the label on GitHub and leaves `.gaia/labels.json` as GAIA's list, so updates never merge against it. A label GAIA has retired stays on your repository until you ask Claude to prune GAIA's deprecated labels. If your GitHub account is not allowed to edit labels, the sync prints the `gh label` commands instead, for someone who has that permission, such as a repository admin, to run.
 
 ## Tech debt
 
@@ -31,9 +31,7 @@ To replace your own label colors with GAIA's, say so in the same request. A labe
 | <LabelPill name="difficulty:hard" /> | The fix needs a design decision the surrounding code does not answer |
 | <LabelPill name="footprint:narrow" /> | One piece of code in one file, with no change to how other code calls it |
 | <LabelPill name="footprint:wide" /> | Touches several files, changes how other code calls it, or changes the structure |
-| <LabelPill name="footprint:spec" /> | Needs a design SPEC first; fixed through `/gaia-spec` |
-| <LabelPill name="debt:spec-pending" /> | Handed to `/gaia-spec`; on hold until the SPEC starts |
-| <LabelPill name="debt:spec-active" /> | A SPEC is in progress for this issue, or is keeping it open until a recorded condition is met |
+| <LabelPill name="footprint:unknown" /> | The fix needs a design pass first. [`/gaia-debt`](/workflow/debt/) settles the approach and asks you only the calls that are yours |
 
 Every issue carries `tech-debt`, a severity, and a footprint. A difficulty is added only when the filer read the cited code, so an issue without one is normal. For an issue the [Code Audit Team](/workflow/code-audit-team/) files, the member that found the problem grades the difficulty, because it read the code. When it cannot settle the grade, the issue is filed without one. At most three `severity:investigate` issues can be open at once. When three are open, Claude does not file a fourth as `investigate`: it grades that finding itself from the code, or resolves one of the open ones first by answering its question and re-grading it ([how](/workflow/debt/#labels)).
 
@@ -63,8 +61,7 @@ The colors follow one rule: warm colors (red, orange, yellow) mean something nee
 - **Red belongs to severity and security.** That is why <LabelPill name="bug" /> is magenta, not red.
 - **<LabelPill name="in-progress" /> is bright yellow**, a color no other label uses, so a claimed issue stands out. It is not green, because green reads as "done" when the label means "being worked on right now".
 - **<LabelPill name="needs-human" /> is orange**: a person has to act.
-- **The grading labels are cool ramps that darken as the work grows:** teal for difficulty, from <LabelPill name="difficulty:easy" /> to <LabelPill name="difficulty:hard" />, and purple for footprint, from <LabelPill name="footprint:narrow" /> to <LabelPill name="footprint:spec" />.
-- **The SPEC hand-off is green**, lighter while <LabelPill name="debt:spec-pending" /> waits and darker once <LabelPill name="debt:spec-active" /> is under way.
+- **The grading labels are cool ramps that darken as the work grows:** teal for difficulty, from <LabelPill name="difficulty:easy" /> to <LabelPill name="difficulty:hard" />, and purple for footprint, from <LabelPill name="footprint:narrow" /> to <LabelPill name="footprint:unknown" />.
 - **<LabelPill name="tech-debt" /> and <LabelPill name="wontfix" /> are neutral gray.** They say what an issue is, not how urgent it is.
 
 If you recolor a label in your repository, the sync keeps your color and only reports the difference (see the top of this page).

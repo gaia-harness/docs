@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside, FileTree } from '@astrojs/starlight/components';
 
-Every task follows one lifecycle, whether a command drives it (`/gaia-plan`, `/gaia-debt`, a maintenance command) or you just asked for a fix:
+Every task follows one lifecycle, whether a command drives it (`/gaia-debt`, a maintenance command) or you just asked for a fix:
 
 1. **Claim** the GitHub issue you're working on, if there is one, so nobody else starts it.
 2. **Name** the branch.
@@ -18,16 +18,6 @@ Every task follows one lifecycle, whether a command drives it (`/gaia-plan`, `/g
 7. **Clean up** the worktree and branch, and pull the latest `main`.
 
 Every task gets a draft pull request, even when you did not ask for one. If you say you will review or commit an edit yourself, GAIA leaves it uncommitted on your current branch and none of these steps apply.
-
-### Spec, plan, or just do it
-
-When you ask for work without naming a command, GAIA first checks whether it deserves a spec or a plan, and asks when it does:
-
-- A new feature that adds user-visible rules, data, or flows gets a recommendation for [`/gaia-spec`](/workflow/spec/), even when your request is long and detailed. A SPEC names the critical user flows, and each one gets a test once the code is built.
-- Clear internal work worth planning first gets a recommendation for [`/gaia-plan`](/workflow/plan/): several phases, parallel streams, a rollout across many files, or a migration of stored data.
-- A bug fix or a small contained change proceeds with no question.
-
-You can choose the recommended approach, or `Just do it`, which goes straight to step 1. GAIA asks once per task, and not at all if you already said how to proceed ("just fix it"), the work's branch already exists, or a GAIA command is running.
 
 ## Who does what
 
@@ -48,7 +38,7 @@ Sub-agents that share your working tree never commit, push, or create branches, 
 - Executors share one working copy, so one executor's git command could discard another's unsaved edits.
 - One gate per commit avoids paying for a slow check several times on half-finished work.
 
-Some work never leaves your session at all. See [How GAIA picks a model](/models-and-context/model-choice/#how-gaia-picks-a-model). A command with its own steps follows them where they differ: a [`/gaia-plan` run](/workflow/plan/#execution) commits once per phase, and the [audit loop](/workflow/code-audit-team/#the-audit-loop) commits its own fix rounds.
+Some work never leaves your session at all. See [How GAIA picks a model](/models-and-context/model-choice/#how-gaia-picks-a-model). A command with its own steps follows them where they differ: the [audit loop](/workflow/code-audit-team/#the-audit-loop) commits its own fix rounds.
 
 ## 1. Claim
 
@@ -69,14 +59,12 @@ GAIA generates every branch name, in the form `<kind>/<rest>`:
 | Work | Branch |
 |---|---|
 | Ad-hoc work | `<type>/[<issue>-]<slug>`, for example `fix/142-login-redirect` |
-| A plan from a SPEC | `<type>/spec-<nnn>-<slug>` |
-| A plan with no SPEC | `<type>/plan-<nnn>-<slug>` |
 | A tech-debt fix (`/gaia-debt`) | `debt/<n>-<slug>`, or `debt/<a>-<b>-batch` for a batch |
 | Maintenance commands | `deps/`, `update/`, `wiki/`, `cleanse/`, `codify/`, `fitness/`, or `residue/` plus a timestamp |
 
 `<type>` is the [Conventional Commits](https://www.conventionalcommits.org/) type (`feat`, `fix`, `chore`, and the rest), the same one the pull request title uses. See [Git hooks and conventions](/workflow/git-conventions/).
 
-**Why:** GAIA reads branch names back to find its own work, so a resumed plan or `/gaia-debt` knows which issue or SPEC a branch belongs to.
+**Why:** GAIA reads branch names back to find its own work, so a resumed task or `/gaia-debt` knows which issue a branch belongs to.
 
 ## 3. Isolate
 
@@ -84,7 +72,7 @@ GAIA generates every branch name, in the form `<kind>/<rest>`:
 
 A [git worktree](https://git-scm.com/docs/git-worktree) is a second working copy of the same repository, in its own folder and on its own branch. By default, GAIA gives every task its own worktree (see [Isolation policy](#isolation-policy)), so:
 
-- **Tasks run side by side.** A plan, a bug fix, and a dependency update can each run in their own session at once, without overwriting each other's changes.
+- **Tasks run side by side.** A feature, a bug fix, and a dependency update can each run in their own session at once, without overwriting each other's changes.
 - **No stashing or branch switching.** Starting a task in the main checkout means stashing changes or switching branches, which is how work gets lost or lands on the wrong branch. A worktree needs neither.
 - **Each worktree sets itself up**, installing dependencies and taking its own ports, so Claude can run the app and tests there right away. See [Worktrees provision themselves](#worktrees-provision-themselves).
 
@@ -180,7 +168,6 @@ Who decides when to merge depends on what started the work:
 | Work | When it merges |
 |---|---|
 | Ad-hoc work (a plain request) | Only when you ask. A later message asking to merge counts. |
-| A plan run from its kickoff prompt | At the end, GAIA prints a summary and asks whether to merge or hold. |
 | [`/gaia-debt`](/workflow/debt/), [`/gaia-wiki`](/maintenance/wiki/), [`/update-deps`](/maintenance/update-deps/), [`/gaia-cleanse`](/maintenance/cleanse/) | As part of the run, once the audit passes and the required checks are green. |
 | [`/gaia-residue`](/maintenance/residue/), [`/gaia-codify`](/maintenance/codify/), [`/gaia-fitness`](/maintenance/fitness/) | The command asks first, and you can leave the pull request open. |
 | [`/update-gaia`](/maintenance/update-gaia/) | It opens a draft pull request and stops. You merge it when you are ready. |
@@ -195,7 +182,7 @@ Cleanup never forces a pull and never stashes. A worktree with uncommitted files
 
 ## Resuming long work
 
-Work that spans sessions resumes from a small saved state: a plan's progress files, `/gaia-spec`'s draft, or a `STATE.md` under `.gaia/local/runs/`. A resumed session reads that state and the files it lists, and nothing else.
+Work that spans sessions resumes from a small saved state, a `STATE.md` under `.gaia/local/runs/`. A resumed session reads that state and the files it lists, and nothing else.
 
 When the context reaches GAIA's [red band](/models-and-context/token-efficiency/#context-bands), GAIA finishes the current step, saves your place, and asks:
 

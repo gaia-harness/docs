@@ -28,12 +28,15 @@ export default defineConfig({
 			],
 		],
 	},
-	// Old 1.x URLs. The site is static files only, so Astro emits a
+	// Old 1.x URLs and retired pages. The site is static files only, so Astro emits a
 	// meta-refresh page at each old path.
 	redirects: {
 		'/commands': '/workflow/',
-		'/commands/spec': '/workflow/spec/',
-		'/commands/plan': '/workflow/plan/',
+		'/commands/spec': '/workflow/',
+		'/commands/plan': '/workflow/',
+		'/workflow/spec': '/workflow/',
+		'/workflow/plan': '/workflow/',
+		'/workflow/test-stage': '/workflow/',
 		'/commands/forensics': '/maintenance/forensics/',
 		'/commands/audit': '/maintenance/cleanse/',
 		'/commands/harden': '/maintenance/codify/',
@@ -178,9 +181,6 @@ export default defineConfig({
 					items: [
 						{ label: 'Overview', slug: 'workflow' },
 						{ label: 'Work lifecycle', slug: 'workflow/work-lifecycle' },
-						{ label: '/gaia-spec', slug: 'workflow/spec', attrs: { class: 'sidebar-child' } },
-						{ label: '/gaia-plan', slug: 'workflow/plan', attrs: { class: 'sidebar-child' } },
-						{ label: '/gaia-test', slug: 'workflow/test-stage', attrs: { class: 'sidebar-child' } },
 						{ label: 'Testing', slug: 'workflow/testing' },
 						{ label: 'Code Audit Team', slug: 'workflow/code-audit-team' },
 						{ label: 'Autonomy switch', slug: 'workflow/autonomy' },
