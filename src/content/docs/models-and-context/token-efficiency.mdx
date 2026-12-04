@@ -93,14 +93,14 @@ What an audit costs in billed tokens is a separate question from how much of you
 
 ## Context bands
 
-Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. When the context reaches one of four bands, the hook tells Claude. The bands sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so a save started at any band finishes before compaction can summarize the work away. With Claude Code's default compaction:
+Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. When the context reaches one of four bands, the hook tells Claude. The bands sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so a save started at any band finishes before compaction can summarize the work away. With Claude Code's default compaction, the bands sit as below. Each percentage is the one the statusline shows, a share of the 400K-token auto-compact window on a 1M-token window and of the whole window on a 200K one.
 
 | Band | On a 1M-token window | On a 200K-token window | What happens |
 |---|---|---|---|
-| Yellow | 243K tokens (24%) | 60K tokens (30%) | The statusline turns yellow. |
-| Red | 292K tokens (29%) | 92K tokens (46%) | The statusline turns red. Claude saves its place and asks. |
-| 🔥 | 317K tokens (32%) | 117K tokens (58.5%) | The statusline shows 🔥. Claude asks again and recommends clearing. |
-| 💀 | 342K tokens (34%) | 142K tokens (71%) | The statusline shows 💀. Claude asks again and recommends clearing. |
+| Yellow | 243K tokens (61%) | 60K tokens (30%) | The statusline turns yellow. |
+| Red | 292K tokens (73%) | 92K tokens (46%) | The statusline turns red. Claude saves its place and asks. |
+| 🔥 | 317K tokens (79%) | 117K tokens (58.5%) | The statusline shows 🔥. Claude asks again and recommends clearing. |
+| 💀 | 342K tokens (86%) | 142K tokens (71%) | The statusline shows 💀. Claude asks again and recommends clearing. |
 
 <BandScale
 	title="Context bands against the whole window"

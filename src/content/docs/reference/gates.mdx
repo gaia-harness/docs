@@ -17,7 +17,7 @@ A gate is not a judgment of you or of Claude. Each one exists because the proble
 |---|---|
 | [Commits and branches](#commits-and-branches) | Keep Claude's work off `main`, keep Claude from skipping the git hooks, dropping commits, or running destructive git commands, and check each commit's code, tests, and message before it lands. |
 | [Pull requests and merge](#pull-requests-and-merge) | Claim the issue, open every pull request as a draft with a checked title, leave pull requests from forks to you, and allow a merge only after the Code Audit Team approves the change. |
-| [Secrets and protected files](#secrets-and-protected-files) | Keep secrets out of what Claude reads and writes, protect the files GAIA generates and the records of audit approvals, and keep Claude from destructive deletes. |
+| [Secrets and protected files](#secrets-and-protected-files) | Keep secrets out of what Claude reads and writes, protect the files GAIA generates and the records of audit approvals, and keep Claude from destructive deletes and from killing processes by name. |
 | [Worktrees and parallel work](#worktrees-and-parallel-work) | Keep each session in its own checkout and on its own ports, keep maintenance commands in the main checkout, and pause new work while your GAIA version is behind. |
 | [Dependencies](#dependencies) | Keep out package versions that are too new or less trusted than earlier ones, and keep the lockfile machine-written. |
 | [Updates and setup](#updates-and-setup) | Check each GAIA update against its checksum, keep two updates from running at once, run setup only where it belongs, check the tool versions GAIA needs, and hold Claude's guarded calls until `jq` is installed. |
@@ -362,6 +362,14 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 - **When:** before the Bash command runs (`block-rm-rf`).
 - **Who acts:** Claude, and you only when `node_modules` really has to go.
 - **Clear it:** Claude deletes by an explicit relative path, and removes one file under `.claude/` with a plain `rm <file>` (no flags). Claude can never run `rm -r` or `rm -f` on `node_modules`. For a broken or stale install, the refusal points Claude to `pnpm install`, which repairs `node_modules` in place. When it really has to go, delete it yourself in a terminal, then ask Claude to run `pnpm install`.
+
+### Process kills by name
+
+- **Stops:** `pkill`, `killall`, `xargs` handing input to `kill`, a `kill` whose PIDs come from a command substitution such as `kill $(pgrep node)`, and `kill -1` or `kill 0`.
+- **Why:** a name or pattern matches any process on your machine that fits it, not only the ones Claude started, so another session's test run or a dev server in another worktree stops with it. `kill -1` reaches every process you own.
+- **When:** before the Bash or Monitor command runs (`block-pattern-kill`).
+- **Who acts:** Claude.
+- **Clear it:** Claude stops a process it started by its PID, or as its own background task. To stop one it did not start, such as a dev server holding a port, ask Claude. It looks up that process's PID and kills only it.
 
 ## Worktrees and parallel work
 

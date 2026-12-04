@@ -27,7 +27,7 @@ Both sides share one row. They are shown separately below.
 | Project | The main checkout's folder name. A [linked worktree](/workflow/work-lifecycle/#why-gaia-works-in-worktrees) shows the same name, so you always see which project you are in. |
 | Branch | The branch the session is on. A `🌳` in front means the session is in a linked worktree, a separate copy of the repo on its own branch. |
 | Model and effort | The model, with its effort level in parentheses when one is set: `Low`, `Medium`, `High`, `XHigh`, or `Max`. |
-| Context bar | How full the context window is: ten cells, then the percentage of the window used. |
+| Context bar | How full the context is: ten cells, then the percentage used, the same figure Claude Code's own context meter shows. |
 | Usage limits | How much of your 5-hour (`🕔`) and 7-day (`📅`) limits you have used. See [Usage limits](#usage-limits). |
 
 ### The context bar
@@ -36,13 +36,13 @@ A model's answers get worse as its context fills, and Claude cannot see how full
 
 | Band | Bar |
 | --- | --- |
-| Green | <code style={{ background: '#1a1b26' }}><S c="#4ade80">▓░░░░░░░░░</S> 9%</code> |
-| Yellow | <code style={{ background: '#1a1b26' }}><S c="#facc15">▓▓▓░░░░░░░</S> 25%</code> |
-| Red | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓░░░░░░░</S> 30%</code> |
-| 🔥 | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓░░░░░░░</S> 32% 🔥</code> |
-| 💀 | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓░░░░░░</S> 35% 💀</code> |
+| Green | <code style={{ background: '#1a1b26' }}><S c="#4ade80">▓▓▓▓░░░░░░</S> 35%</code> |
+| Yellow | <code style={{ background: '#1a1b26' }}><S c="#facc15">▓▓▓▓▓▓░░░░</S> 61%</code> |
+| Red | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓▓▓▓░░░</S> 73%</code> |
+| 🔥 | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓▓▓▓▓░░</S> 79% 🔥</code> |
+| 💀 | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓▓▓▓▓▓░</S> 86% 💀</code> |
 
-The examples use a 1M-token window. Where each band starts is on [Token efficiency](/models-and-context/token-efficiency/#context-bands); what happens at each is on [Work lifecycle](/workflow/work-lifecycle/#resuming-long-work).
+The percentage is a share of Claude Code's auto-compact window, not of the whole context window. By default that is 400K tokens on a 1M-token window, and the whole window on a 200K one. The examples use a 1M-token window. Where each band starts is on [Token efficiency](/models-and-context/token-efficiency/#context-bands); what happens at each is on [Work lifecycle](/workflow/work-lifecycle/#resuming-long-work).
 
 A yellow `⚠ override` after the percentage means the `ask_tokens` value in your [checkpoint override](/models-and-context/token-efficiency/#context-bands) is out of range or unusable. With the checkpoint turned off, the bar stays green.
 
