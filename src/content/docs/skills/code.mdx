@@ -1,6 +1,6 @@
 ---
 title: Code skills
-description: Skills that shape how Claude writes and edits React, Tailwind, tests, names, and browser automation in your project.
+description: Skills that shape how Claude writes and edits React, Tailwind, names, and browser automation in your project.
 sidebar:
   order: 1
 ---
@@ -55,14 +55,6 @@ Every color uses a shadcn role token, a color named for its job rather than its 
 Loading placeholders (skeletons) that match the real content's layout: the same HTML elements and font classes, plus a shared `shimmer` class, with a 200ms delay so a fast load does not flash. Translated text uses the same `t()` call as the real component, so widths match. The skeleton is hidden from screen readers, and the region that receives the content is marked busy.
 
 **Triggers** when adding loading states, building skeletons for async data, handling pending route transitions, or preventing layout shift.
-
-## Testing
-
-`tdd` runs the red-green-refactor loop, an opt-in tool for logic where writing the test first helps. `tdd-react` holds the frontend testing reference: stories, hook tests, [MSW](https://mswjs.io/), route tests, and [Playwright](https://playwright.dev/). See [Testing](/workflow/testing/).
-
-**Triggers** when you ask to build a feature or fix a bug with TDD, mention "red-green-refactor", ask for integration tests, or ask for test-first development.
-
-**Example phrasing:** "let's TDD this", "write a red test for the login flow".
 
 ## Playwright CLI
 

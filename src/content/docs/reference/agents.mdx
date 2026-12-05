@@ -17,7 +17,7 @@ GAIA ships eleven [sub-agents](https://code.claude.com/docs/en/sub-agents) in `.
 | [`audit-loop-unit`](#audit-loop-unit) | Opus | the merge workflow | Commits fix rounds |
 | [`audit-light-reviewer`](#audit-light-reviewer) | Sonnet | the audit loop, for a light review | No (read-only) |
 | [`pr-reviewer`](#pr-reviewer) | Opus | the merge workflow | No (read-only) |
-| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | the worthiness step, the `tdd` skill | No |
+| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | the worthiness step | No |
 | [`security-test-writer`](#security-test-writer) | Sonnet | the audit loop | Writes security tests only |
 | [`fitness-judge`](#fitness-judge) | Sonnet | `/gaia-fitness` | No (read-only) |
 
@@ -81,13 +81,13 @@ How it fits into testing is described in [Testing](/workflow/testing/).
 
 ### worthiness-evaluator
 
-The reviewer for every test the work changed. It always starts in a fresh context, since the session that wrote the tests would share their blind spots. The `tdd` skill starts it once the tests pass, and its verdicts are advice there. The [worthiness step](/workflow/testing/#the-worthiness-step) starts it before the first audit round, and again after each audit round that commits a repair, and acts on its verdicts. It reads only the tests the work changed plus the test files next to them (and, for a test of a shared helper, the tests of the helper's other callers), and reads source code only to judge whether a test goes through the public interface. It edits no test or source file. The only file it writes is its list of verdicts.
+The reviewer for every test the work changed. It always starts in a fresh context, since the session that wrote the tests would share their blind spots. The [worthiness step](/workflow/testing/#the-worthiness-step) starts it before the first audit round, and again after each audit round that commits a repair, and acts on its verdicts. It reads only the tests the work changed plus the test files next to them (and, for a test of a shared helper, the tests of the helper's other callers), and reads source code only to judge whether a test goes through the public interface. It edits no test or source file. The only file it writes is its list of verdicts.
 
 It judges each test on honesty and worthiness (see [the worthiness review](/workflow/testing/#the-worthiness-review)) and returns one verdict per test: `keep`, `fix`, or `delete`. Every `fix` or `delete` carries evidence: the defect for a fix, and for a delete the reason, such as the redundant assertion and the test that already covers it. A delete whose cited assertion it cannot find in the sibling file is downgraded, never proposed. Each verdict is recorded, keyed to the test's current content, and the [worthiness verdict](/reference/gates/#worthiness-verdict) gate checks that record at merge.
 
 ### security-test-writer
 
-Writes the test of each security behavior an audit fix adds or changes, before that round's checks run (see [Security tests](/workflow/testing/#security-tests)). It writes each test from the stated rule, reading the code only to find where to call it, so the test cannot repeat the code's mistake. When the rule and the code disagree, the rule wins and the test fails. It edits only the test file it writes in, never weakens a test to make it pass, and reports a test it cannot write instead of writing a weaker one.
+Writes the test of each security behavior an audit fix adds or changes, before that round's checks run (see [Security tests](/workflow/testing/#security-tests)). It writes each test from the stated rule, reading the code only to find where to call it, so the test cannot repeat the code's mistake. When the rule and the code disagree, the rule wins and the test fails. Before it reports a TypeScript or JavaScript test as written, it typechecks and lints that file and fixes what they report there, without loosening what the test asserts. It edits only the test file it writes in, never weakens a test to make it pass, and reports a test it cannot write instead of writing a weaker one.
 
 ## Integration health
 

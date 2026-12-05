@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: What GAIA has Claude test once the code exists, where each kind of test goes, how GAIA judges every test, and when to reach for test-driven development with /tdd.
+description: What GAIA has Claude test once the code exists, where each kind of test goes, and how GAIA judges every test.
 ---
 
 GAIA's rule is to test what matters, after the code exists. GAIA's testing rules decide which test to write and at which layer, and every session and sub-agent follows them, so you don't need to ask for tests. Every test a change adds or changes then gets an independent [worthiness review](#the-worthiness-review). A [merge gate](/reference/gates/#worthiness-verdict) checks that every changed test was judged.
@@ -12,8 +12,6 @@ Claude tests only what was asked for. That means what your issue or request stat
 - **A test for each guard** the code adds, meaning code that refuses, such as an access check or a validation. The test makes the guard refuse, at the lowest layer that shows it, usually a route test. A test that only watches a guard pass cannot tell a working guard from a broken one.
 - **A unit test** for tricky logic.
 - **A test that reproduces the bug**, for each bug fix.
-
-Writing the test first is optional. See [Test-driven development with `/tdd`](#test-driven-development-with-tdd).
 
 GAIA follows the [testing trophy](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications). Most tests check pieces working together, and there are not too many of them. A behavior a user can observe gets at most one test, and one test that runs over a table of cases (`test.each`) counts as one. That is a limit, not a target. Nothing the type checker or lint already proves gets a test. A tiny app gets few tests.
 
@@ -112,38 +110,15 @@ The summary at the end of the work lists what the worthiness step decided, such 
 
 Before merging, a hook checks that every changed test has a verdict on record for its current content. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
 
-## Test-driven development with `/tdd`
-
-Test-driven development (TDD) writes each test before the code that makes it pass. It is opt-in in GAIA, a tool for logic where writing the test first helps, such as a parser or a rule with many edge cases. Type `/tdd` with what to build, or ask Claude to build it test-first:
-
-```
-/tdd a parser for the import file's date column
-```
-
-Seeing a test fail before the code exists shows it can catch the bug it describes. Writing it first also makes Claude decide how the code will be used before how it works. Martin Fowler covers the practice in [Test Driven Development](https://martinfowler.com/bliki/TestDrivenDevelopment.html).
-
-### The loop
-
-1. **Plan.** Claude picks the layer the test belongs in (see [Where tests go](#where-tests-go)). It names each behavior a user can observe and the one test that covers it, not one test per function. One test can cover several behaviors, and a behavior that already has a test extends that test instead of getting a second. It asks you to approve that plan or revise it. It focuses on the critical paths and the complex logic, not every edge case.
-2. **One tracer test.** One test that checks one thing from start to finish, to prove the test setup works before real coverage is added.
-3. **One behavior at a time.** For each remaining behavior, one failing test, then only enough code to pass it. Claude never writes all the tests first and all the code after, because tests written in bulk describe how Claude imagines the code will behave, not how it does.
-4. **Refactor on green.** Once every test passes, Claude removes duplication from the code this cycle wrote and moves complexity behind simpler interfaces, running the tests after each step.
-
-Before writing the code, Claude runs each new test and checks that it fails for the right reason. It first writes a placeholder with the code's final name and types that returns the wrong value, then writes the test against it, so the test fails because the real code is missing. It never breaks working code to force a failure. When the code already exists, Claude writes the test against it as it is, and the worthiness review judges it like any other.
-
-If a test still won't pass after a few focused attempts, Claude stops and tells you what is blocking it instead of reworking the code until something passes. The test, the interface, or an assumption may be wrong.
-
-At the end, Claude's summary lists each source file it touched, then the worthiness review's verdicts, most severe first, with a count when there are more. A test that could not fail for a real reason is already rewritten in place, and you review it like any other edit. Claude asks you about each proposed delete, showing its evidence.
-
 ## Testing another stack
 
-GAIA ships testing references for two stacks.
+GAIA's testing rules decide which test to write and at which layer for every stack. How to write a test at each layer lives in a testing reference for each stack, and GAIA ships two.
 
-- **React**: the `tdd-react` skill, for the app in `apps/web/`.
-- **Shell**: for the shell scripts your own skills and hooks run, tested with [bats](https://github.com/bats-core/bats-core). Tests go in `tests/shell/`, one file per script, and `pnpm test:shell` runs them. GAIA installs bats as a dev dependency, so there is nothing else to install. The runner refuses to start under a bash older than 4, because bash 3.2 (the default on macOS) lets some failing tests pass. On a Mac, ask Claude to put a newer bash first on your `PATH`. The `bats-assertions` [rule](/reference/rules/#path-scoped-root) loads whenever Claude edits a `.bats` file, so it writes checks that can actually fail. The Tests workflow runs the suites on pull requests that change shell (see [GitHub workflows that ship](/workflow/git-conventions/#github-workflows-that-ship)).
+- **React**: `.claude/doctrine/testing-react.md`, for the app in `apps/web/`.
+- **Shell**: `.claude/doctrine/testing-shell.md`, for the shell scripts your own skills and hooks run, tested with [bats](https://github.com/bats-core/bats-core). Tests go in `tests/shell/`, one file per script, and `pnpm test:shell` runs them. GAIA installs bats as a dev dependency, so there is nothing else to install. The runner refuses to start under a bash older than 4, because bash 3.2 (the default on macOS) lets some failing tests pass. On a Mac, ask Claude to put a newer bash first on your `PATH`. The `bats-assertions` [rule](/reference/rules/#path-scoped-root) loads whenever Claude edits a `.bats` file, so it writes checks that can actually fail. The Tests workflow runs the suites on pull requests that change shell (see [GitHub workflows that ship](/workflow/git-conventions/#github-workflows-that-ship)).
 
 When you add a backend or another package, give Claude the equivalent reference for it:
 
 ```text
-Add a testing reference for <stack> in <folder>, following the pattern of the tdd-react skill: test layers, where each kind of test lives, what to mock, and good and bad examples. Then point the tdd skill's stack list at it.
+Add a testing reference for <stack> in <folder> at .claude/doctrine/testing-<stack>.md, following the pattern of .claude/doctrine/testing-react.md: how to write a test at each layer, where each kind of test lives, what to mock, and good and bad examples. Then add it to the stack references in .claude/doctrine/testing.md.
 ```
