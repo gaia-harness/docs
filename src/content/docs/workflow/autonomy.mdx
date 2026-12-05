@@ -47,7 +47,7 @@ f=.gaia/local/protected/autonomy.json && mkdir -p .gaia/local/protected && { [ -
 
 - **Takes the recommended answer.** When Claude would ask you a question with exactly one recommended option, GAIA picks that option and Claude carries on.
 - **Parks instead of guessing.** A question with no recommended option or several, a question on a short list GAIA keeps for humans only, and an [audit checkpoint](/workflow/code-audit-team/#the-branch-checkpoint) all park the run. So does a recommended merge while `may_merge` is `false`.
-- **Leaves GAIA's own rules alone.** A write to a file that governs the harness (settings, hooks, rules, agents, skills, commands, `CLAUDE.md`) parks the run, so an unattended run cannot loosen its own guards.
+- **Leaves GAIA's own rules alone.** A write to a file that governs the harness (settings, hooks, rules, agents, skills, commands, `CLAUDE.md`) parks the run, so an unattended run cannot loosen its own guards. A shell command too complex for GAIA to tell which files it writes does not park. GAIA turns it back, and Claude redoes the change with Edit or Write, which GAIA checks by path.
 
 To park, Claude saves its place, pushes the branch, and comments on the pull request, if there is one, with what is waiting and how to resume. Then it stops. What you do next depends on why it parked:
 

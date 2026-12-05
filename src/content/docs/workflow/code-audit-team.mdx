@@ -169,6 +169,8 @@ When it asks, Claude shows where things stand (rounds, findings per round, what 
 
 When the fixer refuses a fix because no rule requires it, or because it conflicts with one, the question lists each refused fix by number, with its location, severity, and the fixer's reason. **State the rule, then continue** replaces **Continue audit in this session**. Pick it, then tell Claude the rule in your own words and where it belongs (a decision page in the wiki, or your code or docs). Claude writes it there as you said it, so the fixer can cite it in the next rounds. GAIA recommends this option once the same fix is refused two rounds running, unless your context reached its line or **Accept the remainder** leads. If no rule should require the fix, pick **Stop and file the remainder**.
 
+Two disagreements settle without asking you. When the fixer refuses a fix because it would break a requirement (a line in a wiki decision page, your code, or your docs), it quotes that line, and GAIA checks the quote. A member raising that finding again is then recorded as decided by the requirement. When a finding asks to undo a fix an earlier round made and checked at the same place, GAIA keeps the earlier fix and records the finding as decided by that fix. The pull request lists both kinds in their own sections, so you can review them before you merge. A Critical or security-related finding is never settled this way. When the fixer refuses one of those, or cites a requirement GAIA cannot check, the question comes to you right after that round.
+
 To keep one refused fix as an accepted residual instead, dismiss the question and type this as the whole prompt, with the fix's number:
 
 ```text

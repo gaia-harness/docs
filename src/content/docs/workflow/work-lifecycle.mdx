@@ -103,6 +103,7 @@ If the main checkout already has uncommitted changes for the task, GAIA copies t
 GAIA uses Claude Code's built-in worktrees under `.claude/worktrees/`. When a session enters one, GAIA names its branch and sets it up:
 
 - **Shared state is linked, not copied.** GAIA's machine-local state (`.gaia/local`), the [Notebook](/workflow/notebook/), and your `.env` files are linked from the main checkout. Nothing is lost when the worktree is removed, and your secrets stay in one file.
+- **No permission prompts on GAIA's own state.** When git ignores your main checkout's `.claude/settings.local.json`, GAIA adds permission rules there for the linked `.gaia/local` and Notebook folders, keeping whatever rules the file already has, so Claude works with them in a worktree without asking you. GAIA's [guards on protected files](/reference/gates/#secrets-and-protected-files) still apply.
 - **Dependencies install in the background**, along with React Router's [route types](https://reactrouter.com/explanation/type-safety), so the session does not wait.
 - **Each checkout has its own ports.** See [Ports per worktree](#ports-per-worktree).
 - **Edits stay in the right copy.** If Claude aims an edit at the main checkout from inside a worktree, GAIA sends it back and Claude redoes it in the worktree ([why](/reference/gates/#worktree-path-mismatch)).
