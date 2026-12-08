@@ -78,7 +78,7 @@ Backends depend on your language, hosting, database, and what your company alrea
 A backend you add becomes another app, such as `apps/api/`, with its own `CLAUDE.md`, rules, and skills. To add one, ask Claude, and GAIA registers it so its checks know where its source and tests are. Then:
 
 - **Quality Gate.** The gate runs each package's own `typecheck`, `lint`, and `test:ci` scripts, so give the backend those scripts. GAIA warns about a package with tests but no `test:ci`, or TypeScript but no `typecheck`.
-- **Code Audit Team.** `code-audit-frontend` already reviews everything under `apps/` and `packages/`, skipping its React app checks on other packages. For a review written for your backend's stack, ask Claude to add a member. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
+- **The audit.** The [audit](/workflow/code-audit-team/) reviews changes to your backend the same way it reviews the web app. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
 - **CI.** `tests.yml` typechecks and tests every package but lints only the web app. For backend lint or other checks in CI, ask Claude to add a workflow.
 
 <Aside type="note">

@@ -53,7 +53,7 @@ Every GAIA project comes with hooks that stop Claude from the risky actions an a
 - Reading `.env` files, keys, and credentials, or writing secrets into the repo
 - Committing with `--no-verify`, which would skip the typecheck, lint, and tests the pre-commit hook runs
 - Opening a pull request that is not a draft, or whose title is not a Conventional Commit
-- Merging a pull request the [Code Audit Team](/workflow/code-audit-team/) has not cleared
+- Merging a pull request the [audit](/workflow/code-audit-team/) has not cleared
 
 When a GAIA hook blocks an unsafe action, Claude takes the safe route. See the [hooks reference](/reference/hooks/) for the full set.
 

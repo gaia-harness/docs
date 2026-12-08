@@ -64,28 +64,14 @@ For the larger skills, a description costs 1% to 3% of the full skill. A small s
 Much of GAIA's checking, counting, and grading is done by deterministic scripts, which give the same result for the same input. A script's work costs no Claude tokens; only its short result reaches Claude. GAIA leaves to Claude only the parts that need judgment. For example:
 
 - **Gates** are [hooks](/reference/hooks/) that allow or block a commit or a risky command by fixed rules, so Claude cannot talk its way past one. See the [gate reference](/reference/gates/).
-- **The audit** runs [React Doctor](https://github.com/millionco/react-doctor), [Knip](https://knip.dev/), and a dependency advisory check next to its reviewers, and a script checks every repair before it is kept. See the [Code Audit Team](/workflow/code-audit-team/).
+- **The audit** has a script check every repair before it is kept, and the specialist audit runs [React Doctor](https://github.com/millionco/react-doctor), [Knip](https://knip.dev/), and a dependency advisory check next to its review. See [the audit](/workflow/code-audit-team/).
 - **[`/gaia-fitness`](/maintenance/fitness/)** grades your Claude setup with a fixed list of rules. Its advisory notes never change the grade.
 - **[Scaffolders](/skills/scaffolders/)** create new components, hooks, routes, and services with GAIA's bundled `gaia scaffold` command, from the project's templates.
 - **[Cost lines](/models-and-context/cost/)** are added up by a script from GAIA's usage records, never estimated by Claude.
 
 ## The audit
 
-The audit figures below were measured in a GAIA 2.0.0 project.
-
-The [audit loop](/workflow/code-audit-team/#the-audit-loop) runs its review rounds in sub-agents, outside your main session. Each sub-agent has its own context window, and your session gets back only a short report.
-
-| Audit | Your session receives | Largest sub-agent context |
-| --- | --- | --- |
-| Three full rounds, two fixes, and two light reviews (17 sub-agents) | about 690 to 1,240 (0.07% to 0.12%) | 181k |
-
-Your session receives less than 1% of what the largest sub-agent holds.
-
-Each reviewer also starts small. In a first-round audit of a frontend change on a new project, `code-audit-frontend` starts with about 26.7k tokens of context (2.7% of a 1M-token window), each [rule specialist](/reference/agents/#audit-rule-specialist) with about 5.9k (0.6%), and `audit-loop-unit` with about 22.7k (2.3%). These figures are medians of five runs on Claude Code 2.1.305.
-
-A [light review](/workflow/code-audit-team/#light-review) keeps small changes cheap for the reviewers: in the same audit, a light reviewer peaked at about 12k tokens of context and used about 17k tokens of input in total.
-
-A full re-review costs about the same as the first full review, even when the change is small. In the same audit, a 24-line fix to a 706-line feature got a second full round that used 105% of the first round's input, and its reviewer peaked at 89k tokens against 90k in round one. Most of a full review's cost is the reviewer's fixed load of instructions and rules, not the size of the change.
+The [audit](/workflow/code-audit-team/) runs each of its steps in its own Claude session, outside your main session. Each has its own context window, and your session gets back only the audit's short output.
 
 What an audit costs in billed tokens is a separate question from how much of your context it takes. See [Cost and usage ledger](/models-and-context/cost/).
 
@@ -138,21 +124,13 @@ mkdir -p .gaia/local/protected
 echo '{"version":1,"context_checkpoint":{"ask_tokens":250000}}' > .gaia/local/protected/checkpoint-override.json
 ```
 
-A value outside the range is moved to the nearer end, and a file GAIA cannot use (the wrong shape, or `jq` not installed) falls back to the default red band. Either way, GAIA warns at the start of each session and the statusline shows `⚠ override` until you fix the file. Setting `ask_tokens` to `0` turns the checkpoint off, so only Claude Code's automatic compaction limits the context. That is not recommended. If an audit has already started on your branch, a higher value or `0` takes effect on your next branch; a lower one applies right away.
-
-The same file can lower the audit's [round limit](/workflow/code-audit-team/#the-branch-checkpoint) for your machine, anywhere from 10 down to 1, so the audit continues on its own for fewer rounds before it asks you. Keep both settings in the one file:
-
-```bash
-echo '{"version":1,"context_checkpoint":{"ask_tokens":250000},"audit_loop":{"round_cap":4}}' > .gaia/local/protected/checkpoint-override.json
-```
-
-A `round_cap` above 10 counts as 10. Any other value GAIA cannot use turns off the audit's automatic continue and hand-off, so every checkpoint asks you. GAIA warns about either at the start of each session.
+A value outside the range is moved to the nearer end, and a file GAIA cannot use (the wrong shape, or `jq` not installed) falls back to the default red band. Either way, GAIA warns at the start of each session and the statusline shows `⚠ override` until you fix the file. Setting `ask_tokens` to `0` turns the checkpoint off, so only Claude Code's automatic compaction limits the context. That is not recommended.
 
 What Claude does at each band, and how to clear and pick up where you left off, is on [Resuming long work](/workflow/work-lifecycle/#resuming-long-work).
 
 ### Sub-agents
 
-The bands apply only to your session. The [audit loop](/workflow/code-audit-team/#the-audit-loop), GAIA's longest stretch of sub-agent work, runs a few rounds at a time, each batch in a fresh sub-agent. Short, single-purpose sub-agents, such as reviewers, finish well inside their context.
+The bands apply only to your session. The [audit](/workflow/code-audit-team/), GAIA's longest stretch of work outside your session, runs each step in a fresh session. Short, single-purpose sub-agents, such as reviewers, finish well inside their context.
 
 ### Why so early?
 

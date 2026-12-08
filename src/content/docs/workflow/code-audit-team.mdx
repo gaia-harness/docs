@@ -1,17 +1,15 @@
 ---
 title: Code Audit Team
-description: 'The review every GAIA pull request passes before it can merge: which reviewers run, how severity works, the automatic fix loop, and the GAIA-Audit required check.'
+description: 'The checks every GAIA change passes: the Quality Gate before each commit, and the audit that reviews, fixes, and clears a pull request before it can merge.'
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every change in a GAIA project is checked twice: the [Quality Gate](#quality-gate) runs before each commit, and the Code Audit Team reviews the pull request before it merges.
+Every change in a GAIA project is checked twice: the [Quality Gate](#quality-gate) runs before each commit, and [the audit](#the-audit) reviews the pull request before it merges.
 
-The audit is a team of reviewers (members). Each member is a Claude sub-agent responsible for a set of your files, and a pull request is reviewed by every member whose files it changes. The audit runs in your Claude Code session, not on [GitHub Actions](https://docs.github.com/en/actions) ([why](#why-the-audit-runs-locally)).
-
-GAIA's merge hook keeps Claude from merging until every member whose files changed has approved. The `GAIA-Audit` required check covers the merge button on github.com: a pull request merged there waits until the audit has run.
+The audit runs in your Claude Code session, not on [GitHub Actions](https://docs.github.com/en/actions) ([why](#why-the-audit-runs-locally)). GAIA's merge hook keeps Claude from merging until the audit has cleared the pull request's current commit. The `GAIA-Audit` required check covers the merge button on github.com.
 
 ## Quality Gate
 
@@ -26,7 +24,7 @@ Before any commit that stages source code (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`,
 | Step | Passes when |
 |---|---|
 | Value sets (`gaia value-sets`) | No two lists of values in your TypeScript or shell hold the same three or more values, and no list is a hand-narrowed copy of another, unless a marker says it is meant. See [Duplicate value sets](/reference/gates/#duplicate-value-sets). It reads the whole project, so a copy of a list in a file the commit did not touch is still found. |
-| Simplify | Claude has run the `simplify` skill on the change and applied what it recommends. An audit fix round's commit skips this step. |
+| Simplify | Claude has run the `simplify` skill on the change and applied what it recommends. |
 | Localization | No user-facing text is hardcoded, and no translation key is missing its value. |
 | Typecheck (`pnpm typecheck`) | Zero errors. |
 | Lint (`pnpm lint`) | Zero errors and zero warnings. Lint also fixes formatting, because [Prettier](https://prettier.io/) runs as an ESLint rule. |
@@ -35,211 +33,152 @@ Before any commit that stages source code (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`,
 | Dev server | This checkout's dev server starts and its home page answers with HTTP 200. A home page that redirects within the app, such as to a login page, passes when the page it lands on answers 200. GAIA first stops a dev server that Claude's own session left running on the port, even after `/clear`. When anything else holds the port, Claude asks: **Hold the commit** (recommended, since it may be another session's server) or **Stop it**. |
 | Build (`pnpm build`) | The production build succeeds. |
 
-Claude fixes every warning, not only errors, then shows you the results and asks whether to commit or hold the change. A workflow that commits on its own (an audit fix round, the worthiness step's fix to a test, [`/gaia-debt`](/workflow/debt/), [`/gaia-init`](/getting-started/gaia-init/)'s first commit) commits a clean gate without asking. Each has its own point where you review, and init's commit holds only the new project GAIA set up. An audit fix round with only Minor, non-security fixes skips the end-to-end tests, dev server, and build; those run once on the finished change before `GAIA-Audit` is posted.
+Claude fixes every warning, not only errors, then shows you the results and asks whether to commit or hold the change. A workflow that commits on its own (the audit's fixes, the worthiness step's fix to a test, [`/gaia-debt`](/workflow/debt/), [`/gaia-init`](/getting-started/gaia-init/)'s first commit) commits a clean gate without asking. Each has its own point where you review, and init's commit holds only the new project GAIA set up.
+
+The audit runs the gate in two parts. After each fix it runs Value sets, typecheck, lint, and unit tests. Once, on the finished change, it runs the end-to-end tests, dev server, and build. It skips Simplify and Localization.
 
 Type checking, linting, and unit tests run in every package with a `typecheck`, `lint`, or `test:ci` script, so a package you add, such as a backend, joins the gate through its own scripts ([The backend is left to you](/getting-started/project-layout/#the-backend-is-left-to-you)). Claude warns about a package with tests but no `test:ci` script, or TypeScript but no `typecheck` script. The end-to-end, dev server, and build steps check the web app only.
 
-## Members
+## The audit
 
-The list of members (the roster) lives in `.gaia/audit-ci.yml` under `auditors:`. Each entry assigns file patterns (globs) to a member. To change it, ask Claude ([Covering new code](#covering-new-code)). Three members ship:
+When you ask Claude to merge a pull request, it first runs the audit with one command, `gaia audit run`. The audit:
 
-| Member | Owns | Reviews for |
-|---|---|---|
-| `code-audit-frontend` (the default member) | Every package under `apps/` and `packages/`: the app, its tests, Storybook and Playwright setup, manifests, lockfile, build and lint configs, `apps/web/.claude/**`, and root tooling such as `.npmrc` | Security, performance, fit with your architecture, edge cases, accessibility, and maintainability: what takes understanding the code, beyond lint and types. Library rules load from `apps/web/.claude/agents/code-audit-frontend/` ([Library rules](#library-rules-for-code-audit-frontend)). |
-| `code-audit-github-workflows` | `.github/workflows/*.yml` and `.github/actions/**/*.yml` | Unsafe third-party actions, script injection, too-broad permissions, and mishandled secrets. |
-| `code-audit-shell` | Every shell script and [bats](https://github.com/bats-core/bats-core) test (`**/*.sh`, `**/*.bats`), `.claude/hooks/**`, `.githooks/**`, and the root `.claude/settings.json` | Unquoted variables, silent failures, a guard that allows when it should block, and scripts that break on macOS's older bash, `sed`, or `date`. Hooks that read input unsafely or can break your session. bats assertions that can never fail. A list, pattern, or function that copies one already defined elsewhere in the repository. In `.claude/settings.json`, every hook or permission rule the change removes or weakens, listed for you to read before you approve the merge. |
+1. Reads what you asked for, from the pull request description, the issues it closes, and a local record of your prompts and menu answers in the sessions that built it. From these it writes the requirements it checks the change against.
+2. [Reviews](#the-code-review) the whole change once.
+3. Fixes what the review raised, in one pass, and commits and pushes the fixes.
+4. Runs the [Quality Gate](#what-it-checks) on the finished change, with at most one repair.
+5. Runs the [worthiness step](/workflow/testing/#the-worthiness-step) once on the tests.
+6. Waits for CI. A failure the audit caused gets one fix. A check that was already red before the audit started is listed, never blamed on it.
+7. Publishes one verdict.
 
-Each file goes to the first member whose pattern matches, with the default member last. So a shell script under `apps/web/` belongs to `code-audit-shell`.
-
-`code-audit-shell` skips GAIA's own shell files when the change is a GAIA update, but never skips `.claude/settings.json`, which you are expected to customize.
-
-`code-audit-frontend` also runs three tools and lists their findings as advice that never blocks approval: [React Doctor](https://github.com/millionco/react-doctor) when the change touches a `.ts` or `.tsx` file, [Knip](https://knip.dev/) (unused files, exports, and dependencies) when it touches one of those, a `package.json`, or the lockfile, and a dependency security advisory check on every review.
-
-Members only report. A separate fixer makes the repairs, and a script checks each repair before it is kept. The script refuses a repair that deletes a test file, removes an assertion or a test, or adds a `skip`, `only`, or `todo` marker to an existing test file, unless the fixer's record of that fix names the file. A changed expected value still passes. A repair that adds a guard, refusal, or validation also adds a test that makes it refuse, unless no test can reach it, which the fixer then reports. The fixer adds a guard, refusal, or validation only when a decision page in the wiki, or your existing code or docs, already call for it. Otherwise it refuses the fix, and the [branch checkpoint](#the-branch-checkpoint) lists it so you can state the rule, accept the finding, or file it. The fixer also leaves alone a choice that the pull request description, a commit message on the branch, or a comment beside the line says was made on purpose. It refuses that fix the same way, quoting the statement, so you decide at the checkpoint whether the choice stands.
-
-### Covering new code
-
-`code-audit-frontend` already covers every package under `apps/` and `packages/`. On a package that is not a React app, it skips its React, accessibility, and translation checks and keeps the rest, security included. When you add code in another language, such as a backend, choose:
-
-- **Give it its own member** (better for another language or stack): a [Claude Code sub-agent](https://code.claude.com/docs/en/sub-agents) file in `.claude/agents/` saying what to review for, plus a roster entry with its name and file patterns. See [Adding a member](#adding-a-member).
-- **Add its patterns to an existing member** whose review fits.
-
-A file no member covers still goes to `code-audit-frontend`, so it is reviewed, but by a reviewer written for a React app. Only a pull request whose every file is outside the audit's scope (wiki pages, the root `.claude/` folder, GAIA's `.gaia/` files, `docs/`, and root Markdown) merges with no member's review. A shell script or hook in those folders still goes to `code-audit-shell`.
-
-### Adding a member
-
-Give Claude a prompt like this, with your own folder and stack:
-
-```text
-Add a Code Audit Team member for the Python API in backend/. Follow the wiki page "Registering a Code Audit Team Member": start from a copy of the workflows member, name it code-audit-python, write its review guidance for Python and FastAPI, add its roster entry in .gaia/audit-ci.yml covering backend/**, register any finding classes it needs, then run the roster check and repair everything it reports.
-```
-
-- **The name starts with `code-audit-`.** That registers it as part of the audit, so the [round limit](#the-branch-checkpoint) applies and an edit to its instructions sends every involved member back to review.
-- **Finding classes** are kinds of problem the member reports. Registering new ones in `.gaia/finding-classes.json` lets [`/gaia-codify`](/maintenance/codify/#your-own-finding-classes) count them.
-
-### The roster check
-
-The roster check compares the roster with the files in your repository. The pre-commit hook runs it whenever a commit changes the roster, a member's agent file, or the audit's own files, and Claude repairs what it reports. It reports:
-
-- A tracked file no member covers that is not on the `unowned:` list.
-- A pattern, in the roster or `unowned:`, that matches no file.
-- A member's agent file whose copy of its patterns no longer matches the roster. Claude regenerates it.
-- A member whose name does not start with `code-audit-`.
-
-The `unowned:` list in `.gaia/audit-ci.yml` holds paths you decided need no member, such as images. It only tells the roster check the gap is deliberate: those files still go to `code-audit-frontend`. When an update adds a member that covers an `unowned:` path, [`/update-gaia`](/maintenance/update-gaia/#what-it-does) removes the entry and says so.
-
-GAIA's own folders (`.claude/`, `.gaia/`, `.githooks/`, `.github/audit/`) need no entry, even for files you add there.
-
-### Library rules for code-audit-frontend
-
-`code-audit-frontend` keeps rules for specific libraries in `apps/web/.claude/agents/code-audit-frontend/`, one Markdown file per library. GAIA ships files for `cn`, [Conform](https://conform.guide/), the form components, React buckets, react-i18next, and [shadcn/ui](https://ui.shadcn.com/). When you add, replace, or remove a library worth checking in review, ask Claude to add, replace, or delete its file:
-
-```text
-Add a code-audit-frontend library rule file for TanStack Query in apps/web/.claude/agents/code-audit-frontend/. Include the usage mistakes a reviewer should flag, with a bad and a good example for each, and send its rules to the react-patterns and typescript specialists.
-```
-
-Each file names the [rule specialists](/reference/agents/#audit-rule-specialist) that read it: `react-patterns`, `typescript`, or `translation`.
-
-## Per-member clearance
-
-Each member's approval (its clearance) covers what the branch changed in that member's files, plus the audit's own files: the roster, the members' agent files, the audit's scripts, `.github/audit/`, the root rules in `.claude/rules/`, and `.gaia/VERSION`. A change to the audit's own files sends back every member the pull request involves. On its own, with no member's files changed, it needs no review.
-
-What you notice:
-
-- **Members run in parallel.**
-- **A commit outside a member's files never sends it back.** A docs or wiki change triggers no new review.
-- **Merging `main` into your branch triggers no new review**, unless the merge commit has its own edit or a change lands within three lines of yours.
-
-A member sent back looks only at what changed since its last verdict, plus its findings still open.
-
-### Light review
-
-A small change since a member's last full review can go to a cheaper Sonnet reviewer: up to 50 lines for `code-audit-frontend` and 30 for `code-audit-shell`, on by default. Some changes always get the full review: hooks, bats tests, and `.claude/settings.json` for shell; configs, `package.json`, the lockfile, tests, stories, workflows, and `CLAUDE.md` or `.claude/` files for frontend. When GAIA cannot confirm a change qualifies, the full member runs. Light review needs git 2.40 or later, which [`/setup-gaia`](/getting-started/setup-gaia/#1-prerequisites) and [`/update-gaia`](/maintenance/update-gaia/#what-it-does) check for. The settings are in [Agents](/reference/agents/#audit-light-reviewer).
-
-The same reviewer can take a first review of a small, purely presentational frontend change (copy edits, swapped HTML tags, static class changes, translation text). It checks accessibility, translations, and theme color names, and asks one question: does anything need to block the merge? If yes, or unsure, the full member reviews it.
-
-A member handed findings from the [code review](#the-code-review) always gets the full review.
-
-## Severity
-
-| Severity | Effect on approval |
-|---|---|
-| **Critical** | Must be fixed. |
-| **Major** | Must be fixed, unless you accept it at the [branch checkpoint](#the-branch-checkpoint) and it is not security-related. |
-| **Minor** | Never blocks approval. Fixed by default. |
-
-Every finding, Minor included, gets an outcome. By default it is fixed. Otherwise it is waived, filed as an issue, or accepted as a known trade-off (a [residual](/maintenance/residue/#what-a-residual-is)), each with a reason. Only the loop's own stop or you can accept a residual. Findings about architecture come to you. A non-security finding on a line the branch wrote [is fixed or accepted](/reference/gates/#tech-debt-on-the-branchs-own-code), never filed.
-
-### Out-of-scope findings
-
-Findings outside the pull request's own change are filed as [`tech-debt` issues](/workflow/tech-debt/#how-an-issue-is-filed). A non-security one whose severity turns on a fact nobody has checked yet is filed as [`severity:investigate`](/workflow/tech-debt/#investigate-issues). A non-security finding in a file the pull request already changes can instead be recorded as waived, when this change did not cause it ([What gets recorded instead of filed](/workflow/tech-debt/#what-gets-recorded-instead-of-filed)).
-
-### Security findings
-
-Security findings are never filed publicly. See [Security findings](/workflow/tech-debt/#security-findings) for where they go instead.
-
-## The audit loop
-
-An `audit-loop-unit` sub-agent runs the rounds a few at a time, outside your main session. In each round the members review, a fixer repairs what they found, a script checks the repairs, and the Quality Gate runs before the fixes are committed. Your session holds only a short report per unit, so a long audit does not fill your context.
-
-The loop needs **Claude Code 2.1.334 or later**. If a unit stops and names the version, run `claude update` and relaunch Claude Code.
+It runs in the background and can take a while, CI wait included. Claude reports the verdict when it ends.
 
 ### The code review
 
-Before the first full member review, the loop runs Claude Code's `/code-review` once over the whole branch, at its `high` level, in a separate session that can only read. Each finding goes to the member that owns its file, or to `code-audit-frontend` for any other file. The member keeps a finding unless the member shows evidence that it is wrong, and a kept finding is fixed like one of the member's own. The review never clears a branch. Members alone do.
+The review is one Claude Code `/code-review` session at its `high` level, read-only, over everything the branch changed. GAIA hands it the requirements from step 1, and for shell scripts, hooks, `.claude/settings.json`, and GitHub workflows, a list of defects to check for in those files.
 
-It runs once per branch, with one retry when a second try could pass, and has no setting to turn it off. The review is skipped when the light reviewer clears the branch on its first review, and on a GAIA update branch. On Claude Code older than 2.1.296, `## Audit rounds` shows the review as `not run` and the audit continues without it. A review that does not run never counts as clean and never blocks the merge. Only a review that changes your files, or runs past its time limit, stops the audit until you look.
+Each finding is Critical, Major, or Minor, and may be marked security-related. The fixer repairs defects and test gaps. It never deletes a test or removes an assertion unless the finding names that test, and a script checks every fix for that before it is kept. A finding whose only repair is naming, wording, or style is recorded as polish, not fixed.
 
-### The branch checkpoint
+The fixer can dispute a finding instead of fixing it. One read-only check then settles it against the requirements. If they call for the fix, the finding reopens. If they contradict it, it stays disputed. If they say nothing, the finding is recorded and listed as a question for you in the summary comment. Only in the [specialist audit](#the-specialist-audit), where a challenger has already upheld it, does a Critical or Major finding the requirements say nothing on stay open.
 
-Each round's fixes need review in the next, so the loop needs a stopping point. From round 3 through round 9 it stops on its own when a round finds only ordinary Minor findings in what changed: nothing Critical, Major, security-related, or repeated from an earlier round. Those are recorded as accepted residuals. In an interactive run Claude lists them and asks once, recommending neither: **Fix chosen ones** or **Merge**. An unattended run does not ask; you decide them later with [`/gaia-residue`](/maintenance/residue/).
+### The verdict
 
-Otherwise, the loop reaches a checkpoint when your session's context reaches the [red band](/workflow/statusline/#the-context-bar), when rounds stop making progress, or when the maximum number of rounds is reached. GAIA settles some checkpoints itself:
+The audit ends in one of three verdicts:
 
-- **It continues on its own** when your context is below the red band and its recommendation is another batch of rounds in this session.
-- **It hands off** when your context reaches the red band. Claude saves its place and prints a prompt to paste into a fresh session, with how to start it (usually `/clear`). The fresh session carries on with no question. A [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) run ends the job instead, and a later session picks the pull request up.
+- **Clean.** Claude can merge. GAIA posts the `GAIA-Audit` success status and marks the draft pull request ready for review.
+- **Parked.** Claude does not merge. The verdict carries a one-line reason, such as a Critical or Major finding still open after the fix, a finding that conflicts with a stated requirement, or CI still red after its fix. Claude reports the reason. The pull request stays open. Ask Claude to fix the cause and run the audit again.
+- **Interrupted.** The run was stopped before it finished. It posts no status. Ask Claude to run it again.
 
-It asks you only when the decision is yours, such as at the maximum number of rounds, when GAIA would recommend accepting the remainder, when the fixer refused a fix, when a fixed finding came back, or when GAIA has no context reading to go by (no GAIA statusline, or the checkpoint turned off). The maximum is 10 rounds, and you can [lower it for your machine](/models-and-context/token-efficiency/#context-bands).
+The verdict covers the exact commit the audit ran on. Any commit after a clean audit needs another audit before the merge. GAIA catches the branch up with `main` before the audit, since a catch-up after it would need another audit.
 
-When it asks, Claude shows where things stand (rounds, findings per round, what remains by severity, and the cost so far) and offers:
+A Minor finding left open after the fix does not stop the merge. It is recorded in the summary comment, and [`/gaia-residue`](/maintenance/residue/) picks it up later. Only an open Critical or Major parks the pull request.
 
-- **Continue audit in this session** or **in a new session**: one more batch of rounds. The new-session option prints a prompt to paste after `/clear`.
-- **Accept the remainder**: offered only when the loop has a reason to stop, nothing Critical or security-related remains and every member's report came back complete. One last review round runs with no fixes, and what remains is recorded as accepted residuals.
-- **Stop and file the remainder**: files the remaining findings as tech-debt issues and leaves the pull request open.
+## The specialist audit
 
-When the fixer refuses a fix because no rule requires it, or because it conflicts with one, the question lists each refused fix by number, with its location, severity, and the fixer's reason. **State the rule, then continue** replaces **Continue audit in this session**. Pick it, then tell Claude the rule in your own words and where it belongs (a decision page in the wiki, or your code or docs). Claude writes it there as you said it, so the fixer can cite it in the next rounds. GAIA recommends this option once the same fix is refused two rounds running, unless your context reached its line or **Accept the remainder** leads. If no rule should require the fix, pick **Stop and file the remainder**.
+The specialist audit is a deeper pass for riskier changes. After every clean audit in an interactive session, Claude asks once, before the merge: **Run a specialist audit?**
 
-Two disagreements settle without asking you. When the fixer refuses a fix because it would break a requirement (a line in a wiki decision page, your code, or your docs), it quotes that line, and GAIA checks the quote. A member raising that finding again is then recorded as decided by the requirement. When a finding asks to undo a fix an earlier round made and checked at the same place, GAIA keeps the earlier fix and records the finding as decided by that fix. The pull request lists both kinds in their own sections, so you can review them before you merge. A Critical or security-related finding is never settled this way. When the fixer refuses one of those, or cites a requirement GAIA cannot check, the question comes to you right after that round.
+- **Run specialist audit** is recommended when the audit offered one. Its description says why.
+- **Skip (merge on the audit result)** is recommended when nothing triggered the offer.
 
-To keep one refused fix as an accepted residual instead, dismiss the question and type this as the whole prompt, with the fix's number:
+The audit offers a specialist audit when either is true:
+
+- A changed file matches a pattern in `.gaia/audit/specialist-audit-signal.json`, or is one of the audit's own prompts, checklists, scripts, or agent files.
+- The review raised a Critical, Major, or security-related finding.
+
+An [unattended run](/workflow/autonomy/) does not ask. When the offer fires, it runs the specialist audit right away.
+
+The specialist audit runs the same command with `--specialist`, and its verdict replaces the first one. On top of the review and fix, it adds:
+
+- A challenger that tries to refute each Critical or Major finding before it is fixed.
+- Up to two reviews of what the fix changed.
+- A final judge for any Critical or Major still standing, which can refute it, redirect the fix once, or park the pull request. It never accepts a finding.
+- The [PR review](#the-pr-review).
+- Advisory results from [React Doctor](https://github.com/millionco/react-doctor), [Knip](https://knip.dev/), and a dependency security advisory check, which never block.
+
+The specialist audit runs each step once, so its cost has a fixed ceiling.
+
+### Light review
+
+When a specialist audit's changes are small and purely presentational, all inside the web app (copy edits, swapped HTML tags, static class changes, translation text), it takes a cheaper light route, with the review and one fix but without the challengers, fix reviews, or PR review. A light review that raises a Critical or Major finding switches to the full specialist route. Telling a light change apart needs git 2.40 or later, which [`/setup-gaia`](/getting-started/setup-gaia/#1-prerequisites) and [`/update-gaia`](/maintenance/update-gaia/#what-it-does) check for.
+
+### Tuning the offer
+
+`.gaia/audit/specialist-audit-signal.json` is yours to edit. Its `paths` list holds the file patterns that should always prompt a specialist audit. GAIA ships patterns for workflows, `package.json` files, the lockfile, and folders named `migrations`, `auth`, `middleware`, `sessions.server`, `permissions`, and `secrets`. Add the paths in your app where a mistake costs the most:
 
 ```text
-audit-accept-finding <n>
+Add <your pattern> to the paths in .gaia/audit/specialist-audit-signal.json so changes there always offer a specialist audit.
 ```
 
-Claude then asks the question again for you to answer. Later rounds keep that finding as an accepted residual and never fix it, unless you later tell the audit to fix it. The pull request marks it `Human decision:`. This does not work on a Critical or security-related finding, which is always fixed.
-
-Only you can answer. If the question is not available, type one of these as the whole prompt:
-
-```text
-audit-grant <n>
-```
-
-```text
-audit-accept
-```
-
-Claude never types any of these lines for you. In an unattended run, Claude saves its place, pushes the branch, leaves the pull request open, and comments on it with the `audit-grant` line for you to type later. If that fails, Claude prints the line instead.
-
-**Why:** a loop nobody watches keeps spending with no limit, and "is another round worth it?" should not be decided by the session least able to judge it. See the [gate reference](/reference/gates/#audit-checkpoint).
+An edit takes effect only after it merges, since the audit reads the file from `main`. A pull request that edits the file alongside changes the audit covers always gets the offer itself. A change to only that file skips the audit.
 
 ### The PR review
 
-Once the audit finishes clean, a [`pr-reviewer`](/reference/agents/#pr-reviewer) agent reads the whole pull request once. It checks that the change does what its spec or issue asks, that its tests are worth having, and that its summary and CHANGELOG say what is true. It never sees the audit's findings, so it judges the pull request fresh. Every pull request gets it, small and docs-only ones included. One the audit skips gets it just before the merge. It costs about as much as one member review.
+The PR review reads the whole pull request once, through a read-only [`pr-reviewer`](/reference/agents/#pr-reviewer) agent. It checks that the change does what its spec or issue asks, that its tests are worth having, and that its description and CHANGELOG say what is true. It never sees the audit's other findings, so it judges the pull request fresh.
 
-Claude decides each finding. It is fixed by default, or else dismissed with evidence or filed as an issue. A fix to a file a member owns goes back through the audit loop, so that member reviews the repair. A wrong claim in the summary is corrected in place. A fix to a file no member owns stops for you to repair it. The review never runs again on its own fixes. To keep a finding as an [accepted residual](/maintenance/residue/#what-a-residual-is) instead, type this as the whole prompt, with the finding's id:
+It runs in two places:
 
-```text
-pr-review-accept pr-<n>
-```
+- **Inside the specialist audit.** Its Critical and Major findings are fixed, with one review of the fix. Minor ones, polish, and pull request description findings are recorded, not fixed.
+- **Before merging a pull request the audit skips.** Claude fixes each finding, dismisses it with evidence, or files it as an issue. A fix to a file the audit covers stops for you to repair, after which the pull request runs the audit. The merge waits until every finding is decided ([gate](/reference/gates/#pr-review-not-complete)).
 
-A Critical or security-related finding cannot be accepted. If the reviewer returns nothing twice, Claude asks whether to hold the pull request or retry the review. The merge waits until every finding is decided and the pull request's `## PR review` section shows the result ([gate](/reference/gates/#pr-review-not-complete)).
+<span id="members"></span>
+
+## What the audit covers
+
+The roster in `.gaia/audit-ci.yml` decides which files the audit covers. A pull request whose every file is outside its scope (wiki pages, the root `.claude/` folder, GAIA's `.gaia/` files, `docs/`, and root Markdown) skips the audit. So does a `chore(deps)` pull request from [`/update-deps`](/maintenance/update-deps/) that changes only dependency manifests. Both get the [PR review](#the-pr-review) instead, and the merge hook posts `GAIA-Audit` as `skipped`. A shell script or hook in those folders still gets the audit.
+
+<span id="adding-a-member"></span>
+
+### Covering new code
+
+Code under `apps/` and `packages/` is already covered. When you add files elsewhere, the [roster check](#the-roster-check) reports them, and Claude adds their pattern to the roster or to its `unowned:` list. Either way they get the audit. The `unowned:` list only tells the roster check the gap is deliberate.
+
+### The roster check
+
+The roster check compares the roster with the files in your repository. The pre-commit hook runs it whenever a commit changes the roster, an audit agent file, or the list of the audit's own files, and Claude repairs what it reports. It reports:
+
+- A tracked file the roster does not cover that is not on the `unowned:` list.
+- A pattern, in the roster or `unowned:`, that matches no file.
+- An audit agent file whose copy of its patterns no longer matches the roster. Claude regenerates it.
+- An audit agent whose name does not start with `code-audit-`.
+
+GAIA's own folders (`.claude/`, `.gaia/`, `.githooks/`, `.github/audit/`) need no entry, even for files you add there. When an update starts covering an `unowned:` path, [`/update-gaia`](/maintenance/update-gaia/#what-it-does) removes the entry and says so.
+
+## A branch cannot change its own judge
+
+The audit runs with `main`'s copy of everything that judges the change. That covers its review instructions, checklists, scripts, and agent definitions, plus your `CLAUDE.md`, rules, settings, and hooks. A branch that edits any of them is still judged by the version on `main`, and its edit applies only to audits after it merges.
+
+An unattended run parks instead of merging a fix that edits the audit's own instructions or scripts, so a run nobody watches cannot weaken them. The list is in `.gaia/autonomy-protected-paths.json`.
+
+## What lands in the pull request
+
+- **A summary comment**, edited in place on a rerun. It opens with which audit ran, the verdict, and why a specialist audit was or was not offered. Then come the requirements it judged against, a findings table, any questions for you, the recorded polish, what the tests cover, and a cost table naming each step and the model that ran it. Security-related findings appear only as a count. Sections with nothing in them fold into one line.
+- **`## Build cost`** in the pull request body: one sentence with what the pull request cost to build, not counting the audit. It opens with "At least" when some usage has not been recorded yet.
+- **`## PR review`**: a table of the PR review's findings and what was done with each.
+
+Each merge also prints the pull request's [cost](/models-and-context/cost/).
 
 ## Posting GAIA-Audit
 
-Claude posts the `GAIA-Audit` success status last: once every involved member has approved the current change, every finding is fixed or recorded, the [PR review](#the-pr-review) is complete, the steps a [smaller gate](#what-it-checks) skipped have passed, and the last push has landed. Before it posts, Claude reads the pull request's summary against the branch's commits and final diff, and rewrites it only where a claim is false or a change that matters is missing. A commit pushed after that check sends the summary back to be checked again before the merge ([gate](/reference/gates/#pull-request-summary-not-re-checked)). If one of those steps fails, the loop reopens a round to fix it. Posting success also marks the draft pull request ready for review.
-
-A member's refusal posts a `GAIA-Audit` failure at once, so GitHub's auto-merge cannot merge the pull request.
-
-A pull request the audit does not need to review (every file outside its scope, or a manifest-only `chore(deps)` update from `/update-deps`) gets the check posted by the merge hook as `skipped`, once its PR review is complete.
+The audit posts the `GAIA-Audit` status on the commit it audited, success on a clean verdict and failure when it parks. A failure keeps GitHub's auto-merge from merging the pull request. A pull request the audit skips gets the check from the merge hook, as `skipped`, once its PR review is complete.
 
 <Aside type="note">
 A pull request merged from the GitHub UI without going through Claude (a raw [Dependabot](https://docs.github.com/en/code-security/dependabot) pull request, for example) never gets the check, so it waits on `GAIA-Audit` forever. Ask Claude to merge it once.
 </Aside>
 
-## What lands in the pull request
-
-- **`## Audit rounds`**: total rounds, rounds per member, light reviews, rounds you granted, rounds GAIA continued on its own, and the code review's outcome and cost.
-- **`## PR review`**: the PR review's findings and what was done with each. A security-related finding shows only its severity.
-- **`## Accepted residuals (recorded, not fixed)`**: accepted findings, which [`/gaia-residue`](/maintenance/residue/) reads later.
-- **A findings comment**, posted on merge, with every round's findings. Security and Critical findings appear only as a count.
-
-Each merge also prints the pull request's [cost](/models-and-context/cost/).
-
 ## Reading a refusal
 
-If Claude tries to merge before the audit is done, the merge hook turns it back with one reason and one next step. Claude runs that step and tries again; nothing for you to do unless the table says so.
+If Claude tries to merge before the audit has cleared the pull request, the merge hook turns it back with one reason and one next step. Claude runs that step and tries again; nothing for you to do unless the table says so.
 
 | Claude sees | What it means | Next step |
 |---|---|---|
-| A member has no clearance for the current change | That member has not reviewed the latest commit to its files, or refused it | Claude runs the audit loop. A refusal clears only when the finding is fixed or you accept that Major finding at the [branch checkpoint](#the-branch-checkpoint), after which Claude runs that member again so its approval replaces the refusal. |
-| The PR review is not complete | The review has not run in this checkout, or a finding is undecided or not yet fixed | Claude runs or finishes the [PR review](#the-pr-review) and retries. |
-| The base tip is not a commit in this checkout | Your checkout has not fetched the base branch | Claude fetches it and retries. |
-| GitHub cannot be reached | The audit cannot read the pull request's base branch | Claude shows the `gh` error. If it is a sign-in problem, run `gh auth login` yourself, since it opens a browser sign-in. |
-| More than one merge base with the base tip | Git cannot tell what your branch changed | Claude merges the base branch into yours and retries. |
+| No audit record for the head | The audit has not run on the latest commit, or a commit landed after it | Claude runs the audit. |
+| The audit ended parked or interrupted | The verdict is not clean | Claude reports the reason. Ask Claude to fix the cause and run the audit again, or to rerun an interrupted audit. |
+| The PR review is not complete | A pull request the audit skips still owes its [PR review](#the-pr-review) | Claude runs or finishes it and retries. |
+| `--auto` without the audited commit | An auto-merge could land a commit the audit never saw | Claude names the audited commit and retries. |
+| The audit ran against another base branch | The pull request was retargeted after the audit | Claude fetches the base and runs the audit again. |
 | A cross-repository (fork) pull request | A local audit would run the fork's scripts with your credentials | See [Fork pull requests](#fork-pull-requests). |
 
-Every gate the audit can raise is in the [gate reference](/reference/gates/).
+In an [unattended run](/workflow/autonomy/#merging), the merge hook also denies every merge unless you allowed merging. Every gate the audit can raise is in the [gate reference](/reference/gates/).
 
 ### Fork pull requests
 
@@ -250,25 +189,22 @@ GAIA never audits or merges a fork's pull request in your checkout, and a hook k
 Many teams run review, lint, and tests only on CI. GAIA runs them on your machine first and keeps CI as the backstop.
 
 - **Sooner is cheaper.** A problem the gate or the audit finds is fixed while the change is fresh, in the same session. A problem CI finds arrives after you have moved on.
-- **You can see and steer it.** You watch each round, answer its questions, and change course. Claude on CI is a black box.
-- **It costs less.** Each member reviews only what changed since it last approved, inside the session you already have open.
-- **Fixing stays simple.** The fixer repairs findings inside the loop, and the next round reviews the repairs. On CI, that takes extra machinery and another review.
+- **It judges against what you asked for.** The record of your prompts and answers is local, and the audit reads it to learn what the change was meant to do.
+- **Fixing stays simple.** The audit fixes what it finds, runs the gate, and pushes, in one command. On CI, that takes extra machinery and another review.
 
-CI still runs. The [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship) runs lint and the test suites on every pull request, and once a repo admin has run `/setup-gaia`, its checks are required. The `GAIA-Audit` check confirms the local audit ran.
+CI still runs. The [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship) runs lint and the test suites on every pull request, and once a repo admin has run `/setup-gaia`, its checks are required. The audit waits for those checks before it clears the pull request.
 
-## Why the built-in review is not the gate
+## What GAIA adds to the built-in review
 
-Claude Code's own review commands, such as `/code-review` and `/security-review`, are good reviewers. A merge gate needs four things they do not give you:
+The audit's review is Claude Code's own `/code-review`. On its own, that review only prints findings. GAIA turns it into a merge gate in four ways.
 
-- **A reviewer you can hold steady.** Each member's instructions live in your repository, and changing them voids that member's clearances. A built-in review changes with Claude Code updates, so last month's clearance would still stand after it started checking different things.
-- **Every owner signs off.** A change touching files owned by two members waits for both. A built-in review is one reviewer over the whole diff.
-- **It holds the merge.** Claude cannot merge until every member has cleared. A built-in review only prints findings, and Anthropic's managed review on GitHub does not block a merge.
-- **Every finding is dealt with.** Each one is fixed, waived with a reason, or filed as [tech debt](/workflow/tech-debt/), and recurring kinds feed [`/gaia-codify`](/maintenance/codify/). A built-in review's findings stay in the conversation.
-
-So the audit uses `/code-review` only to [hand findings to the members](#the-code-review). When a Claude Code update changes what it checks, no member's clearance is voided, and it never clears or blocks a merge. You can still run it yourself as a second opinion.
+- **It checks against your requirements**, not only the diff, and adds defect checklists for shell, hooks, settings, and workflows.
+- **It fixes what it finds**, within a fixed bound, and reruns the gate and CI on the fixes.
+- **It holds the merge.** Claude cannot merge until the audit has cleared the current commit. Anthropic's managed review on GitHub does not block a merge.
+- **Every finding is accounted for.** Each one is fixed, refuted, disputed, or recorded for [`/gaia-residue`](/maintenance/residue/), and an open Critical or Major parks the pull request.
 
 ## Whole-app security audits
 
-The Code Audit Team reviews each pull request's diff, so it cannot see a security problem across files the diff never touches. For a periodic whole-app pass, you can run [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), an open-source (MIT) skill. It is third-party: GAIA does not install, run, or maintain it.
+The audit reviews each pull request's diff, so it cannot see a security problem across files the diff never touches. For a periodic whole-app pass, you can run [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), an open-source (MIT) skill. It is third-party: GAIA does not install, run, or maintain it.
 
 Install it following its README, including the sandbox it needs. Then ask Claude to run it now and then, for example before a release, scoped and in its `quick` profile. Runs on the same repository build on each other. A scoped quick run on a GAIA project takes about 10 to 19 agents and 15 to 20 minutes.

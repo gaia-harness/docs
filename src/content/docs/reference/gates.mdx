@@ -16,12 +16,12 @@ A gate is not a judgment of you or of Claude. Each one exists because the proble
 | Group | What its gates do |
 |---|---|
 | [Commits and branches](#commits-and-branches) | Keep Claude's work off `main`, keep Claude from skipping the git hooks, dropping commits, or running destructive git commands, and check each commit's code, tests, and message before it lands. |
-| [Pull requests and merge](#pull-requests-and-merge) | Claim the issue, open every pull request as a draft with a checked title, leave pull requests from forks to you, and allow a merge only after the Code Audit Team approves the change. |
-| [Secrets and protected files](#secrets-and-protected-files) | Keep secrets out of what Claude reads and writes, protect the files GAIA generates and the records of audit approvals, and keep Claude from destructive deletes and from killing processes by name. |
+| [Pull requests and merge](#pull-requests-and-merge) | Claim the issue, open every pull request as a draft with a checked title, leave pull requests from forks to you, and allow a merge only after the audit clears the change. |
+| [Secrets and protected files](#secrets-and-protected-files) | Keep secrets out of what Claude reads and writes, protect the files GAIA generates and the audit's verdict records, and keep Claude from destructive deletes and from killing processes by name. |
 | [Worktrees and parallel work](#worktrees-and-parallel-work) | Keep each session in its own checkout and on its own ports, keep maintenance commands in the main checkout, and pause new work while your GAIA version is behind. |
 | [Dependencies](#dependencies) | Keep out package versions that are too new or less trusted than earlier ones, and keep the lockfile machine-written. |
 | [Updates and setup](#updates-and-setup) | Check each GAIA update against its checksum, keep two updates from running at once, run setup only where it belongs, check the tool versions GAIA needs, and hold Claude's guarded calls until `jq` is installed. |
-| [Tests and lint](#tests-and-lint) | Require the audit's list of members, a reason on every lint rule that is turned off, and an accessibility check on every story. |
+| [Tests and lint](#tests-and-lint) | Require the Code Audit Team roster, a reason on every lint rule that is turned off, and an accessibility check on every story. |
 
 The rest of this page lists every gate: what it stops, why, when it runs, who acts, and how it clears. **Who acts** reads "Claude" when there is nothing for you to do, "You" when the step is yours, and names the one case that reaches you when it is both. **Clear it** says what Claude does and spells out only the steps that are yours. A name in parentheses after **When** is the hook that enforces the gate; see [Hooks](/reference/hooks/).
 
@@ -74,14 +74,14 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
 - **Stops:** a [sub-agent](/workflow/work-lifecycle/#who-does-what) running `git commit`, `push`, `reset`, `checkout`, `switch`, `restore`, `rebase`, `merge`, `pull`, `clean`, `cherry-pick`, `revert`, `am`, or a `git stash` that writes, in your repository. Read-only git, such as `status`, `diff`, `log`, and `stash list`, and git in another repository stay allowed.
 - **Why:** sub-agents working side by side share one working tree, so one stray checkout, reset, or stash discards a sibling's edits.
-- **When:** before the `git` command runs (`block-main-destructive-git`). The audit's own fix rounds are exempt. A sub-agent working in its own isolated worktree may run `commit` and `push` there, which is how an isolated [`/gaia-debt`](/workflow/debt/) run commits. It may also catch up when `main` moved while it worked, with `git merge` or `git rebase` of the remote copy of `main` alone (the branch the clone's `origin/HEAD` points at, so `master` or `develop` in a repository that uses one), or `--abort` or `--continue` for a conflicted one. Any other branch, extra option, or other worktree stays denied. Catching up needs `origin/HEAD` set, or it stays denied.
+- **When:** before the `git` command runs (`block-main-destructive-git`). A sub-agent working in its own isolated worktree may run `commit` and `push` there, which is how an isolated [`/gaia-debt`](/workflow/debt/) run commits. It may also catch up when `main` moved while it worked, with `git merge` or `git rebase` of the remote copy of `main` alone (the branch the clone's `origin/HEAD` points at, so `master` or `develop` in a repository that uses one), or `--abort` or `--continue` for a conflicted one. Any other branch, extra option, or other worktree stays denied. Catching up needs `origin/HEAD` set, or it stays denied.
 - **Who acts:** Claude. Nothing for you to do.
 - **Clear it:** the sub-agent leaves its changes in the working tree and reports them, and your session commits them.
 
 ### Moving another session's checkout
 
 - **Stops:** a `git checkout` or `git switch` that would move the main checkout off a branch that another Claude session is using there, with an open pull request.
-- **Why:** the other session is working on that branch in the same folder. Switching branches swaps its files out from under it in the middle of its task, and it loses its audit round.
+- **Why:** the other session is working on that branch in the same folder. Switching branches swaps its files out from under it in the middle of its task, and an audit running there is spent for nothing.
 - **When:** before the `git` command runs.
 - **Who acts:** Claude, and you only when the branch is your own and you really want to switch.
 - **Clear it:** after a merge, Claude uses the worktree cleanup, which never runs `git checkout`. If the branch is your own, run the command yourself with the `!` prefix, since the guard acts only on Claude.
@@ -134,7 +134,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
 ### Quality Gate
 
-- **Stops:** Claude committing source changes before every step of the gate passes with zero warnings. The first step, [Duplicate value sets](#duplicate-value-sets), runs on every commit, even one that skips the rest of the gate. An audit fix round skips simplify. One of only Minor, non-security fixes also skips the end-to-end tests, the dev server check and the build, which then run once before the audit status posts.
+- **Stops:** Claude committing source changes before every step of the gate passes with zero warnings. The first step, [Duplicate value sets](#duplicate-value-sets), runs on every commit, even one that skips the rest of the gate. The [audit](#merge-without-the-audit) runs typecheck, lint, and unit tests after each of its fixes, and the end-to-end tests, the dev server check, and the build once on the final tree. It skips simplify and the localization check.
 - **Why:** the commit hook checks only the files you staged. The full gate catches what breaks elsewhere, including warnings that would otherwise ship.
 - **When:** before any commit that touches source code or config that affects these checks. This is a rule Claude follows (`.claude/rules/quality-gate.md`), not a hook. The [pre-commit floor](#pre-commit-floor) is the part that runs no matter what.
 - **Who acts:** Claude. Nothing for you to do.
@@ -185,7 +185,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 ### Fork pull requests
 
 - **Stops:** checking out or fetching the branch of a pull request opened from a fork, and auditing or merging one. It also stops a pull request that `gh` cannot identify as fork or not.
-- **Why:** the audit runs scripts from the files in your working folder. With a fork's branch checked out, those scripts become the fork author's code, running with your credentials.
+- **Why:** GAIA's merge steps run scripts from the files in your working folder. With a fork's branch checked out, those scripts become the fork author's code, running with your credentials.
 - **When:** before `gh pr checkout` or a `git fetch` of `pull/<n>/head` or `pull/<n>/merge` (`block-fork-pr-checkout`), and at the start of the merge workflow.
 - **Who acts:** You. Bringing in a fork's code is a trust decision, and the guard keeps Claude from fetching a fork's branch.
 - **Clear it:** read what the fork changes in GAIA's own files first. Claude can show you that without checking the branch out:
@@ -205,35 +205,27 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
 ### Merge without the audit
 
-- **Stops:** `gh pr merge` until every Code Audit Team member responsible for the changed files has approved the current version of the change.
+- **Stops:** `gh pr merge` until the audit has cleared the pull request's current head commit. Only a clean verdict from [the audit](/workflow/code-audit-team/#the-audit) clears the merge. A commit pushed after a clean audit moves the head, so it needs another audit. An `--auto` merge must also name the audited head with `--match-head-commit`.
 - **Why:** unreviewed code reaching `main` is exactly what the audit exists to prevent.
 - **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
-- **Who acts:** Claude, and you only when a member refuses over a Major finding and you accept it at the [branch checkpoint](/workflow/code-audit-team/#the-branch-checkpoint). A Critical or security-related finding cannot be accepted.
-- **Clear it:** Claude runs the [audit loop](/workflow/code-audit-team/#the-audit-loop), fixes what it finds, and merges once every member approves. Pull requests outside the audit's scope, and `chore(deps)` pull requests that only change dependency manifests, are approved by the hook itself once their [PR review](#pr-review-not-complete) is complete.
-
-### Pull request summary not re-checked
-
-- **Stops:** posting the `GAIA-Audit` success status, and `gh pr merge` after an audit, until the pull request's summary has been checked against its latest commit.
-- **Why:** a summary written when the pull request opened can describe work the branch later changed, and reviewers read the summary, not every commit.
-- **When:** before the [audit](/workflow/code-audit-team/#posting-gaia-audit) posts its success status, and before `gh pr merge` runs (`pr-merge-audit-check`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude reads the summary against the branch's commits and final diff, fixes any claim that is no longer true, marks the summary as checked for the latest commit, and tries again. A pull request whose `GAIA-Audit` status posted before you updated to a GAIA release with this check needs the same pass once; the update summary suggests it.
+- **Who acts:** Claude, and you when the audit parks. A park leaves the pull request open with its reason, for you to settle.
+- **Clear it:** Claude runs the audit and merges once it ends clean. When and how it offers a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit) is on that page. On a park, Claude reports the reason. Fix the cause, or ask Claude to, and the audit runs again on the new head. Pull requests outside the audit's scope, and `chore(deps)` pull requests that only change dependency manifests, skip the audit. The hook clears them once their [PR review](#pr-review-not-complete) is complete.
 
 ### PR review not complete
 
-- **Stops:** posting the `GAIA-Audit` success status, and `gh pr merge`, until the pull request's [PR review](/workflow/code-audit-team/#the-pr-review) has run in this checkout and every finding is decided, with each fix made.
-- **Why:** each audit member reviews only its own files, so nothing else reads the pull request as a whole against what it was meant to do. A pull request the audit skips would otherwise reach you unread.
-- **When:** before the [audit](/workflow/code-audit-team/#posting-gaia-audit) posts its success status, before `gh pr merge` runs (`pr-merge-audit-check`), and before [`/gaia-wiki`](/maintenance/wiki/) queues its merge.
-- **Who acts:** Claude, and you only when the review stops for you, on a fix to a file no audit member owns or a reviewer that returned nothing twice.
-- **Clear it:** Claude runs the review, decides each finding, makes each fix, and retries. The review's record lives in your checkout, and its copy in the pull request summary does not count, so a pull request merged from another clone gets its review again there.
+- **Stops:** `gh pr merge` of a pull request that skips the audit, until its [PR review](/workflow/code-audit-team/#the-pr-review) has run in this checkout and every finding is decided, with each fix made. A pull request whose body still has a `## PR review` section in the format used before GAIA 2.4.0 is stopped too.
+- **Why:** a pull request the audit skips would otherwise reach you unread. An audited pull request owes no separate review, since the specialist audit runs its own.
+- **When:** before `gh pr merge` runs (`pr-merge-audit-check`), and before [`/gaia-wiki`](/maintenance/wiki/) queues its merge.
+- **Who acts:** Claude, and you only when the review stops for you, such as a fix it cannot make itself or a reviewer that returned nothing twice.
+- **Clear it:** Claude runs the review, decides each finding, makes each fix, and retries. For an old-format section, Claude re-renders it with the command the refusal names. The review's record lives in your checkout, and its copy in the pull request summary does not count, so a pull request merged from another clone gets its review again there.
 
 ### Audit base unreadable
 
-- **Stops:** `gh pr merge` when the gate cannot confirm the base branch it compares the change against: GitHub is unreachable, the latest base commit has not been fetched, or the branch has more than one merge base.
-- **Why:** each approval is tied to the branch's own changes compared with the base GitHub reports. If it cannot confirm that base, the gate cannot tell whether the approved change is the one being merged.
-- **When:** before `gh pr merge` runs.
+- **Stops:** `gh pr merge` when the gate cannot read the pull request's head from GitHub, or when the base the audit reviewed from is no longer on the pull request's base branch.
+- **Why:** the audit's verdict covers one head reviewed against one base. If the pull request was retargeted after the audit, or the gate cannot confirm either, it cannot tell whether the audited change is the one being merged.
+- **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
 - **Who acts:** Claude, and you only when `gh` needs you to sign in again.
-- **Clear it:** Claude runs the step the refusal names: it fetches the base branch, merges the base into your branch, or checks the `gh` connection, then retries. When you retarget a pull request to a different base branch on GitHub, the gate notices and names the reset, and Claude runs it and audits again. The one step you may need to take yourself is signing `gh` back in with `gh auth login`, because it asks you to log in.
+- **Clear it:** Claude fetches the base branch and retries, or runs the audit again when the pull request was retargeted. The one step you may need to take yourself is signing `gh` back in with `gh auth login`, because it asks you to log in.
 
 ### GAIA-Audit required check
 
@@ -241,7 +233,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Why:** without a required check, anyone with merge rights could use the button on github.com and skip the audit entirely.
 - **When:** on GitHub, at merge. Set up by [`/setup-gaia`](/getting-started/setup-gaia/).
 - **Who acts:** Claude, and you only when you merge on github.com yourself.
-- **Clear it:** Claude posts the status on every merge it runs, so this check meets you only when you click merge on github.com. Ask Claude to merge it instead. When no audit member needs to review a pull request, the merge hook posts the status as `skipped:` once its PR review is complete.
+- **Clear it:** the audit posts the status when it ends clean, and marks the pull request ready for review. For a pull request that skips the audit, the merge hook posts the status as `skipped:` once its PR review is complete. So this check meets you only when you click merge on github.com. Ask Claude to merge it instead.
 
 ### CI required checks
 
@@ -251,29 +243,21 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Who acts:** Claude.
 - **Clear it:** when a check fails, Claude's merge wait stops and reports which check failed. The merge stays queued and lands once the check passes, so ask Claude to fix the failure and push. `Vitest and Playwright` and `Shellcheck and bats` pass when nothing they cover changed. `Value sets` always runs.
 
-### Audit checkpoint
-
-- **Stops:** the next round of the audit loop.
-- **Why:** each round's fixes can lead to another round, so a loop nobody watches could keep spending without limit. The decision "is another round worth it" should not be left to the session least able to judge it.
-- **When:** when your context reaches its checkpoint line, when rounds stop making progress, or at the hard limit on rounds (`audit-loop-bound`). A late round that finds only ordinary Minor findings ends the loop without a checkpoint (see [the branch checkpoint](/workflow/code-audit-team/#the-branch-checkpoint)). Below the line, GAIA continues on its own when its recommendation is another batch of rounds in this session. At the line, it hands off to a fresh session instead of asking.
-- **Who acts:** You, when the decision is yours. Only you can answer, so Claude cannot decide it for itself.
-- **Clear it:** answer the question shown, or type `audit-grant <n>` or `audit-accept` as your whole message. To keep one fix the audit refused, type `audit-accept-finding <n>` first. It does not clear the checkpoint by itself. See [the branch checkpoint](/workflow/code-audit-team/#the-branch-checkpoint).
-
 ### Worthiness verdict
 
 - **Stops:** `gh pr merge` when a test the pull request changed has no worthiness record for its current content. This covers every test in the React app, including stories, Playwright tests, route tests, component and page tests, utility, service, and hook tests, and the tests in `apps/web/test/`. An exact rename is skipped. A story file in the old format, from before GAIA 2.3.0, also stops it, with the command that converts it, and so does a story file whose shape the check cannot read.
 - **Why:** every changed test is judged. The [worthiness review](/workflow/testing/#the-worthiness-review) judges each one on whether it can fail for a real reason and is worth keeping. The hook checks only that a record exists for the test's current content. It does not read the verdict or prove how the judging was done.
 - **When:** before `gh pr merge` runs (`worthiness-presence-check`).
 - **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** GAIA normally finishes the judging before the first audit round ([the worthiness step](/workflow/testing/#the-worthiness-step)), so this gate is the backstop. If a record is missing, Claude runs the review on the changed tests and retries the merge. For an old-format story file, Claude converts it first.
+- **Clear it:** GAIA normally finishes the judging before the audit runs ([the worthiness step](/workflow/testing/#the-worthiness-step)), so this gate is the backstop. If a record is missing, Claude runs the review on the changed tests and retries the merge. For an old-format story file, Claude converts it first.
 
 ### Tech debt on the branch's own code
 
 - **Stops:** filing a `tech-debt` issue for a non-security finding on a line this branch wrote (`refused-authored`). A finding on the whole file counts when the branch changed that file. Security findings skip this check and follow [their own route](/workflow/tech-debt/#security-findings).
 - **Why:** code a branch wrote is that branch's work. The debt backlog should hold only unrelated finds, not problems left behind by the pull request that made them.
 - **When:** when `file-tech-debt` runs, before it reads GitHub. It compares the branch's committed changes with the point where the branch left `main`, so uncommitted edits do not count and nothing on `main` counts as written by a branch. If that comparison cannot be made, the issue is filed anyway and the run notes the check did not happen, since losing a finding costs more than one misplaced issue.
-- **Who acts:** Claude. In an interactive audit it may ask you to confirm the fix.
-- **Clear it:** Claude fixes the finding on the branch, or records it as an [accepted residual](/maintenance/residue/#what-a-residual-is) when the audit loop's own stop allows that or you accepted it. Otherwise the audit fixes it in the next round: an interactive run asks you first, with the fix as the recommended answer. No issue is created.
+- **Who acts:** Claude. Nothing for you to do.
+- **Clear it:** Claude fixes the finding on the branch, or records it as an [accepted residual](/maintenance/residue/#what-a-residual-is). No issue is created.
 
 ### Hand-rolled merge wait
 
@@ -317,7 +301,7 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 - **Why:** no automatic check can tell an intended change from a guard being switched off. Only you know which one you meant.
 - **When:** before Edit, Write, or MultiEdit runs (a permission rule, in every permission mode), and before a Bash or Monitor command that writes the file through a redirect, `tee`, `sponge`, `sed -i`, or as a `cp` or `mv` destination (`block-settings-write`).
 - **Who acts:** you. This one stops for your answer.
-- **Clear it:** approve the prompt if you meant the change, and deny it otherwise. With nobody there to answer, as in an unattended run, the prompt counts as a denial and the write does not happen. The guard has limits. In `bypassPermissions` mode the edit tools still ask, but a shell write goes through with no prompt, and other ways of writing the file, such as `perl -i` or a short Python script, are not detected. As a second check, `code-audit-shell` reviews any pull request that changes the root file and [lists every hook and permission rule the change removes, weakens, or moves](/workflow/code-audit-team/#members).
+- **Clear it:** approve the prompt if you meant the change, and deny it otherwise. With nobody there to answer, as in an unattended run, the prompt counts as a denial and the write does not happen. The guard has limits. In `bypassPermissions` mode the edit tools still ask, but a shell write goes through with no prompt, and other ways of writing the file, such as `perl -i` or a short Python script, are not detected. As a second check, the [audit](#merge-without-the-audit) reviews any pull request that changes the root file against a checklist that flags a dropped or narrowed hook registration, a dropped deny or ask rule, and a broadened allow rule.
 
 ### Generated frontend settings
 
@@ -333,13 +317,13 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
   You approve the edit to the root file when Claude Code asks ([Claude settings file](#claude-settings-file)).
 
-### Audit markers and loop state
+### Audit records and protected state
 
-- **Stops:** Claude writing the files that record audit approvals, the audit loop's state, or its context readings, and Claude running by hand the scripts that record your grant.
-- **Why:** if Claude could write them, it could fake an approval or your grant.
-- **When:** before the tool call runs (`block-audit-loop-write` and permission rules).
-- **Who acts:** Claude never needs these files. You act only when the audit loop's state is corrupt.
-- **Clear it:** if a file in the audit loop's state folder, `.gaia/local/protected/audit-loop/`, is corrupt, you move it aside from a terminal outside Claude Code, since Claude is kept from that folder by design. Claude tells you which file and prints the exact command for you to run.
+- **Stops:** Claude's own tools writing, moving, or deleting anything in `.gaia/local/protected/`, which holds the audit's verdict records, the [autonomy switch](/workflow/autonomy/) and its decision log, and your context checkpoint override. It also stops them writing the per-session context and usage limit readings.
+- **Why:** the merge gate trusts a clean verdict record, and the checkpoints trust the readings. If Claude could write them, it could clear a merge no audit cleared or move a checkpoint line.
+- **When:** before the tool call runs (`block-audit-loop-write`).
+- **Who acts:** Claude never needs these files. You act only when one of them is wrong.
+- **Clear it:** delete or move the file yourself from a terminal outside Claude Code, since Claude is kept from that folder by design. The guard reads only Claude's own tool calls, so it stops drift, not a deliberate workaround.
 
 ### ESLint config
 
@@ -410,18 +394,6 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
   ```
 
   Claude asks you before stopping a server that another checkout owns, or one it cannot identify.
-
-### Audit in an unprovisioned worktree
-
-- **Stops:** recording a Code Audit Team member's clearance in a worktree that was never set up.
-- **Why:** the clearance would land inside the worktree, where the merge gate never reads it, so the audit round would end with no verdict.
-- **When:** when the audit loop records a member's result.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude runs the setup step the refusal names, then runs the member again. To start it yourself, ask:
-
-  ```text
-  Set this worktree up again, then re-run the audit.
-  ```
 
 ## Dependencies
 
@@ -513,17 +485,17 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
 ### Code Audit Team roster
 
-- **Stops:** the audit when `.gaia/audit-ci.yml` has no `auditors:` block.
-- **Why:** with no roster, there is no way to work out which members must review the change.
-- **When:** when the audit works out which members to run.
+- **Stops:** the merge hook's skip for pull requests outside the audit's scope, and for `chore(deps)` manifest-only pull requests, when `.gaia/audit-ci.yml` has no `auditors:` block. Such a pull request then needs the audit like any other.
+- **Why:** with no roster, the hook cannot tell which changed files the audit covers, and an unknown answer is not the same as "none".
+- **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
 - **Who acts:** Claude, and you only to confirm members you added yourself.
-- **Clear it:** the refusal tells Claude to restore the block from the copy GAIA ships, and Claude does. If you had added members of your own, check they came back, or ask:
+- **Clear it:** the roster script's error tells Claude to restore the block from the copy GAIA ships, and Claude does. If you had added members of your own, check they came back, or ask:
 
   ```text
   .gaia/audit-ci.yml has lost its auditors: block. Restore it from the GAIA release this project is on, keeping any members I added.
   ```
 
-Gaps in coverage do not stop the audit: a file no member covers goes to `code-audit-frontend`, the default member. A commit that changes the roster runs the roster check, which reports files no member covers and patterns that match no file, and Claude repairs what it finds. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
+Gaps in coverage do not let a change skip the audit: a file in the audit's scope that no member covers still needs the audit. A commit that changes the roster runs the roster check, which reports files no member covers and patterns that match no file, and Claude repairs what it finds. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
 
 ### eslint-disable reason
 
@@ -531,7 +503,7 @@ Gaps in coverage do not stop the audit: a file no member covers goes to `code-au
 - **Why:** a later reader, human or agent, needs to know why the rule was turned off at that spot. Without the reason, nobody can tell whether the disable is still needed or safe to remove.
 - **When:** at lint, so at `git commit` through the pre-commit hook and in the Quality Gate.
 - **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude fixes the code so the rule passes. It disables the rule only when the fix would be worse (a false positive, a gap in a library's typings, or a rule that does not fit the case), and the reason after `--` says which. The [frontend audit](/reference/agents/#code-audit-frontend) checks each disable a change adds.
+- **Clear it:** Claude fixes the code so the rule passes. It disables the rule only when the fix would be worse (a false positive, a gap in a library's typings, or a rule that does not fit the case), and the reason after `--` says which.
 
 ### Story accessibility opt-out
 

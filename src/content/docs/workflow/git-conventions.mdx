@@ -51,7 +51,7 @@ By default, [`/setup-gaia`](/getting-started/setup-gaia/#5-squash-only-merges) s
 
 ## Draft pull requests
 
-Every pull request Claude opens for this repository opens as a draft; GAIA sends back a `gh pr create` without `--draft`, and Claude adds it. When the audit passes and posts `GAIA-Audit`, the pull request is marked ready for review, and a member's refusal turns it back into a draft.
+Every pull request Claude opens for this repository opens as a draft; GAIA sends back a `gh pr create` without `--draft`, and Claude adds it. When the audit clears the pull request, it posts `GAIA-Audit` and marks the pull request ready for review.
 
 **Why:** reviewers are notified when a pull request is ready, which in a GAIA project should be when the audit passes. Pull requests to another repository need no `--draft`.
 
@@ -77,4 +77,4 @@ Three workflows ship in `.github/workflows/`. None of them runs Claude.
 | **[Chromatic](https://www.chromatic.com/)** (`chromatic.yml`) | `main`, and pull requests that are ready for review. Drafts are skipped. | Takes a screenshot of every story, once in light mode and once in dark mode, so each story costs two snapshots per build. A branch pushed several times as a draft pays for only one build, when it is marked ready. |
 | **PR Conventions** (`pr-conventions.yml`) | Pull requests (opened, edited, pushed) | Advisory only: it reports but does not block. Checks the branch name and checks the title as the future squash-merge commit line. Safe on pull requests from forks: it uses no secrets and a read-only token. |
 
-The Tests and Chromatic workflows pin third-party actions to exact commit SHAs and set a time limit on each job. The audit itself runs locally; see [Code Audit Team](/workflow/code-audit-team/).
+The Tests and Chromatic workflows pin third-party actions to exact commit SHAs and set a time limit on each job. The audit itself runs locally; see [the audit](/workflow/code-audit-team/).

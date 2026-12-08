@@ -17,20 +17,20 @@ Two commands work through the debt:
 
 | Source | What it files |
 | --- | --- |
-| The [Code Audit Team](/workflow/code-audit-team/) | Problems a member finds outside the pull request's own change, in a file it opened while reviewing it |
-| The audit loop | The findings left open when you choose **Stop and file the remainder** at a [branch checkpoint](/workflow/code-audit-team/#the-branch-checkpoint) |
+| The [PR review](/workflow/code-audit-team/#the-pr-review) on a pull request the audit skips | A finding you choose to file instead of fixing |
+| The [worthiness step](/workflow/testing/#the-worthiness-step) | A test that needs work but is not one the branch wrote |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | Problems outside what it may change, such as an instruction file that contradicts the wiki |
 | [`/gaia-wiki`](/maintenance/wiki/) | Lint findings in files outside the wiki, which a wiki branch cannot change |
 | [`/gaia-residue`](/maintenance/residue/) | A recorded residual you choose to **Promote** |
 | You | Anything you ask for, such as "file this as tech-debt" |
 
-The audit files problems only in files it opened to review the change, such as a caller, a test, or an importer. It never searches the rest of the codebase for debt.
+The [audit](/workflow/code-audit-team/) itself files nothing. What it leaves unfixed is recorded instead, as below.
 
 ## What gets recorded instead of filed
 
-Two kinds of finding are recorded in the pull request's description instead of filed, so the backlog does not fill with problems the next change will find again:
+Two kinds of finding are recorded on the pull request instead of filed, so the backlog does not fill with problems the next change will find again:
 
-- **Accepted residuals**, under `## Accepted residuals (recorded, not fixed)`: findings in the change's own scope accepted as a known trade-off, by the [audit loop's own stop](/workflow/code-audit-team/#the-branch-checkpoint) or by you.
+- **Accepted residuals**, under `## Accepted residuals (recorded, not fixed)`: findings in the change's own scope left as a known trade-off. The audit records each one it did not fix in its pull request comment, and you can accept one yourself.
 - **Waived findings**, under `## Out-of-scope machinery findings (recorded, not filed)`: a non-security finding in GAIA's own audit files, or in a file the pull request already changes. A finding the change caused is never waived, and neither is one the change marks in a comment as handled elsewhere.
 
 Both are **residue**. Nothing is lost: once a residual is 30 days old, [`/gaia-residue`](/maintenance/residue/) asks you to dismiss it, keep it, or promote it to a `tech-debt` issue. This keeps the backlog short enough that someone reads it.
@@ -44,7 +44,7 @@ Every source files through the same `file-tech-debt` skill. Ask Claude to file s
 - **Labels the issue** with `tech-debt`, a severity, a footprint (how much code the fix touches), and a difficulty when the filer read the cited code. See [Labels](/reference/labels/#tech-debt).
 - **Writes a self-contained body**: the file and line, what goes wrong under `## Problem`, and the suggested fix under `## Fix`.
 
-When GitHub has a temporary problem, the finding is retried on the next audit round. With no issue tracker to file to (no GitHub repository, `gh` not signed in, Issues turned off, or no write access), nothing is filed and the run says so.
+When GitHub has a temporary problem, the finding is kept locally and the run reports it as not filed. With no issue tracker to file to (no GitHub repository, `gh` not signed in, Issues turned off, or no write access), nothing is filed and the run says so.
 
 ### Security findings
 

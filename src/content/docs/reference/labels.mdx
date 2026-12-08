@@ -33,7 +33,7 @@ To replace your own label colors with GAIA's, say so in the same request. A labe
 | <LabelPill name="footprint:wide" /> | Touches several files, changes how other code calls it, or changes the structure |
 | <LabelPill name="footprint:unknown" /> | The fix needs a design pass first. [`/gaia-debt`](/workflow/debt/) settles the approach and asks you only the calls that are yours |
 
-Every issue carries `tech-debt`, a severity, and a footprint. A difficulty is added only when the filer read the cited code, so an issue without one is normal. For an issue the [Code Audit Team](/workflow/code-audit-team/) files, the member that found the problem grades the difficulty, because it read the code. When it cannot settle the grade, the issue is filed without one. At most three `severity:investigate` issues can be open at once. When three are open, Claude does not file a fourth as `investigate`: it grades that finding itself from the code, or resolves one of the open ones first by answering its question and re-grading it ([how](/workflow/debt/#labels)).
+Every issue carries `tech-debt`, a severity, and a footprint. A difficulty is added only when the filer read the cited code, so an issue without one is normal. At most three `severity:investigate` issues can be open at once. When three are open, Claude does not file a fourth as `investigate`: it grades that finding itself from the code, or resolves one of the open ones first by answering its question and re-grading it ([how](/workflow/debt/#labels)).
 
 ## Work in progress
 

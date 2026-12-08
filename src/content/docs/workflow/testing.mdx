@@ -77,9 +77,9 @@ Three kinds of behavior are security behaviors:
 - **Forgery**: the server refuses or ignores a forged or edited value. It also refuses a destination outside the allowed ones, such as an off-site redirect target or an unregistered callback URL, or swaps in an allowed one.
 - **Secret**: a value that must stay on the server never reaches the page, a cookie, returned data, or an outgoing request.
 
-When a [Code Audit Team](/workflow/code-audit-team/) fix adds or changes a security behavior, a separate sub-agent, `security-test-writer`, writes its test before that round's checks run. It writes the test from the stated rule and reads the code only to find where to call it, so its test cannot repeat the code's mistake.
+When an [audit](/workflow/code-audit-team/) fix adds or changes a security behavior, a separate sub-agent, `security-test-writer`, writes its test before the fix's checks run. It writes the test from the stated rule and reads the code only to find where to call it, so its test cannot repeat the code's mistake.
 
-When a security test fails, the audit's fixer fixes the code, never the test. If it fails again, the audit stops and asks you what to do. Only you can rule a security test wrong or retire one.
+When a security test fails, the audit's fixer fixes the code, never the test. If it still fails after that fix, the test is held out of the commit and its finding stays open, and a serious finding left open parks the audit for you. Only you can rule a security test wrong or retire one.
 
 ### The worthiness review
 
@@ -96,13 +96,13 @@ Each test gets a keep, fix, or delete verdict. The reviewer edits no test or sou
 
 ### The worthiness step
 
-A plain request and `/gaia-debt` each finish this review once the draft pull request is open and before the first audit round. If no changed test needs a verdict, the step ends with no commit.
+A plain request and `/gaia-debt` each finish this review once the draft pull request is open and before the audit runs. If no changed test needs a verdict, the step ends with no commit.
 
 - **Keep**: nothing more happens. A test that already has a keep for its current content is not reviewed again.
 - **Fix**: a fresh sub-agent fixes the test, GAIA commits the fix, and the reviewer judges the changed test once more. If it still gets a fix verdict, or the fixer cannot fix it, it becomes an [accepted residual](/maintenance/residue/#what-a-residual-is). If it now gets a delete verdict, the delete steps below apply. A fix for a test this branch did not change goes to [tech debt](/workflow/tech-debt/) instead.
 - **Delete**: Claude shows you the evidence (the redundant assertion and the test that already covers it) and asks you to confirm the delete or keep the test. An approved delete goes to the same fixer. A refused delete keeps the test with no residual. In an unattended run, the test stays and a residual is recorded.
 
-The [Code Audit Team](/workflow/code-audit-team/) runs this step again after each round in which its fixer commits a repair, on the tests that repair added or changed. A fix is made right away, so the next round reviews it, and a delete becomes a residual. If a changed test still reaches the end of the audit without a verdict, such as one committed outside the audit, and it then gets a fix or delete verdict, Claude lists those tests and recommends keeping each as an accepted residual, so the finished audit stands. You can pick tests to repair instead, which costs another audit round and one more CI run. In an unattended run they become residuals.
+The [audit](/workflow/code-audit-team/) runs one review of its own after its last commit, on the tests its fixes touched. It only records verdicts, so a fix or delete verdict there becomes an accepted residual. If a changed test still has no verdict once the audit is clean, and it then gets a fix or delete verdict, Claude lists those tests and recommends keeping each as an accepted residual, so the clean audit stands. You can pick tests to repair instead, which changes the pull request, so the audit runs again. In an unattended run they become residuals.
 
 ### What you see at the end
 

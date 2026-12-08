@@ -32,6 +32,19 @@ CI says the committed CLI binaries are stale. Rebuild them from .gaia/cli/src an
 
 Source for each lives in its folder under `.gaia/cli/src/`.
 
+### `gaia audit`
+
+The pre-merge audit every pull request goes through, including a [release](/contributors/release/) that is more than version bookkeeping. Claude runs it from the main checkout's bundle, never the audited branch's, because the branch's copy is the code under review.
+
+```
+gaia audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist]
+gaia audit gate-paths < <changed paths>
+```
+
+`run` reviews the pull request, fixes what the review raises within a fixed bound, runs the gates, and waits for CI. It then publishes one verdict (`clean`, `parked`, or `interrupted`) as a record the merge hook reads, a summary comment on the pull request, and the `GAIA-Audit` status. The last line it prints is `audit <verdict> head <sha>`. Exit 0 is clean, 1 a driver or publish failure, 2 a usage error or a refused preflight (an unclean tree, a closed or fork pull request, or a local head that is not the pull request's head), 3 parked and 4 interrupted. `--root` names the checkout that holds the pull request's branch. `--specialist` runs the specialist audit, which adds challengers, fix reviews, a judge and a whole-pull-request review. The default audit offers it when a changed path matches `.gaia/audit/specialist-audit-signal.json` or one of the audit's own files, or when the review raises a Critical, Major, or security finding. The audit's prompts, checklists, scripts, and agent definitions are copied from the merge base, so a branch cannot edit what judges it.
+
+`gate-paths` is the [Quality Gate](/reference/gates/#quality-gate)'s Quick check. It reads changed paths on stdin and exits 0 when one affects the gate and 40 when none does. What the audit does for a reader is on [Code Audit Team](/workflow/code-audit-team/).
+
 ### `gaia init`
 
 Per-step handlers for [`/gaia-init`](/getting-started/gaia-init/). Each records its state in `.gaia/init-state.json` so the command can resume.

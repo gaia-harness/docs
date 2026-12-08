@@ -28,7 +28,7 @@ Some steps never leave your session: a step that asks you something (a sub-agent
 
 ### Effort
 
-GAIA sets no effort, with one exception. Every sub-agent runs at your session's `/effort` level, the same as work your session does itself, so a low-effort session reviews at low and a high-effort one at high. The exception is the [Code Audit Team](/workflow/code-audit-team/)'s [code review](/workflow/code-audit-team/#the-code-review), which always runs `/code-review` at its `high` level. That level is `/code-review`'s own depth setting, not `/effort`. The `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides the level on a machine. Set it in your shell profile, then restart Claude Code. GAIA chooses the model. You choose the effort, except for the code review.
+GAIA sets no effort, with one exception. Every sub-agent runs at your session's `/effort` level, the same as work your session does itself, so a low-effort session reviews at low and a high-effort one at high. The exception is the [audit](/workflow/code-audit-team/)'s [code review](/workflow/code-audit-team/#the-code-review), which always runs `/code-review` at its `high` level. That level is `/code-review`'s own depth setting, not `/effort`. The `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides the level on a machine. Set it in your shell profile, then restart Claude Code. GAIA chooses the model. You choose the effort, except for the code review.
 
 ## Model at each step
 
@@ -36,15 +36,14 @@ A step not listed here runs on your session's model. That covers `/gaia-debt`, `
 
 | Workflow | Step | Model |
 |---|---|---|
-| [Code Audit Team](/workflow/code-audit-team/) | [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), for every test the pull request changed, before the first round | Opus |
-| | [`audit-loop-unit`](/reference/agents/#audit-loop-unit), which runs the rounds | Opus |
-| | Members: [`code-audit-frontend`](/reference/agents/#code-audit-frontend), [`code-audit-github-workflows`](/reference/agents/#code-audit-github-workflows), [`code-audit-shell`](/reference/agents/#code-audit-shell) | Opus |
-| | [`audit-rule-specialist`](/reference/agents/#audit-rule-specialist), started by `code-audit-frontend` | Haiku |
-| | [`audit-refuter`](/reference/agents/#audit-refuter), for `code-audit-frontend`'s own Critical and Major findings | Sonnet |
-| | [`audit-light-reviewer`](/reference/agents/#audit-light-reviewer) | Sonnet |
+| [The audit](/workflow/code-audit-team/) | [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), for every test the pull request changed before the audit, and in the audit for the tests its fixes touched | Opus |
+| | Reading your requirements from the record of your prompts | Sonnet |
+| | The [code review](/workflow/code-audit-team/#the-code-review), Claude Code's `/code-review`, for each review the audit makes | Opus, at the `high` review level |
+| | [`audit-refuter`](/reference/agents/#audit-refuter), which challenges a Critical or Major finding and settles a finding the fixer disputes | Sonnet |
 | | The fixer | Sonnet |
 | | [`security-test-writer`](/reference/agents/#security-test-writer), for each security behavior a fix adds or changes | Sonnet |
-| | The [code review](/workflow/code-audit-team/#the-code-review), Claude Code's `/code-review` | Opus, at the `high` review level |
+| | The specialist audit's judge, for a Critical or Major finding still standing after its fixes | Opus |
+| | [`pr-reviewer`](/reference/agents/#pr-reviewer), in the specialist audit and on a pull request the audit skips | Opus |
 | [`/gaia-fitness`](/maintenance/fitness/) | [`fitness-judge`](/reference/agents/#fitness-judge), and the agent that proposes fixes | Sonnet |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | Writing the report, then applying it | Sonnet, one agent each |
 | [`/gaia-wiki`](/maintenance/wiki/) | Sync, and finding consolidate issues | Sonnet |

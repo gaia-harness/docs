@@ -5,75 +5,37 @@ sidebar:
   order: 3
 ---
 
-GAIA ships eleven [sub-agents](https://code.claude.com/docs/en/sub-agents) in `.claude/agents/`. You never start one yourself. A workflow starts each one when it needs it. Each sub-agent starts with a fresh context, so a reviewer judges the work without the reasoning of the session that wrote it, and its reading stays out of your session's context. Each agent uses a [fixed model](/models-and-context/model-choice/) and runs at your session's [`/effort` level](/models-and-context/model-choice/#effort). Each agent can use only the tools listed in its definition, which keeps what it starts with small.
+GAIA ships eleven [sub-agents](https://code.claude.com/docs/en/sub-agents) in `.claude/agents/`. You never start one yourself. A workflow starts each agent it uses when it needs it. Each sub-agent starts with a fresh context, so a reviewer judges the work without the reasoning of the session that wrote it, and its reading stays out of your session's context. Each agent uses a [fixed model](/models-and-context/model-choice/) and runs at your session's [`/effort` level](/models-and-context/model-choice/#effort). Each agent can use only the tools listed in its definition, which keeps what it starts with small.
 
 | Agent | Model | Started by | Edits files? |
 |---|---|---|---|
-| [`code-audit-frontend`](#code-audit-frontend) | Opus | the audit loop | No |
-| [`code-audit-github-workflows`](#code-audit-github-workflows) | Opus | the audit loop | No |
-| [`code-audit-shell`](#code-audit-shell) | Opus | the audit loop | No |
-| [`audit-rule-specialist`](#audit-rule-specialist) | Haiku | `code-audit-frontend` | No (read-only) |
-| [`audit-refuter`](#audit-refuter) | Sonnet | `code-audit-frontend` | No (read-only) |
-| [`audit-loop-unit`](#audit-loop-unit) | Opus | the merge workflow | Commits fix rounds |
-| [`audit-light-reviewer`](#audit-light-reviewer) | Sonnet | the audit loop, for a light review | No (read-only) |
-| [`pr-reviewer`](#pr-reviewer) | Opus | the merge workflow | No (read-only) |
-| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | the worthiness step | No |
-| [`security-test-writer`](#security-test-writer) | Sonnet | the audit loop | Writes security tests only |
+| [`audit-refuter`](#audit-refuter) | Sonnet | the audit | No (read-only) |
+| [`security-test-writer`](#security-test-writer) | Sonnet | the audit's fix step | Writes security tests only |
+| [`pr-reviewer`](#pr-reviewer) | Opus | the specialist audit, and the PR review of a pull request that skips the audit | No (read-only) |
+| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | the worthiness step, and the audit | No |
 | [`fitness-judge`](#fitness-judge) | Sonnet | `/gaia-fitness` | No (read-only) |
+| [`code-audit-frontend`](#kept-from-the-audit-loop) | Opus | not started by the audit | No |
+| [`code-audit-github-workflows`](#kept-from-the-audit-loop) | Opus | not started by the audit | No |
+| [`code-audit-shell`](#kept-from-the-audit-loop) | Opus | not started by the audit | No |
+| [`audit-rule-specialist`](#kept-from-the-audit-loop) | Haiku | not started by the audit | No (read-only) |
+| [`audit-loop-unit`](#kept-from-the-audit-loop) | Opus | not started by the audit | Commits fix rounds |
+| [`audit-light-reviewer`](#kept-from-the-audit-loop) | Sonnet | not started by the audit | No (read-only) |
 
-## The Code Audit Team
+## The audit
 
-The audit before each merge is done by a team. Each member is responsible for the files that match its patterns in `.gaia/audit-ci.yml`, and a pull request is reviewed by every member whose files it changes. Members only report problems. A separate fixer makes the repairs, and a scripted check confirms each repair. Every finding is graded Critical, Major, or Minor. See [Code Audit Team](/workflow/code-audit-team/) for the member list, approvals, and the loop.
-
-### code-audit-frontend
-
-The default member. Responsible for every package under `apps/` and `packages/`, which in a new project means the app and its tooling: `apps/web/app/**`, tests, [Storybook](https://storybook.js.org/) and [Playwright](https://playwright.dev/) trees, manifests, build and lint configs, root tooling such as `.npmrc`, and `apps/web/.claude/**`. It reviews what lint and types cannot: security (a top priority), performance, how well the code fits the architecture, edge cases, accessibility, and maintainability. On a package that is not a React app, it skips its React, project-pattern, accessibility, and translation checks and keeps the rest. It also flags slow nested lookups (one loop inside another) that are split across two components or functions, where they are easy to miss. It checks each `eslint-disable` a change adds, too, and flags one where fixing the code would have been better or whose reason does not say why the fix would be worse.
-
-Line-by-line rule checks go to [`audit-rule-specialist`](#audit-rule-specialist) agents, one per area: React patterns and accessibility, [TypeScript](https://www.typescriptlang.org/) and architecture, and translations. Library-specific rules live in `apps/web/.claude/agents/code-audit-frontend/`: `cn`, [Conform](https://conform.guide/), the form components, React buckets, react-i18next, and [shadcn](https://ui.shadcn.com/). It also runs [React Doctor](https://github.com/millionco/react-doctor), [Knip](https://knip.dev/), and a dependency security advisory check, and merges their output into its report in a Tooling table. Those findings are advisory: they never block its approval.
-
-Before it reports a Critical or Major finding, an [`audit-refuter`](#audit-refuter) tries to disprove it. A finding that does not hold up is dropped or downgraded.
-
-If a specialist or refuter cannot start because Claude Code has not loaded its agent type (a session started before an update that added it), `code-audit-frontend` does that review itself and says so in its report. Restart Claude Code to load the new types.
-
-### audit-rule-specialist
-
-Checks changed files against the line-level rules for one area and reports every violation, graded and tagged with a confidence. It starts only when the change has files for its area:
-
-- **React patterns and accessibility**: any changed `.tsx` file.
-- **TypeScript and architecture**: any changed `.ts` or `.tsx` file, language files included.
-- **Translations**: a changed language file under `apps/web/app/languages/`, or a changed file that calls the translation functions (`useTranslation`, `<Trans`, `i18n.t(`, or `t(`).
-
-It is given the paths of the library rule files for its area and reads each one in full. It edits nothing. Its reply ends with a `Files reviewed` count, so a specialist that stopped early is caught and run again instead of being read as clean.
+The audit before each merge, `gaia audit run`, makes its own review as a read-only `/code-review` session, not as an agent, and starts the agents below for the steps that need one. See [Code Audit Team](/workflow/code-audit-team/) for how the audit runs.
 
 ### audit-refuter
 
-Tries to disprove one Critical or Major finding from `code-audit-frontend`. It reads the flagged line, the code that calls it, and the tests that cover it. It can overturn the finding only with concrete evidence: a guard at a `file:line` that stops the problem, a test that already checks the right behavior, or proof the failing path cannot be reached. Without that, the finding stands. It edits nothing.
+Tries to disprove one Critical or Major finding. It reads the flagged line, the code that calls it, and the tests that cover it. It can overturn the finding only with concrete evidence: a guard at a `file:line` that stops the problem, a test that already checks the right behavior, or proof the failing path cannot be reached. Without that, the finding stands. It can also report that every repair of the finding would break one of your stated requirements, quoting both. When the audit's fixer declines a finding, the same agent decides that dispute from your recorded requirements alone. It edits nothing.
 
-### code-audit-github-workflows
+### security-test-writer
 
-Responsible for `.github/workflows/*.yml` and `.github/actions/**/*.yml`. Reviews workflow YAML for script injection, unsafe `pull_request_target` use, unpinned third-party actions, over-broad permissions, and secret handling.
-
-### code-audit-shell
-
-Responsible for every `.sh` and `.bats` file, `.claude/hooks/**`, `.githooks/**`, and the root `.claude/settings.json`. Reviews the shell you write, and your own edits to shell GAIA ships, for unquoted variables, failures that pass silently, guards that allow when they should block, and code that breaks on macOS's bash 3.2 or its versions of `sed` and `date`. For a Claude hook, it also checks that the hook reads its input safely and never breaks your session on its own error. For a bats test, it checks for assertions that can never fail and for tests weakened or skipped without a reason. It also flags a list, pattern, or function the change adds that copies one already defined elsewhere in the repository. A change that comes from applying a GAIA update skips GAIA's own shell files. Light review is on for changes up to 30 lines, except Claude hooks, git hooks, bats tests, and `.claude/settings.json`. See [Code Audit Team](/workflow/code-audit-team/#members).
-
-### audit-loop-unit
-
-Runs a batch of audit rounds outside your main session. It runs the branch's [code review](/workflow/code-audit-team/#the-code-review), starts the members, the fixer, and the checker, runs the Quality Gate, commits and pushes each round's fixes, and returns a short report. Your session keeps only that report, so a long audit does not fill its context. It never merges and never posts `GAIA-Audit`; the main session does both. It starts the members as agents of its own, and the members start their specialists and checkers one level below that. This nesting needs Claude Code 2.1.334 or later, GAIA's [minimum](/reference/tools/#claude-code).
-
-### audit-light-reviewer
-
-Reviews a small change made since a member's last full review, for members that turn this on with `light_review: true` in `.gaia/audit-ci.yml`. `light_line_cap` sets the largest change that qualifies (at most 50 lines), and `light_hard_full` lists patterns that always get a full review. Read-only. Whenever GAIA cannot confirm a change qualifies, the full member runs instead. To turn it on for a member, ask Claude:
-
-```text
-Turn on light review for the <member> Code Audit Team member, with a line cap of <n>, and make <paths> always get a full review.
-```
-
-It also takes the first review of a small, purely presentational change, before any member has read the branch. A script admits only presentational shapes (static text, swapping one HTML tag for another, static class changes, translation text with the same keys and placeholders, story `args:` values). See [Light review](/workflow/code-audit-team/#light-review).
+Writes the test of each security behavior an audit fix adds or changes, before that fix's checks run (see [Security tests](/workflow/testing/#security-tests)). It writes each test from the stated rule, reading the code only to find where to call it, so the test cannot repeat the code's mistake. When the rule and the code disagree, the rule wins and the test fails. Before it reports a TypeScript or JavaScript test as written, it typechecks and lints that file and fixes what they report there, without loosening what the test asserts. It edits only the test file it writes in, never weakens a test to make it pass, and reports a test it cannot write instead of writing a weaker one.
 
 ### pr-reviewer
 
-Reads the whole pull request once before it merges, the way you would. It checks that the change does what its spec or issue asks, that its tests are worth having, and that its summary and CHANGELOG say what is true. It sees the changed files, the spec, the summary, and the rules for the changed paths, but none of the audit's findings, so it catches gaps that a member reviewing only its own files can miss. A [hook](/reference/hooks/) keeps it out of the audit's state. The only file it writes is its list of findings. See [The PR review](/workflow/code-audit-team/#the-pr-review).
+Reads the whole pull request once, the way you would. It checks that the change does what its spec or issue asks, that its tests are worth having, and that its summary and CHANGELOG say what is true. It sees the changed files, the spec, the summary, and the rules for the changed paths, but none of the audit's findings, so it judges the pull request as a whole without being steered by them. A [hook](/reference/hooks/) keeps it out of the audit's state. The only file it writes is its list of findings. The specialist audit runs it as one of its steps, and a pull request that skips the audit gets it before its merge. See [The PR review](/workflow/code-audit-team/#the-pr-review).
 
 ## Tests
 
@@ -81,16 +43,21 @@ How it fits into testing is described in [Testing](/workflow/testing/).
 
 ### worthiness-evaluator
 
-The reviewer for every test the work changed. It always starts in a fresh context, since the session that wrote the tests would share their blind spots. The [worthiness step](/workflow/testing/#the-worthiness-step) starts it before the first audit round, and again after each audit round that commits a repair, and acts on its verdicts. It reads only the tests the work changed plus the test files next to them (and, for a test of a shared helper, the tests of the helper's other callers), and reads source code only to judge whether a test goes through the public interface. It edits no test or source file. The only file it writes is its list of verdicts.
+The reviewer for every test the work changed. It always starts in a fresh context, since the session that wrote the tests would share their blind spots. The [worthiness step](/workflow/testing/#the-worthiness-step) starts it before the audit and acts on its verdicts, and the audit starts it once more near its end, where it only records verdicts. It reads only the tests the work changed plus the test files next to them (and, for a test of a shared helper, the tests of the helper's other callers), and reads source code only to judge whether a test goes through the public interface. It edits no test or source file. The only file it writes is its list of verdicts.
 
 It judges each test on honesty and worthiness (see [the worthiness review](/workflow/testing/#the-worthiness-review)) and returns one verdict per test: `keep`, `fix`, or `delete`. Every `fix` or `delete` carries evidence: the defect for a fix, and for a delete the reason, such as the redundant assertion and the test that already covers it. A delete whose cited assertion it cannot find in the sibling file is downgraded, never proposed. Each verdict is recorded, keyed to the test's current content, and the [worthiness verdict](/reference/gates/#worthiness-verdict) gate checks that record at merge.
-
-### security-test-writer
-
-Writes the test of each security behavior an audit fix adds or changes, before that round's checks run (see [Security tests](/workflow/testing/#security-tests)). It writes each test from the stated rule, reading the code only to find where to call it, so the test cannot repeat the code's mistake. When the rule and the code disagree, the rule wins and the test fails. Before it reports a TypeScript or JavaScript test as written, it typechecks and lints that file and fixes what they report there, without loosening what the test asserts. It edits only the test file it writes in, never weakens a test to make it pass, and reports a test it cannot write instead of writing a weaker one.
 
 ## Integration health
 
 ### fitness-judge
 
 The part of [`/gaia-fitness`](/maintenance/fitness/) that makes judgment calls instead of fixed checks: whether descriptions say enough, whether two skills would trigger on the same request, whether a rule's `paths:` patterns fit what it covers, whether a skill uses its terms consistently, and whether an option marked `(Recommended)` widens what Claude may do on its own. A large project gets several judges, each given a share of the files. Read-only, and it never changes the grade.
+
+## Kept from the audit loop
+
+GAIA still ships these agents from the audit loop that came before `gaia audit run`, but the audit does not start them, and nothing else in GAIA does.
+
+- **`code-audit-frontend`**, **`code-audit-github-workflows`**, and **`code-audit-shell`** are the Code Audit Team members, one per set of files in `.gaia/audit-ci.yml`. That roster still decides which changed files are in the audit's scope.
+- **`audit-rule-specialist`** ran line-level rule checks for `code-audit-frontend`.
+- **`audit-loop-unit`** ran batches of audit rounds outside your main session.
+- **`audit-light-reviewer`** reviewed small changes for members that turned light review on.

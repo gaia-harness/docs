@@ -7,7 +7,7 @@ sidebar:
 
 These workflows run only on the GAIA repo; `.gaia/release-exclude` keeps them out of the release bundle. Each workflow's `name:` starts with `GAIA: `, and a CLI test checks that it does. The workflows that ship to every project (Tests, Chromatic, PR Conventions) are documented in [Git hooks and conventions](/workflow/git-conventions/#github-workflows-that-ship).
 
-None of these workflows runs the pre-merge audit. The audit runs locally, through the [Code Audit Team](/workflow/code-audit-team/).
+None of these workflows runs the pre-merge audit. The audit runs locally, as [`gaia audit run`](/contributors/cli/#gaia-audit); CI is the check it waits on.
 
 ## Release fast path
 

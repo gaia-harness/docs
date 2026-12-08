@@ -34,7 +34,7 @@ Click the <Nudge cmd="update-gaia" text="🚀 /update-gaia" /> statusline indica
    - Setup steps for this machine wait for the merge (step 12), because they act on your main checkout.
    - When a new [Code Audit Team](/workflow/code-audit-team/#the-roster-check) member covers paths you had listed in `unowned:`, those entries are removed and listed in the summary with their new owner. If a removed entry also covered files no member reviews, the summary says so; ask Claude to add a narrower `unowned:` entry for them.
 10. **Writes the new version**, runs the Quality Gate, and shows a summary: every file by outcome, every answer, every item still deferred, and any action the release notes say you owe (a dependency GAIA dropped, a file it removed). Nothing is removed for you; ask Claude to carry out any of them. Harness files where your edits were combined with GAIA's are recorded, so the statusline can suggest [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge) to review them once the update lands.
-11. **Asks once to commit**, then pushes to the draft pull request, whose description becomes the summary. It merges through the [Code Audit Team](/workflow/code-audit-team/).
+11. **Asks once to commit**, then pushes to the draft pull request, whose description becomes the summary. It merges through the [audit](/workflow/code-audit-team/).
 12. **After the merge.** When Claude merges the update, it offers the [leftover-file cleanup](#leftover-file-cleanup) and runs the new setup steps for this machine. After a merge on github.com, type `/setup-gaia` in your main checkout to run them.
 
 The run ends with a [cost line](/models-and-context/cost/).

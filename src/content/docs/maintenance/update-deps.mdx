@@ -18,7 +18,7 @@ Dependabot still finds advisories: its alerts stay on, and `/update-deps` reads 
 
 - **Packages that must move together do.** `/update-deps` updates [companion groups](#preview-and-decision) as one unit, respects your [version holds](#version-holds) and snoozes, and skips releases too new to trust. Dependabot reads none of these, so its pull requests would duplicate or fight GAIA's.
 - **A major version comes with its migration.** `/update-deps` changes your code to fit the new version in the same pull request. A Dependabot pull request bumps the version and leaves the migration to you.
-- **Every change passes the quality gate first.** Type checks, lint, tests, end-to-end tests, and the build run locally before anything merges, which is what makes a dependency-only pull request safe to merge without a full code audit.
+- **Every change passes the quality gate first.** Type checks, lint, tests, end-to-end tests, and the build run locally before anything merges, which is what makes a dependency-only pull request safe to merge without the audit.
 - **Security fixes need a decision.** An advisory can need a lockfile refresh, a bump of the package that pulls in the vulnerable one, or an override deep in the dependency tree. A security-update pull request cannot choose between them. Accepting a risk instead is recorded as a visible alert dismissal.
 
 The trade-off: nothing fixes an advisory until someone runs `/update-deps`. Until then the statusline security count stays up, and a snooze never hides it.
@@ -79,7 +79,7 @@ A snooze ends after 14 days, or sooner when a newer version of the group ships.
 6. **Quality gate**: `pnpm typecheck`, `pnpm lint`, `pnpm test:ci`, `pnpm pw`, and `pnpm build`.
 7. **Publish**: one commit, `chore(deps): ...` (`chore(deps-dev):` when only devDependencies moved), a draft pull request, merged once checks are green, then local cleanup.
 
-A `chore(deps)` pull request that changes only dependency files (such as `package.json` and the lockfile) skips the `code-audit-frontend` review; any other member the change calls for still reviews it. One that also changes code for a migration gets the full [Code Audit Team](/workflow/code-audit-team/) audit. Every one gets the [PR review](/workflow/code-audit-team/#the-pr-review) before it merges.
+A `chore(deps)` pull request that changes only dependency files (such as `package.json` and the lockfile) skips the [audit](/workflow/code-audit-team/) and gets the [PR review](/workflow/code-audit-team/#the-pr-review) before it merges. One that also changes code, such as a migration, goes through the audit.
 
 The run also offers to upgrade the global `playwright-cli` binary when it is behind, and to move the fixed [React Doctor](/reference/tools/#react-doctor) version once a newer release is past the [release-age window](#release-age-window). A React Doctor move goes in the same pull request and gets the normal audit, with no dependency-only shortcut, since it changes more than dependency files. The run ends with a [cost line](/models-and-context/cost/).
 

@@ -25,7 +25,7 @@ Notice that this prompt did not ask for a test. GAIA's rule is to test what matt
 
 ## Every task follows one lifecycle
 
-Every task, with or without a command, goes through the same [steps](/workflow/work-lifecycle/). GAIA [isolates](/workflow/work-lifecycle/#isolation-policy) the work so tasks running at the same time never overwrite each other's changes. It commits through the [Quality Gate](/workflow/code-audit-team/#quality-gate), opens a draft pull request, has the [Code Audit Team](/workflow/code-audit-team/) audit it, then merges and cleans up.
+Every task, with or without a command, goes through the same [steps](/workflow/work-lifecycle/). GAIA [isolates](/workflow/work-lifecycle/#isolation-policy) the work so tasks running at the same time never overwrite each other's changes. It commits through the [Quality Gate](/workflow/code-audit-team/#quality-gate), opens a draft pull request, [audits](/workflow/code-audit-team/) it, then merges and cleans up.
 
 The exception is an edit you say you will review or commit yourself: Claude leaves it uncommitted and skips all of this.
 
@@ -42,7 +42,7 @@ The `/gaia-*` commands are for specific moments, not everyday driving:
 
 1. **Ask for it.** Describe the feature, such as `Add saved-search filters`. GAIA [isolates](/workflow/work-lifecycle/#3-isolate) the work, and Claude builds it with the tests GAIA's [testing rules](/workflow/testing/) call for.
 2. **Commit.** GAIA runs the Quality Gate, shows you the results, and asks whether to commit. Once you say commit, it opens a draft pull request.
-3. **Audit and merge.** The [Code Audit Team](/workflow/code-audit-team/) reviews the pull request and GAIA fixes what it finds. Once the review passes, GAIA posts the `GAIA-Audit` check and reports the pull request ready. It merges when you ask.
+3. **Audit and merge.** GAIA's [audit](/workflow/code-audit-team/) reviews the pull request and fixes what it finds. Once it clears, GAIA posts the `GAIA-Audit` check and marks the pull request ready. It merges when you ask.
 
 [Onboarding, as you build](/getting-started/onboarding/) walks through when each of these first steps in.
 

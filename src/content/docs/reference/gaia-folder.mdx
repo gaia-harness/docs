@@ -27,6 +27,7 @@ You rarely edit anything here by hand. When you want to change a setting, ask Cl
 | `templates/` | Starting files for your README and for the React Doctor skill | Committed | The release | Merged |
 | `migrations/` | Upgrade notes for steps a file merge cannot do | Committed | The release | Merged |
 | `audit-ci.yml` | The Code Audit Team roster | Committed | The release, then you | Merged key by key |
+| `audit/` | The audit's prompts and checklists, and the paths that make GAIA offer a specialist audit | Committed | The release, then you for the path list | Merged |
 | `labels.json` | Your repository's GitHub labels | Committed | The release | Merged |
 | `conventional-commits.json` | The allowed commit and pull request title types | Committed | The release | Merged |
 | `setup-features.json` | The list of setup steps `/setup-gaia` owns | Committed | The release | Merged |
@@ -46,7 +47,7 @@ You rarely edit anything here by hand. When you want to change a setting, ask Cl
 
 ## Files GAIA ships
 
-These come with every release. Each one, except `VERSION` and `manifest.json`, has a class in `.gaia/manifest.json` that decides how `/update-gaia` merges it; the classes are explained in [How GAIA classes its files](/maintenance/update-gaia/#how-gaia-classes-its-files). Nearly every file in `.gaia/` is `owned` (GAIA maintains it). `audit-ci.yml` is `shared`: GAIA provides the starting version and you customize it.
+These come with every release. Each one, except `VERSION` and `manifest.json`, has a class in `.gaia/manifest.json` that decides how `/update-gaia` merges it; the classes are explained in [How GAIA classes its files](/maintenance/update-gaia/#how-gaia-classes-its-files). Nearly every file in `.gaia/` is `owned` (GAIA maintains it). `audit-ci.yml` and `audit/specialist-audit-signal.json` are `shared`, meaning GAIA provides the starting version and you customize it.
 
 ### VERSION, VERSION-dev and manifest.json
 
@@ -76,7 +77,7 @@ Sync GAIA's GitHub labels.
 
 ### scripts/
 
-The shell scripts that GAIA's hooks, commands, and skills run: the work lifecycle, the audit loop, worktree setup, the usage ledger, and more. You don't call them directly. When a step needs one, Claude runs it.
+The shell scripts that GAIA's hooks, commands, and skills run: the work lifecycle, the audit, worktree setup, the usage ledger, and more. You don't call them directly. When a step needs one, Claude runs it.
 
 ### statusline/
 
@@ -93,7 +94,17 @@ Each release can include a `migrations/<version>.md` note for upgrade steps a fi
 
 ### audit-ci.yml
 
-The roster of the [Code Audit Team](/workflow/code-audit-team/#members): which reviewer covers which files, and which ones can take a [light review](/workflow/code-audit-team/#light-review). You can add your own members and coverage. `/update-gaia` merges this file key by key rather than as a whole file, so your roster entries are kept.
+The roster of the [Code Audit Team](/workflow/code-audit-team/): which member owns which files. The merge hook reads it to tell whether a pull request changes anything the audit covers. One that does not skips the audit. You can add your own members and coverage. `/update-gaia` merges this file key by key rather than as a whole file, so your roster entries are kept.
+
+### audit/
+
+The audit's own files. `prompts/` and `checklists/` are what `gaia audit run` reviews and fixes with, and each checklist adds the defects to look for in the files its patterns match. `specialist-audit-signal.json` lists the paths whose change makes GAIA offer a [specialist audit](/workflow/code-audit-team/), a deeper review, after the audit ends clean. The path list is yours to tune. Ask Claude:
+
+```text
+Add <path pattern> to .gaia/audit/specialist-audit-signal.json so a change there offers a specialist audit.
+```
+
+The audit reads all of these from the base branch, never from the branch it audits, so a change to them takes effect only for pull requests audited after it merges.
 
 ### labels.json
 
@@ -171,8 +182,8 @@ A linked worktree's `.gaia/local` is a link to the main checkout's copy, so ever
 | `telemetry/usage.jsonl` | The usage ledger behind every cost readout. See [Cost and usage ledger](/models-and-context/cost/). |
 | `.install-id` | The random install ID the usage ping sends. See [Telemetry](/reference/telemetry/#what-every-ping-carries). |
 | `telemetry/token-rates.override.json` | Your own token prices, if you set any. See [Prices](/models-and-context/cost/#prices). |
-| `audit/` | The Code Audit Team's clearances, findings, and security reports. |
-| `runs/` | Per-branch run state, such as the `STATE.md` a long piece of work saves before you resume it. |
+| `audit/` | Leftover records from the audit GAIA used before 2.4.0, such as findings and security notes. `gaia audit run` keeps its own run files under `runs/`. |
+| `runs/` | Per-branch run state, such as the `STATE.md` a long piece of work saves before you resume it, and each audit run's working files. |
 | `worthiness-ledger/` | Records of worthiness verdicts, one set per worktree. See [Testing](/workflow/testing/#the-worthiness-review). |
 | `captures/` | One file per session with your prompts, your answers to Claude's questions, and messages other Claude sessions sent it. A later audit checks the work against this record. Only your user account can read it, since a prompt can hold something you pasted. Kept 30 days. |
 | `forensics/` | [`/gaia-forensics`](/maintenance/forensics/) reports. |
@@ -181,7 +192,7 @@ A linked worktree's `.gaia/local` is a link to the main checkout's copy, so ever
 | `declined-updates.json` | Updates you snoozed in [`/update-deps`](/maintenance/update-deps/#snoozing). |
 | `ports/` | Which ports each worktree's dev servers use. See [Ports per worktree](/workflow/work-lifecycle/#ports-per-worktree). |
 | `cache/` | Caches that can be rebuilt, including the verified release bundles `/update-gaia` downloads (`cache/shared/update-gaia/`) and the statusline's update check. |
-| `protected/` | State that only hooks or you may write, such as the audit loop's state. Claude's tools cannot write or delete anything here, so Claude cannot fake an approval. You need to touch it only if a state file is corrupt: then you move it aside from a terminal outside Claude Code, and Claude prints the exact command for you. See [Audit markers and loop state](/reference/gates/#audit-markers-and-loop-state). |
+| `protected/` | State that only hooks, the audit, or you may write, such as the audit's verdict records the merge gate reads, the [autonomy switch](/workflow/autonomy/) and its decision log, and your context checkpoint override. Claude's own tools cannot write or delete anything here. If a file here is wrong, delete it yourself from a terminal outside Claude Code. See [Audit records and protected state](/reference/gates/#audit-records-and-protected-state). |
 
 `state-registry.json` is the complete list.
 

@@ -27,7 +27,7 @@ Then open a fresh terminal in the project folder. If your terminal switches Node
 
 ### Claude Code
 
-Claude Code 2.1.334 or later, run in a terminal. Run `claude update`, then relaunch Claude Code. GAIA places its [context bands](/models-and-context/token-efficiency/#context-bands) just below the point where 2.1.334 compacts most 1M-token sessions, so on an older version Claude asks you to clear long before it needs to. The [Code Audit Team](/workflow/code-audit-team/)'s reviewers also start reviewers of their own, which this version supports.
+Claude Code 2.1.334 or later, run in a terminal. Run `claude update`, then relaunch Claude Code. GAIA places its [context bands](/models-and-context/token-efficiency/#context-bands) just below the point where 2.1.334 compacts most 1M-token sessions, so on an older version Claude asks you to clear long before it needs to.
 
 ### GitHub CLI
 
@@ -88,7 +88,7 @@ The [Playwright CLI](https://github.com/microsoft/playwright-cli) lets Claude dr
 
 GAIA ships its own skill that checks React code with [React Doctor](https://github.com/millionco/react-doctor). `/gaia-init` installs it under `apps/web/.claude/skills/`, so it loads only in sessions that work on the app. `/setup-gaia` installs it if `/gaia-init` has not. It is per machine and not tracked in the repo.
 
-Every React Doctor scan, from the skill or the [Code Audit Team](/workflow/code-audit-team/), uses one fixed version, so a new React Doctor release changes nothing until you move to it. [`/update-deps`](/maintenance/update-deps/) offers to move it once a newer release is past the [release-age window](/maintenance/update-deps/#release-age-window). To move it between runs, ask Claude:
+Every React Doctor scan, from the skill or the [audit](/workflow/code-audit-team/), uses one fixed version, so a new React Doctor release changes nothing until you move to it. [`/update-deps`](/maintenance/update-deps/) offers to move it once a newer release is past the [release-age window](/maintenance/update-deps/#release-age-window). To move it between runs, ask Claude:
 
 ```text
 Update React Doctor to the latest release and keep it fixed there
