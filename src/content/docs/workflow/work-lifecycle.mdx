@@ -158,7 +158,7 @@ A draft tells reviewers the pull request is still in progress. GAIA marks it rea
 
 ## 5. Audit
 
-GAIA audits every pull request before merge, including small one-off changes. First it runs the [worthiness step](/workflow/testing/#the-worthiness-step) on tests that need it. Then one audit reviews the pull request, fixes what the review raises, runs the gates, waits for CI, and either clears the pull request or parks it with the reason. A clean audit marks the draft ready for review. When the change touches paths flagged for a closer look or the review raised a serious finding, GAIA offers a specialist audit, which can take a [light review](/workflow/code-audit-team/#light-review) and adds the [PR review](/workflow/code-audit-team/#the-pr-review) of the whole pull request. See [the audit](/workflow/code-audit-team/).
+GAIA audits every pull request before merge, including small one-off changes. First it runs the [worthiness step](/workflow/testing/#the-worthiness-step) on tests that need it. Then one audit reviews the pull request, fixes what the review raises, runs the gates, waits for CI, and either clears the pull request or parks it with the reason. A clean audit marks the draft ready for review. When the change touches paths flagged for a closer look, the review left a serious finding unfixed, or it raised a security finding, GAIA offers a specialist audit, which can take a [light review](/workflow/code-audit-team/#light-review) and adds the [PR review](/workflow/code-audit-team/#the-pr-review) of the whole pull request. See [the audit](/workflow/code-audit-team/).
 
 For ad-hoc work you did not ask to merge, GAIA stops here and reports the pull request as ready to merge.
 

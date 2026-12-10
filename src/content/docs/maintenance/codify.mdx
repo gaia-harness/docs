@@ -3,7 +3,7 @@ title: /gaia-codify
 description: Turn a problem the Code Audit Team keeps finding into a guard (an automated check, a skill, or a rule for matching files), picking the option that adds least to Claude's context, with your approval.
 ---
 
-`/gaia-codify` looks at what the [Code Audit Team](/workflow/code-audit-team/) keeps finding across merged pull requests, including what the tools its members run report (such as [React Doctor](https://github.com/millionco/react-doctor), [axe](https://github.com/dequelabs/axe-core), [Knip](https://knip.dev/), and `pnpm audit`), and proposes a guard so the problem stops coming back. For each repeat problem it recommends the lightest fix that works (the one that adds least to what Claude reads), explains it, and asks you once to accept the plan. Nothing is written or switched on without your answer.
+`/gaia-codify` looks at what the [Code Audit Team](/workflow/code-audit-team/) keeps finding across merged pull requests and proposes a guard so the problem stops coming back. For each repeat problem it recommends the lightest fix that works (the one that adds least to what Claude reads), explains it, and asks you once to accept the plan. Nothing is written or switched on without your answer.
 
 It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on a branch of its own, ending in a pull request. Only you start it, by typing it; Claude never runs it on its own.
 
@@ -18,17 +18,17 @@ The statusline nudges you with `🔨 /gaia-codify (<reason>)`:
 - Before your first completed review, it counts recurring patterns: `/gaia-codify (3 recurring patterns)`.
 - After a completed review, it stays quiet until something changes, then names it: a new recurring pattern, a pattern that has grown noticeably, or a change in how findings are counted.
 
-The count reads the findings comment each merge posts on its pull request. Only comments from the repository's owner, collaborators, and organization members count, so an outside commenter cannot skew it.
+The count reads the summary comment the audit posts on each pull request. Only comments from the repository's owner, collaborators, and organization members count, so an outside commenter cannot skew it.
 
 ## What counts as recurring
 
-A kind of finding (its [finding class](#finding-classes)) becomes a candidate once it appears on **3 or more different merged pull requests within the last 90 days**, at any severity, and no rule from an earlier run already covers it. A finding accepted as a [residual](/maintenance/residue/#what-a-residual-is) is left out, because the decision not to fix it is already made. Waived and filed findings still count.
+A kind of finding (its [finding class](#finding-classes)) becomes a candidate once it appears on **3 or more different merged pull requests within the last 90 days**, at any severity, and no rule from an earlier run already covers it. A finding the audit refuted is left out, because it was shown to be wrong. So is a security finding, which the comment shows only as a count. Every other finding counts, whether it was fixed, recorded as a [residual](/maintenance/residue/#what-a-residual-is), or filed.
 
 The count reads your merged pull requests through `gh`. When it cannot, the run says so ("this is not an all-clear") instead of reporting nothing.
 
 ## Finding classes
 
-Every finding the Code Audit Team records carries a finding class: a fixed name for the kind of problem. Recurrence is counted per class, so the same kind of problem in different files counts as one pattern. A member picks a class only from the lists below, plus [your own](#your-own-finding-classes). A finding that fits none is recorded as `holistic/unclassified`.
+Each finding carries a finding class, a fixed name for the kind of problem. Recurrence is counted per class, so the same kind of problem in different files counts as one pattern. An audit finding's class is `audit/<category>`, the category the review gives it (`audit/defect` when it gives none). The classes below come from the audit GAIA used before `gaia audit run`. They still count for the pull requests it reviewed, and [your own](#your-own-finding-classes) classes join them. A finding that fits no class is recorded as `holistic/unclassified`.
 
 ### Tool findings
 
@@ -41,7 +41,7 @@ A finding a tool reports keeps the tool's own rule id after a prefix, so any rul
 | `knip/<issue type>` | Unused code or dependencies Knip found, such as `knip/exports` |
 | `cve/<advisory id>` | A security advisory against a dependency, such as `cve/GHSA-xxxx-xxxx-xxxx` |
 
-A tool already catches these, so `/gaia-codify` recommends making that check stop the change, or adding it to the Quality Gate, never a written rule. Knip is the exception: the Quality Gate does not run it, so `/gaia-codify` recommends making the Code Audit Team's frontend reviewer or a CI check fail on that Knip finding instead of only reporting it.
+A tool already catches these, so `/gaia-codify` recommends making that check stop the change, or adding it to the Quality Gate, never a written rule. Knip is the exception: the Quality Gate does not run it, so `/gaia-codify` recommends making a CI check fail on that Knip finding instead of only reporting it.
 
 ### Problems a reviewer spots
 
@@ -100,15 +100,15 @@ These match GAIA's coding conventions for React and TypeScript.
 
 ### Your own finding classes
 
-A member you add for your own code (see [Adding a member](/workflow/code-audit-team/#adding-a-member)) may need classes of its own. They go in `.gaia/finding-classes.json`, which ships empty and is yours: `/update-gaia` never overwrites it. It holds two lists:
+Your project may need classes of its own, such as for tech-debt issues filed about your own code or findings from a check tool of yours. They go in `.gaia/finding-classes.json`, which ships empty and is yours: `/update-gaia` never overwrites it. It holds two lists:
 
-- **`classes`**: new kinds of problem, each named `<prefix>/<slug>` in lowercase words joined by hyphens, such as `api/missing-rate-limit`. The member's agent file names them as its own.
+- **`classes`**: new kinds of problem, each named `<prefix>/<slug>` in lowercase words joined by hyphens, such as `api/missing-rate-limit`.
 - **`oracle_prefixes`**: the prefix of a check tool of your own, such as `ruff`. Any finding id after that prefix is accepted as it is, the way GAIA accepts `axe/<rule>`.
 
-A registered class counts like a built-in one. Register it before the member uses it: a class in no list counts as unclassified. Keep each class a real kind of problem, not a label for "somewhere in this member's files". Ask Claude:
+A registered class counts like a built-in one. Register it before a finding uses it, since a class in no list counts as unclassified. Keep each class a real kind of problem, not a label for "somewhere in these files". Ask Claude:
 
 ```text
-Register the finding classes my <member> audit member reports in .gaia/finding-classes.json, and name them in its agent file.
+Register <class> as a finding class in .gaia/finding-classes.json.
 ```
 
 ### Unclassified findings

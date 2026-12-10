@@ -34,7 +34,7 @@ Every dependency is pinned to an exact version, so every install gets the versio
 | Path | What it holds |
 |---|---|
 | `apps/web/CLAUDE.md` | How paths in the app's rules and skills resolve |
-| `apps/web/.claude/` | The app's skills, rules, and Code Audit Team extensions. Its `settings.json` is generated, so ask Claude to change settings for the app and GAIA regenerates the file. |
+| `apps/web/.claude/` | The app's skills, rules, and instructions. Its `settings.json` is generated, so ask Claude to change settings for the app and GAIA regenerates the file. |
 | `apps/web/app/` | The [React Router](https://reactrouter.com/) app: `routes/`, `pages/`, `components/` (with [shadcn/ui](https://ui.shadcn.com/) in `components/ui/`), `hooks/`, `services/`, `state/`, `languages/`, `styles/` |
 | `apps/web/test/` | Test setup, mocks, and utilities |
 | `apps/web/.storybook/` | [Storybook](https://storybook.js.org/) config |
@@ -69,7 +69,7 @@ GAIA ships one frontend framework and no backend, on purpose.
 
 ### The frontend is chosen for you
 
-You can build nearly any web app with React Router. It is widely used and well established, it renders on the server or runs entirely in the browser as a single-page app, and it deploys almost anywhere (see [Deployment](/getting-started/deployment/)). Other frameworks rarely decide whether you *can* build your app, so GAIA settles the choice for you. If React Router truly cannot do what you need, Claude can replace it, but GAIA's frontend rules, skills, and Code Audit Team extensions would have to change with it.
+You can build nearly any web app with React Router. It is widely used and well established, it renders on the server or runs entirely in the browser as a single-page app, and it deploys almost anywhere (see [Deployment](/getting-started/deployment/)). Other frameworks rarely decide whether you *can* build your app, so GAIA settles the choice for you. If React Router truly cannot do what you need, Claude can replace it, but GAIA's frontend rules and skills would have to change with it.
 
 ### The backend is left to you
 

@@ -41,17 +41,17 @@ Type checking, linting, and unit tests run in every package with a `typecheck`, 
 
 ## The audit
 
-When you ask Claude to merge a pull request, it first runs the audit with one command, `gaia audit run`. The audit:
+When you ask Claude to merge a pull request, it first runs the audit with one command, `gaia audit run`. The audit starts only once the branch is pushed and every required check on that commit has passed, so Claude waits for CI first. The audit:
 
 1. Reads what you asked for, from the pull request description, the issues it closes, and a local record of your prompts and menu answers in the sessions that built it. From these it writes the requirements it checks the change against.
 2. [Reviews](#the-code-review) the whole change once.
 3. Fixes what the review raised, in one pass, and commits and pushes the fixes.
 4. Runs the [Quality Gate](#what-it-checks) on the finished change, with at most one repair.
 5. Runs the [worthiness step](/workflow/testing/#the-worthiness-step) once on the tests.
-6. Waits for CI. A failure the audit caused gets one fix. A check that was already red before the audit started is listed, never blamed on it.
+6. Waits for CI. A failure the audit caused gets one fix.
 7. Publishes one verdict.
 
-It runs in the background and can take a while, CI wait included. Claude reports the verdict when it ends.
+It runs in the background and can take a while, CI wait included. While it runs, a pending `GAIA-Audit progress` status on the pull request shows the current step, the minutes so far, and the cost so far. Claude reports the verdict when it ends.
 
 ### The code review
 
@@ -59,19 +59,33 @@ The review is one Claude Code `/code-review` session at its `high` level, read-o
 
 Each finding is Critical, Major, or Minor, and may be marked security-related. The fixer repairs defects and test gaps. It never deletes a test or removes an assertion unless the finding names that test, and a script checks every fix for that before it is kept. A finding whose only repair is naming, wording, or style is recorded as polish, not fixed.
 
-The fixer can dispute a finding instead of fixing it. One read-only check then settles it against the requirements. If they call for the fix, the finding reopens. If they contradict it, it stays disputed. If they say nothing, the finding is recorded and listed as a question for you in the summary comment. Only in the [specialist audit](#the-specialist-audit), where a challenger has already upheld it, does a Critical or Major finding the requirements say nothing on stay open.
+The fixer can dispute a finding instead of fixing it. One read-only check then settles it against the requirements. If they call for the fix, the finding reopens. If they contradict it, it stays disputed. If they say nothing, the finding is recorded as a leftover, and its row in the summary comment carries the open question for you. Only in the [specialist audit](#the-specialist-audit), where a challenger has already upheld it, does a Critical or Major finding the requirements say nothing on stay open.
+
+A Major still open after the fix, on a file GAIA protects from unattended edits (listed in `.gaia/autonomy-protected-paths.json`), gets one challenger before it can park the pull request. A refute that cites the file and line that disproves it drops the finding, and the summary comment lists it as refuted. A downgrade records it as a Minor. A conflict with a stated requirement parks at once. Anything else stays open and parks. Security findings are never challenged.
 
 ### The verdict
 
 The audit ends in one of three verdicts:
 
 - **Clean.** Claude can merge. GAIA posts the `GAIA-Audit` success status and marks the draft pull request ready for review.
-- **Parked.** Claude does not merge. The verdict carries a one-line reason, such as a Critical or Major finding still open after the fix, a finding that conflicts with a stated requirement, or CI still red after its fix. Claude reports the reason. The pull request stays open. Ask Claude to fix the cause and run the audit again.
+- **Parked.** Claude does not merge. The verdict carries a one-line reason, such as a Critical or Major finding still open after the fix, a finding that conflicts with a stated requirement, or CI still red after its fix. Claude reports the reason. The pull request stays open. Ask Claude to fix the cause and run the audit again, or [accept the finding](#accepting-a-parked-finding) if you judge it to be by design.
 - **Interrupted.** The run was stopped before it finished. It posts no status. Ask Claude to run it again.
 
 The verdict covers the exact commit the audit ran on. Any commit after a clean audit needs another audit before the merge. GAIA catches the branch up with `main` before the audit, since a catch-up after it would need another audit.
 
 A Minor finding left open after the fix does not stop the merge. It is recorded in the summary comment, and [`/gaia-residue`](/maintenance/residue/) picks it up later. Only an open Critical or Major parks the pull request.
+
+### Accepting a parked finding
+
+A park that stopped on findings numbers them in the summary comment, under **What you can do**. To accept one as by design, type this line as the whole prompt of an interactive Claude Code session (terminal, IDE extension, or desktop app):
+
+```text
+audit-accept <pr> <n>: <reason>
+```
+
+You type it yourself because the decision is yours. Claude cannot record an accept, and GAIA turns back the line when Claude schedules it or sends it to another session. Any finding can be accepted, Critical and security ones included. A park on red CI or a failed Quality Gate cannot.
+
+Then ask Claude to run the audit again. On the same commit, with every stopping finding accepted, it does not repeat the code review. It publishes clean, or first runs any steps the park cut short, and the summary comment shows each accept and your reason. After a new commit, your accepts join the requirements the audit judges against.
 
 ## The specialist audit
 
@@ -83,7 +97,7 @@ The specialist audit is a deeper pass for riskier changes. After every clean aud
 The audit offers a specialist audit when either is true:
 
 - A changed file matches a pattern in `.gaia/audit/specialist-audit-signal.json`, or is one of the audit's own prompts, checklists, scripts, or agent files.
-- The review raised a Critical, Major, or security-related finding.
+- The review left a Critical or Major finding neither fixed nor refuted, or raised a security-related finding.
 
 An [unattended run](/workflow/autonomy/) does not ask. When the offer fires, it runs the specialist audit right away.
 
@@ -130,16 +144,14 @@ The roster in `.gaia/audit-ci.yml` decides which files the audit covers. A pull 
 
 ### Covering new code
 
-Code under `apps/` and `packages/` is already covered. When you add files elsewhere, the [roster check](#the-roster-check) reports them, and Claude adds their pattern to the roster or to its `unowned:` list. Either way they get the audit. The `unowned:` list only tells the roster check the gap is deliberate.
+Each roster entry is a name and a list of file patterns. It has no agent of its own. The audit reviews every covered file the same way. Code under `apps/` and `packages/` is already covered. When you add files elsewhere, the [roster check](#the-roster-check) reports them, and Claude adds their pattern to the roster or to its `unowned:` list. Either way they get the audit. The `unowned:` list only tells the roster check the gap is deliberate.
 
 ### The roster check
 
-The roster check compares the roster with the files in your repository. The pre-commit hook runs it whenever a commit changes the roster, an audit agent file, or the list of the audit's own files, and Claude repairs what it reports. It reports:
+The roster check compares the roster with the files in your repository. The pre-commit hook runs it whenever a commit changes the roster, and Claude repairs what it reports. It reports:
 
 - A tracked file the roster does not cover that is not on the `unowned:` list.
 - A pattern, in the roster or `unowned:`, that matches no file.
-- An audit agent file whose copy of its patterns no longer matches the roster. Claude regenerates it.
-- An audit agent whose name does not start with `code-audit-`.
 
 GAIA's own folders (`.claude/`, `.gaia/`, `.githooks/`, `.github/audit/`) need no entry, even for files you add there. When an update starts covering an `unowned:` path, [`/update-gaia`](/maintenance/update-gaia/#what-it-does) removes the entry and says so.
 
@@ -151,7 +163,7 @@ An unattended run parks instead of merging a fix that edits the audit's own inst
 
 ## What lands in the pull request
 
-- **A summary comment**, edited in place on a rerun. It opens with which audit ran, the verdict, and why a specialist audit was or was not offered. Then come the requirements it judged against, a findings table, any questions for you, the recorded polish, what the tests cover, and a cost table naming each step and the model that ran it. Security-related findings appear only as a count. Sections with nothing in them fold into one line.
+- **A summary comment**, edited in place on a rerun. It opens with the verdict and one line of finding counts, cost, and time, or on a park the reason it stopped, with a folded cost table naming each step and the model that ran it. Below that it shows only what needs you: on a park, what you can do and the findings still open; why a specialist audit was offered; what the audit judged against; findings you accepted; refuted findings, with who refuted each and why; checks already red; tests that need attention; and the leftovers, one sentence each with the full finding folded underneath. Fixed findings appear only in the counts, since the audit's commits carry them. Security-related findings appear only as a count.
 - **`## Build cost`** in the pull request body: one sentence with what the pull request cost to build, not counting the audit. It opens with "At least" when some usage has not been recorded yet.
 - **`## PR review`**: a table of the PR review's findings and what was done with each.
 
@@ -172,6 +184,7 @@ If Claude tries to merge before the audit has cleared the pull request, the merg
 | Claude sees | What it means | Next step |
 |---|---|---|
 | No audit record for the head | The audit has not run on the latest commit, or a commit landed after it | Claude runs the audit. |
+| The audit record came from another copy of GAIA | The audit ran from a branch's own copy of GAIA, or before GAIA began naming the copy that wrote each record | Claude runs the audit again from your main checkout. |
 | The audit ended parked or interrupted | The verdict is not clean | Claude reports the reason. Ask Claude to fix the cause and run the audit again, or to rerun an interrupted audit. |
 | The PR review is not complete | A pull request the audit skips still owes its [PR review](#the-pr-review) | Claude runs or finishes it and retries. |
 | `--auto` without the audited commit | An auto-merge could land a commit the audit never saw | Claude names the audited commit and retries. |
@@ -201,7 +214,7 @@ The audit's review is Claude Code's own `/code-review`. On its own, that review 
 - **It checks against your requirements**, not only the diff, and adds defect checklists for shell, hooks, settings, and workflows.
 - **It fixes what it finds**, within a fixed bound, and reruns the gate and CI on the fixes.
 - **It holds the merge.** Claude cannot merge until the audit has cleared the current commit. Anthropic's managed review on GitHub does not block a merge.
-- **Every finding is accounted for.** Each one is fixed, refuted, disputed, or recorded for [`/gaia-residue`](/maintenance/residue/), and an open Critical or Major parks the pull request.
+- **Every finding is accounted for.** Each one is fixed, refuted, disputed, recorded for [`/gaia-residue`](/maintenance/residue/), or accepted by you, and an open Critical or Major parks the pull request until it is fixed or you accept it.
 
 ## Whole-app security audits
 

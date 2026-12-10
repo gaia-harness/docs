@@ -76,4 +76,4 @@ Lint requires every `eslint-disable` comment to give a reason after `--` (`@esli
 
 Fixes specific accessibility errors reported by [axe-core](https://github.com/dequelabs/axe-core): `color-contrast`, `label`, `image-alt`, `button-name`, `link-name`, `region`, `heading-order`, the `aria-*` rules, `tabindex`, `duplicate-id`, and others. For an error not on its list, Claude fixes it and re-runs the check. Fixes use role tokens and the `ui` controls, so they work in both themes.
 
-**Triggers** when an axe rule name (like `color-contrast`) appears in the output of a story test under [Vitest](https://vitest.dev/) (`addon-a11y`), the Playwright accessibility helper (`apps/web/.playwright/a11y.ts`), or `code-audit-frontend`'s accessibility findings.
+**Triggers** when an axe rule name (like `color-contrast`) appears in the output of a story test under [Vitest](https://vitest.dev/) (`addon-a11y`) or the Playwright accessibility helper (`apps/web/.playwright/a11y.ts`).

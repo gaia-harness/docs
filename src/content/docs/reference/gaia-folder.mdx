@@ -94,7 +94,7 @@ Each release can include a `migrations/<version>.md` note for upgrade steps a fi
 
 ### audit-ci.yml
 
-The roster of the [Code Audit Team](/workflow/code-audit-team/): which member owns which files. The merge hook reads it to tell whether a pull request changes anything the audit covers. One that does not skips the audit. You can add your own members and coverage. `/update-gaia` merges this file key by key rather than as a whole file, so your roster entries are kept.
+The roster of the [Code Audit Team](/workflow/code-audit-team/): named entries, each with the file patterns it covers. The merge hook reads it to tell whether a pull request changes anything the audit covers. One that does not skips the audit. You can add entries for your own code. `/update-gaia` merges this file key by key rather than as a whole file, so your roster entries are kept.
 
 ### audit/
 
