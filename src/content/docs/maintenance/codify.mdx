@@ -1,9 +1,9 @@
 ---
 title: /gaia-codify
-description: Turn a problem the Code Audit Team keeps finding into a guard (an automated check, a skill, or a rule for matching files), picking the option that adds least to Claude's context, with your approval.
+description: Turn a problem the audit keeps finding into a guard (an automated check, a skill, or a rule for matching files), picking the option that adds least to Claude's context, with your approval.
 ---
 
-`/gaia-codify` looks at what the [Code Audit Team](/workflow/code-audit-team/) keeps finding across merged pull requests and proposes a guard so the problem stops coming back. For each repeat problem it recommends the lightest fix that works (the one that adds least to what Claude reads), explains it, and asks you once to accept the plan. Nothing is written or switched on without your answer.
+`/gaia-codify` looks at what [the audit](/workflow/code-audit-team/) keeps finding across merged pull requests and proposes a guard so the problem stops coming back. For each repeat problem it recommends the lightest fix that works (the one that adds least to what Claude reads), explains it, and asks you once to accept the plan. Nothing is written or switched on without your answer.
 
 It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on a branch of its own, ending in a pull request. Only you start it, by typing it; Claude never runs it on its own.
 

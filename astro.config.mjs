@@ -182,7 +182,7 @@ export default defineConfig({
 						{ label: 'Overview', slug: 'workflow' },
 						{ label: 'Work lifecycle', slug: 'workflow/work-lifecycle' },
 						{ label: 'Testing', slug: 'workflow/testing' },
-						{ label: 'Code Audit Team', slug: 'workflow/code-audit-team' },
+						{ label: 'The Audit', slug: 'workflow/code-audit-team' },
 						{ label: 'Autonomy switch', slug: 'workflow/autonomy' },
 						{ label: 'Tech debt', slug: 'workflow/tech-debt' },
 						{ label: '/gaia-debt', slug: 'workflow/debt', attrs: { class: 'sidebar-child' } },
