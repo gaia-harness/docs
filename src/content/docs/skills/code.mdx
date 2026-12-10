@@ -26,11 +26,11 @@ Conventions for React components, pages, routes, hooks, and forms. Claude runs f
 
 **Memoization is left to the compiler.** React Compiler is on by default and caches values and components for you, so plain code needs no `useMemo`, `useCallback`, or `memo`. A manual memo is allowed in two cases, each with a comment naming it: a value passed into code the compiler does not compile, or a component the compiler skips (a bailout) where measurement shows the memo matters.
 
-**Data loading.** Data that belongs to the URL loads through the route's `loader` (or a `clientLoader`). Data that belongs to a component loads through [TanStack Query](https://tanstack.com/query/latest), when your project has it enabled.
+**Data loading.** Data that belongs to the URL loads through the route's `loader` (or a `clientLoader`). Data that belongs to a component loads through [TanStack Query](https://tanstack.com/query/latest), when your project has it enabled. Claude parses data where it enters (the request's schema, or the form parse in an action), never during render. It never keeps a `QueryClient` in a module-level variable, which would share one user's cache with the next request on the server. It refreshes cached data (`invalidateQueries`) only from a `clientAction`, a mutation callback, or the handler of a server push that reports a change.
 
 **Reuse first.** Before adding a dependency or writing a helper, Claude follows the reuse order in the [`coding-guidelines`](/reference/rules/#always-loaded-root) rule: code already in the project, then built-in browser APIs and elements (`Intl`, `URL`, `structuredClone()`, `<dialog>`), then a dependency you already have, then a new one, and only then custom code. Files in `app/routes/` stay thin, and the UI lives in `app/pages/`.
 
-**Triggers** when writing or reviewing React components, hooks, or event handlers, deciding whether to extract a component, deciding whether a manual memo or `"use no memo"` is justified, debugging stale closures or infinite re-renders, weighing a new dependency, or choosing a React 19 idiom.
+**Triggers** when writing or reviewing React components, hooks, or event handlers, loading, parsing, or caching data or using a TanStack `QueryClient` in any file, deciding whether to extract a component, deciding whether a manual memo or `"use no memo"` is justified, debugging stale closures or infinite re-renders, weighing a new dependency, or choosing a React 19 idiom.
 
 **Example phrasing:** "this useEffect is firing twice", "extract this section into its own component", "wire up a Conform form for sign-up".
 

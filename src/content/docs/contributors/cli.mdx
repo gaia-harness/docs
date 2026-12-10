@@ -150,7 +150,7 @@ The fire-and-forget usage ping sent by `/gaia-init`, `/setup-gaia`, and `/update
 
 Test files sit beside their source under `.gaia/cli/src/`, run by [Vitest](https://vitest.dev/). Fixtures live under `.gaia/cli/test-fixtures/`. GAIA's shell layer is tested by [bats](https://github.com/bats-core/bats-core) suites under `.gaia/scripts/tests/` and `.gaia/tests/`.
 
-When a commit touches `.gaia/cli/`, the [Quality Gate](/reference/gates/#quality-gate) adds the CLI's typecheck and lint. The required CI check also runs the CLI's Vitest tests (see [CI workflows](/contributors/ci/#cli-testsyml)). Before the first audit on your branch, the verification runner runs the bats suites that cover the files you changed (see [Before you open a pull request](/contributors/#what-runs-while-you-work)). To run any of them on demand, ask:
+When a commit touches `.gaia/cli/`, the [Quality Gate](/reference/gates/#quality-gate) adds the CLI's typecheck and lint. The required CI check also runs the CLI's Vitest tests (see [CI workflows](/contributors/ci/#cli-testsyml)). The required `Audit CI Tests` check runs the bats suites that cover the files you changed (see [audit-ci-tests.yml](/contributors/ci/#audit-ci-testsyml)); the verification runner runs no bats. To run any of them on demand, ask:
 
 ```text
 Run the CLI's typecheck, lint, and Vitest tests, then the bats suites that cover the files I changed, under bash 5. Fix anything that fails.
