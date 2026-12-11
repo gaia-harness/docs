@@ -26,8 +26,7 @@ You rarely edit anything here by hand. When you want to change a setting, ask Cl
 | `statusline/` | The statusline scripts | Committed | The release | Merged |
 | `templates/` | Starting files for your README and for the React Doctor skill | Committed | The release | Merged |
 | `migrations/` | Upgrade notes for steps a file merge cannot do | Committed | The release | Merged |
-| `audit-ci.yml` | The Code Audit Team roster | Committed | The release, then you | Merged key by key |
-| `audit/` | The audit's prompts and checklists, and the paths that make GAIA offer a specialist audit | Committed | The release, then you for the path list | Merged |
+| `audit/` | The audit's prompts and checklists, and the path classes that decide what it reviews | Committed | The release, then you for the path classes | Merged |
 | `labels.json` | Your repository's GitHub labels | Committed | The release | Merged |
 | `conventional-commits.json` | The allowed commit and pull request title types | Committed | The release | Merged |
 | `setup-features.json` | The list of setup steps `/setup-gaia` owns | Committed | The release | Merged |
@@ -47,7 +46,7 @@ You rarely edit anything here by hand. When you want to change a setting, ask Cl
 
 ## Files GAIA ships
 
-These come with every release. Each one, except `VERSION` and `manifest.json`, has a class in `.gaia/manifest.json` that decides how `/update-gaia` merges it; the classes are explained in [How GAIA classes its files](/maintenance/update-gaia/#how-gaia-classes-its-files). Nearly every file in `.gaia/` is `owned` (GAIA maintains it). `audit-ci.yml` and `audit/specialist-audit-signal.json` are `shared`, meaning GAIA provides the starting version and you customize it.
+These come with every release. Each one, except `VERSION` and `manifest.json`, has a class in `.gaia/manifest.json` that decides how `/update-gaia` merges it; the classes are explained in [How GAIA classes its files](/maintenance/update-gaia/#how-gaia-classes-its-files). Nearly every file in `.gaia/` is `owned` (GAIA maintains it). `audit/path-classes.json` is `shared`, meaning GAIA provides the starting version and you customize it.
 
 ### VERSION, VERSION-dev and manifest.json
 
@@ -92,16 +91,12 @@ The scripts that draw GAIA's statusline: the left side, the right side, and the 
 
 Each release can include a `migrations/<version>.md` note for upgrade steps a file merge cannot do, such as moving a folder or rewriting a config. `/update-gaia` follows these notes from the verified release bundle, never from your copy of the folder, so editing your copy changes nothing. See [Migration notes](/maintenance/update-gaia/#migration-notes).
 
-### audit-ci.yml
-
-The roster of the [Code Audit Team](/workflow/code-audit-team/): named entries, each with the file patterns it covers. The merge hook reads it to tell whether a pull request changes anything the audit covers. One that does not skips the audit. You can add entries for your own code. `/update-gaia` merges this file key by key rather than as a whole file, so your roster entries are kept.
-
 ### audit/
 
-The audit's own files. `prompts/` and `checklists/` are what `gaia audit run` reviews and fixes with, and each checklist adds the defects to look for in the files its patterns match. `specialist-audit-signal.json` lists the paths whose change makes GAIA offer a [specialist audit](/workflow/code-audit-team/), a deeper review, after the audit ends clean. The path list is yours to tune. Ask Claude:
+The audit's own files. `prompts/` and `checklists/` are what `gaia audit run` reviews and fixes with, and each checklist adds the defects to look for in the files its patterns match. `path-classes.json` decides [which files the audit reviews](/workflow/code-audit-team/#what-the-audit-covers), and its `specialist` list names the paths whose change makes GAIA offer a [specialist audit](/workflow/code-audit-team/#the-specialist-audit), a deeper review, after the audit ends clean. The path classes are yours to tune. Ask Claude:
 
 ```text
-Add <path pattern> to .gaia/audit/specialist-audit-signal.json so a change there offers a specialist audit.
+Add <path pattern> to the specialist list in .gaia/audit/path-classes.json so a change there offers a specialist audit.
 ```
 
 The audit reads all of these from the base branch, never from the branch it audits, so a change to them takes effect only for pull requests audited after it merges.

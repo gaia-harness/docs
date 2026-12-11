@@ -43,7 +43,7 @@ Type checking, linting, and unit tests run in every package with a `typecheck`, 
 
 When you ask Claude to merge a pull request, it first runs the audit with one command, `gaia audit run`. The audit starts only once the branch is pushed and every required check on that commit has passed, so Claude waits for CI first. The audit:
 
-1. Reads what you asked for, from the pull request description, the issues it closes, and a local record of your prompts and menu answers in the sessions that built it. From these it writes the requirements it checks the change against.
+1. Reads what you asked for, from the pull request description, the issues it closes, and a local record of your prompts and menu answers in the sessions that built it. From these it writes the requirements it checks the change against. Text in a `## Approved wording` section of the pull request description reaches the fixer word for word. A fix that removes it is undone, and the audit parks to ask you whether that wording may change.
 2. [Reviews](#the-code-review) the whole change once.
 3. Fixes what the review raised, in one pass, and commits and pushes the fixes.
 4. Runs the [Quality Gate](#what-it-checks) on the finished change, with at most one repair.
@@ -96,7 +96,7 @@ The specialist audit is a deeper pass for riskier changes. After every clean aud
 
 The audit offers a specialist audit when either is true:
 
-- A changed file matches a pattern in `.gaia/audit/specialist-audit-signal.json`, or is one of the audit's own prompts, checklists, scripts, or agent files.
+- A changed file matches the `specialist` list in `.gaia/audit/path-classes.json`, is one of the audit's own prompts, checklists, scripts, or agent files, or is a hook, script, or setting that enforces the audit.
 - The review left a Critical or Major finding neither fixed nor refuted, or raised a security-related finding.
 
 An [unattended run](/workflow/autonomy/) does not ask. When the offer fires, it runs the specialist audit right away.
@@ -117,13 +117,13 @@ When a specialist audit's changes are small and purely presentational, all insid
 
 ### Tuning the offer
 
-`.gaia/audit/specialist-audit-signal.json` is yours to edit. Its `paths` list holds the file patterns that should always prompt a specialist audit. GAIA ships patterns for workflows, `package.json` files, the lockfile, and folders named `migrations`, `auth`, `middleware`, `sessions.server`, `permissions`, and `secrets`. Add the paths in your app where a mistake costs the most:
+The `specialist` list in `.gaia/audit/path-classes.json` is yours to edit. It holds the file patterns that should always prompt a specialist audit. GAIA ships patterns for workflows, `package.json` files, the lockfile, and folders named `migrations`, `auth`, `middleware`, `sessions.server`, `permissions`, and `secrets`. Add the paths in your app where a mistake costs the most:
 
 ```text
-Add <your pattern> to the paths in .gaia/audit/specialist-audit-signal.json so changes there always offer a specialist audit.
+Add <your pattern> to the specialist list in .gaia/audit/path-classes.json so changes there always offer a specialist audit.
 ```
 
-An edit takes effect only after it merges, since the audit reads the file from `main`. A pull request that edits the file alongside changes the audit covers always gets the offer itself. A change to only that file skips the audit.
+An edit takes effect only after it merges, since the audit reads the file from `main`. A pull request that edits the file gets the audit and always gets the offer itself.
 
 ### The PR review
 
@@ -138,22 +138,21 @@ It runs in two places:
 
 ## What the audit covers
 
-The roster in `.gaia/audit-ci.yml` decides which files the audit covers. A pull request whose every file is outside its scope (wiki pages, the root `.claude/` folder, GAIA's `.gaia/` files, `docs/`, and root Markdown) skips the audit. So does a `chore(deps)` pull request from [`/update-deps`](/maintenance/update-deps/) that changes only dependency manifests. Both get the [PR review](#the-pr-review) instead, and the merge hook posts `GAIA-Audit` as `skipped`. A shell script or hook in those folders still gets the audit.
+`.gaia/audit/path-classes.json` decides which files the audit covers. A pull request whose every file is outside its scope (wiki pages, `docs/`, root Markdown, and GAIA's `.claude/` and `.gaia/` files) skips the audit. So does a `chore(deps)` pull request from [`/update-deps`](/maintenance/update-deps/) that changes only dependency manifests. Both get the [PR review](#the-pr-review) instead, and the merge hook posts `GAIA-Audit` as `skipped`.
+
+Some files in those folders still get the audit. These are every shell script, Claude's instructions and settings (`CLAUDE.md`, `.claude/settings.json`, and the rules, skills, agents, commands, and hooks under `.claude/`), and the audit's own files. A pull request that changes only Claude's instructions is audited like any other.
 
 <span id="adding-a-member"></span>
 
 ### Covering new code
 
-Each roster entry is a name and a list of file patterns. It has no agent of its own. The audit reviews every covered file the same way. Code under `apps/` and `packages/` is already covered. When you add files elsewhere, the [roster check](#the-roster-check) reports them, and Claude adds their pattern to the roster or to its `unowned:` list. Either way they get the audit. The `unowned:` list only tells the roster check the gap is deliberate.
+Code under `apps/` and `packages/` is already covered. A file that no list in the file names is covered too, so code you add elsewhere gets the audit without an entry. The lists are yours to tune. To take a path out of the audit, or to treat a folder outside `apps/` and `packages/` as application code, ask:
 
-### The roster check
+```text
+Update .gaia/audit/path-classes.json so <path pattern> is <out of scope / application code>.
+```
 
-The roster check compares the roster with the files in your repository. The pre-commit hook runs it whenever a commit changes the roster, and Claude repairs what it reports. It reports:
-
-- A tracked file the roster does not cover that is not on the `unowned:` list.
-- A pattern, in the roster or `unowned:`, that matches no file.
-
-GAIA's own folders (`.claude/`, `.gaia/`, `.githooks/`, `.github/audit/`) need no entry, even for files you add there. When an update starts covering an `unowned:` path, [`/update-gaia`](/maintenance/update-gaia/#what-it-does) removes the entry and says so.
+The merge hook reads the file from `main`, so a pull request cannot move its own change out of the audit's scope. `/update-gaia` merges the file with GAIA's new version and keeps your edits.
 
 ## A branch cannot change its own judge
 

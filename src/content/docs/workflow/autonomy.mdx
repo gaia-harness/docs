@@ -53,7 +53,7 @@ To park, Claude saves its place, pushes the branch, and comments on the pull req
 | An audit that did not clear | Ask Claude to fix what the pull request comment says stopped it and run the audit on that pull request again. If it stopped on a finding you judge to be by design, [accept the finding](/workflow/code-audit-team/#accepting-a-parked-finding) yourself, then ask Claude to rerun the audit. |
 | A merge waiting for you | Review the pull request and merge it. GAIA turned the merge back because `may_merge` is `false`, and it did not check the audit. |
 
-On `main`, Claude saves its place without a push or a comment, and your next `/gaia-next` in an interactive session offers that run before anything else. A second run that would park on `main` before you take up the first, or one with no branch checked out, cannot park a question or a write to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
+On `main`, or with no branch checked out, Claude saves its place without a push or a comment, and your next `/gaia-next` in an interactive session offers that run before any other work, the park on `main` first. While a run is parked in one of those places, a second run there cannot park a question or a write to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
 
 ## The decision log
 

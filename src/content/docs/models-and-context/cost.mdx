@@ -24,14 +24,14 @@ Cost: 5.2M tokens, $3.41, 14m2s (6m39s active)
 Two or more print as a box:
 
 ```text
-PR #142 Cost
+auth-redesign Cost
 
-+----------------------------------------------------------+
-| Execute: 40.9M tokens, $26.15, 1h4m12s (31m52s active)   |
-|   Audit: 46.7M tokens, $23.09, 1h12m40s (48m19s active)  |
-+----------------------------------------------------------+
-|   Total: 87.6M tokens, $49.24, 2h31m5s (1h20m11s active) |
-+----------------------------------------------------------+
++------------------------------------------------------------+
+|    Execute: 40.9M tokens, $26.15, 1h4m12s (31m52s active)  |
+| Other work: 12.3M tokens, $7.48, 22m10s (14m5s active)     |
++------------------------------------------------------------+
+|      Total: 53.2M tokens, $33.63, 1h51m40s (44m30s active) |
++------------------------------------------------------------+
 ```
 
 Rows are rounded to 0.1M tokens and to the cent, and the Total adds up the rounded rows.
@@ -53,7 +53,8 @@ Spend recorded without activity data has no active time. A row that mixes both r
 
 ### Where it prints
 
-- **Every merge Claude runs** prints a `PR #<N> Cost` box: **Execute** (the work on the branch), **Audit** (what the audit spent), and **Total**.
+- **Every merge Claude runs** prints the pull request's Cost line.
+- **The cost of a piece of work** prints as a box when you ask for one, with a row per workflow it ran, **Execute** for its branches and pull requests, **Other work**, and **Total** ([What an idea cost](#what-an-idea-cost)).
 - **`/gaia-fitness`, `/gaia-cleanse`, `/gaia-codify`, `/gaia-debt`, `/gaia-residue`, `/gaia-forensics`, `/gaia-wiki`, `/update-deps`, and `/update-gaia`** end with a Cost line. `/gaia-wiki`'s includes the wait for its pull request to merge.
 
 A box with only one row that cost anything prints as a single line.
@@ -67,7 +68,7 @@ A `Note:` line under the figures tells you when a figure is not the full picture
 - A run recovered after an interruption counts only one session.
 - Some spend has no activity data, so an active time marked `+` is a minimum.
 
-The merge's `PR #<N> Cost` box shows these as lines starting with `!` instead.
+A merge's Cost line shows these as lines starting with `!` instead.
 
 The [audit](/workflow/code-audit-team/) runs each of its steps as its own session. Its pull request comment holds a cost table that names each step and the model that ran it. The pull request body's `## Build cost` line gives what the work on the branch cost without the audit, and opens with "At least" when that figure is known to be low.
 

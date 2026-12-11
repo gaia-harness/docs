@@ -21,7 +21,7 @@ A gate is not a judgment of you or of Claude. Each one exists because the proble
 | [Worktrees and parallel work](#worktrees-and-parallel-work) | Keep each session in its own checkout and on its own ports, keep maintenance commands in the main checkout, and pause new work while your GAIA version is behind. |
 | [Dependencies](#dependencies) | Keep out package versions that are too new or less trusted than earlier ones, and keep the lockfile machine-written. |
 | [Updates and setup](#updates-and-setup) | Check each GAIA update against its checksum, keep two updates from running at once, run setup only where it belongs, check the tool versions GAIA needs, and hold Claude's guarded calls until `jq` is installed. |
-| [Tests and lint](#tests-and-lint) | Require the Code Audit Team roster, a reason on every lint rule that is turned off, and an accessibility check on every story. |
+| [Tests and lint](#tests-and-lint) | Require a readable list of the files the audit covers, a reason on every lint rule that is turned off, and an accessibility check on every story. |
 
 The rest of this page lists every gate: what it stops, why, when it runs, who acts, and how it clears. **Who acts** reads "Claude" when there is nothing for you to do, "You" when the step is yours, and names the one case that reaches you when it is both. **Clear it** says what Claude does and spells out only the steps that are yours. A name in parentheses after **When** is the hook that enforces the gate; see [Hooks](/reference/hooks/).
 
@@ -104,7 +104,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
 ### Pre-commit floor
 
-- **Stops:** a commit whose staged files fail typecheck, [lint-staged](https://github.com/lint-staged/lint-staged), or their tests. It also stops a commit when the package registry cannot be read, when GAIA's generated settings no longer match what they should be, or when a commit that changes the Code Audit Team roster fails the [roster check](/workflow/code-audit-team/#the-roster-check).
+- **Stops:** a commit whose staged files fail typecheck, [lint-staged](https://github.com/lint-staged/lint-staged), or their tests. It also stops a commit when the package registry cannot be read, or when GAIA's generated settings no longer match what they should be.
 - **Why:** it is the fixed, scripted check that keeps code failing typecheck, lint, or its own tests out of history, no matter what the Claude session decided.
 - **When:** at `git commit`, through the native git hook `.githooks/pre-commit`.
 - **Who acts:** Claude, and you only when you commit by hand.
@@ -491,19 +491,21 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
 ## Tests and lint
 
-### Code Audit Team roster
+<span id="code-audit-team-roster"></span>
 
-- **Stops:** the merge hook's skip for pull requests outside the audit's scope, and for `chore(deps)` manifest-only pull requests, when `.gaia/audit-ci.yml` has no `auditors:` block. Such a pull request then needs the audit like any other.
-- **Why:** with no roster, the hook cannot tell which changed files the audit covers, and an unknown answer is not the same as "none".
-- **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
-- **Who acts:** Claude, and you only to confirm roster entries you added yourself.
-- **Clear it:** the roster script's error tells Claude to restore the block from the copy GAIA ships, and Claude does. If you had added roster entries of your own, check they came back, or ask:
+### Audit path classes
+
+- **Stops:** the merge hook's skip for pull requests outside the audit's scope, when `main`'s `.gaia/audit/path-classes.json` is missing or cannot be read. Such a pull request then needs the audit like any other. The audit does not start when `main`'s copy is not valid, and Claude reports the problem.
+- **Why:** without the file, GAIA cannot tell which changed files the audit covers, and an unknown answer is not the same as "none".
+- **When:** before `gh pr merge` runs (`pr-merge-audit-check`), and when the audit starts.
+- **Who acts:** Claude, and you only to confirm path patterns you added yourself.
+- **Clear it:** the audit's refusal names what is wrong with the file. Fix or restore it on `main`, or ask:
 
   ```text
-  .gaia/audit-ci.yml has lost its auditors: block. Restore it from the GAIA release this project is on, keeping any roster entries I added.
+  .gaia/audit/path-classes.json on main is missing or broken. Restore it from the GAIA release this project is on, keeping any path patterns I added.
   ```
 
-Gaps in coverage do not let a change skip the audit: a file in the audit's scope that no roster entry covers still needs the audit. A commit that changes the roster runs the roster check, which reports files no roster entry covers and patterns that match no file, and Claude repairs what it finds. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
+A file that no list in `.gaia/audit/path-classes.json` names still needs the audit. See [What the audit covers](/workflow/code-audit-team/#what-the-audit-covers).
 
 ### eslint-disable reason
 
