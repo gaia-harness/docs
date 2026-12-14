@@ -43,7 +43,8 @@ f=.gaia/local/protected/autonomy.json && mkdir -p .gaia/local/protected && { [ -
 
 - **Takes the recommended answer.** When Claude would ask you a question with exactly one recommended option, GAIA picks that option and Claude carries on.
 - **Parks instead of guessing.** A question with no recommended option or several, and a question on a short list GAIA keeps for humans only both park the run. So does an [audit](/workflow/code-audit-team/) that does not clear the pull request. So does a recommended merge while `may_merge` is `false`.
-- **Leaves GAIA's own rules alone.** A write to a file that governs the harness (settings, hooks, rules, agents, skills, commands, the audit's own prompts and scripts, `CLAUDE.md`) parks the run, so an unattended run cannot loosen its own guards. A shell command too complex for GAIA to tell which files it writes, or too slow to check within a few seconds, does not park. GAIA turns it back, and Claude redoes the change with Edit or Write, which GAIA checks by path.
+- **Leaves GAIA's own rules alone.** A change to a file that governs the harness (settings, hooks, rules, agents, skills, commands, the audit's own prompts and scripts, every file those run, your git hooks in `.githooks/`, `CLAUDE.md`) parks the run, so an unattended run cannot loosen its own guards. GAIA judges what a call changed, not how it was written. An Edit or Write to such a file is turned back before it happens. A change made any other way, such as a shell command, is restored after the call, and the refusal names where git keeps the changed content and the command that reapplies it.
+- **Stops without `jq`.** While the switch file exists and `jq` is missing, GAIA cannot read the switch, so it refuses every call but a read and the run stops. Install `jq`, or remove the switch file, before the next run.
 
 To park, Claude saves its place, pushes the branch, and comments on the pull request, if there is one, with what is waiting and how to resume. Then it stops. What you do next depends on why it parked:
 
@@ -53,11 +54,11 @@ To park, Claude saves its place, pushes the branch, and comments on the pull req
 | An audit that did not clear | Ask Claude to fix what the pull request comment says stopped it and run the audit on that pull request again. If it stopped on a finding you judge to be by design, [accept the finding](/workflow/code-audit-team/#accepting-a-parked-finding) yourself, then ask Claude to rerun the audit. |
 | A merge waiting for you | Review the pull request and merge it. GAIA turned the merge back because `may_merge` is `false`, and it did not check the audit. |
 
-On `main`, or with no branch checked out, Claude saves its place without a push or a comment, and your next `/gaia-next` in an interactive session offers that run before any other work, the park on `main` first. While a run is parked in one of those places, a second run there cannot park a question or a write to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
+On `main`, or with no branch checked out, Claude saves its place without a push or a comment, and your next `/gaia-next` in an interactive session offers that run before any other work, the park on `main` first. While a run is parked in one of those places, a second run there cannot park a question or a change to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
 
 ## The decision log
 
-Every answer GAIA took for you and every merge it allowed goes into a log first, in `.gaia/local/protected/autonomy-log.jsonl`. Claude cannot edit it. Each entry has the time, session, branch, and the question header and option taken.
+Every answer GAIA took for you and every merge it allowed goes into a log first, in `.gaia/local/protected/autonomy-log.jsonl`. GAIA also logs each change to its own rules that it restored and each commit of one that it held. Claude cannot edit the log. Each entry has the time, session, branch, and the question header and option taken.
 
 The pull request shows its own slice. A `## Decided unattended` section lists each answer and merge GAIA took on that branch, one `header: option` line each. A branch with none has no section. An entry that would leak a secret or a path that exists on one machine is left out and counted. GAIA clears a branch's entries from the log once the branch is gone and the entries are more than a week old.
 
