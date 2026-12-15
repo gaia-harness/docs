@@ -70,7 +70,7 @@ A fix that stopped after its branch was cut and before its pull request opened k
 
 The run ends with a [cost line](/models-and-context/cost/).
 
-Claim `tech-debt` issues only through `/gaia-debt`. A claim you set by hand looks abandoned, so the next run releases it.
+A `tech-debt` issue worked outside `/gaia-debt` is claimed too. Its claim stays while a branch named for the issue (`<type>/<n>-<slug>`, such as `fix/<n>-<slug>`) or an open pull request that closes it exists. With neither, the next run releases it once the issue has gone 30 minutes without an update.
 
 ## Labels
 
