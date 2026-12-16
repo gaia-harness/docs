@@ -265,7 +265,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Why:** code a branch wrote is that branch's work. The debt backlog should hold only unrelated finds, not problems left behind by the pull request that made them.
 - **When:** when `file-tech-debt` runs, before it reads GitHub. It compares the branch's committed changes with the point where the branch left `main`, so uncommitted edits do not count and nothing on `main` counts as written by a branch. If that comparison cannot be made, the issue is filed anyway and the run notes the check did not happen, since losing a finding costs more than one misplaced issue.
 - **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude fixes the finding on the branch, or records it as an [accepted residual](/maintenance/residue/#what-a-residual-is). No issue is created.
+- **Clear it:** Claude fixes the finding on the branch, parks the pull request when the fix is too large, or records a Minor as an [accepted residual](/workflow/tech-debt/#what-gets-recorded-instead-of-filed) with its reason. No issue is created.
 
 ### Hand-rolled merge wait
 

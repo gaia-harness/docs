@@ -17,6 +17,7 @@ The hooks live in `.githooks/`. Git finds them through its `core.hooksPath` sett
 |---|---|
 | `pre-commit` | For each package that has staged files: typecheck, [lint-staged](https://github.com/lint-staged/lint-staged) ([ESLint](https://eslint.org/), [Prettier](https://prettier.io/), and [Stylelint](https://stylelint.io/) on the staged files), and the tests for the staged files. When GAIA's generated settings file no longer matches its sources, it stops the commit and names the regenerate step. Claude fixes what fails and commits again. |
 | `commit-msg` | Checks the message with [commitlint](https://commitlint.js.org/) against `commitlint.config.mjs`. A message that does not follow Conventional Commits is refused, and so is any commit when commitlint cannot run. Claude reads the refusal, rewrites the message, and commits again. |
+| `pre-push` | Runs [Knip](https://knip.dev/) on the web app when the pushed branch changes `apps/web/`, so an unused file, export, or dependency fails the push before CI spends a run on it. A finding `main` already has does not stop the push. It never runs at commit time, since work in progress often has exports nothing uses yet. Claude fixes what Knip reports and pushes again. |
 | `post-commit` | After a commit Claude makes, links the session's [record of your prompts](/reference/gaia-folder/#gaialocal) to the branch. It never stops a commit. |
 
 The `pre-commit` and `commit-msg` hooks also run when you commit in your own terminal. If one fails, ask Claude to fix it and commit.
