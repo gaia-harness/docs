@@ -1,23 +1,23 @@
 ---
 title: /gaia-residue
-description: Decide what to do with the trade-offs reviewers accepted instead of fixing, recorded in merged pull requests. Dismiss each one, keep it for later, or turn it into a tech-debt issue.
+description: Decide what to do with the audit findings left unfixed in merged pull requests. Dismiss each one, keep it for later, or turn it into a tech-debt issue.
 ---
 
 import Nudge from '../../../components/Nudge.astro';
 
-`/gaia-residue` goes through the trade-offs reviewers accepted instead of fixing when a pull request merged, and you decide what happens to each one. It never changes code.
+`/gaia-residue` goes through the findings the audit left unfixed when a pull request merged, and you decide what happens to each one. It never changes code.
 
 It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on its own branch, ending in one pull request. Type it yourself; Claude never starts it.
 
-Accepting a trade-off keeps a pull request moving, but one nobody looks at again is forgotten, and filing every one as an issue would bury the backlog. `/gaia-residue` sits between the two: you decide once, after 30 days, whether each still matters, and only those worth fixing become [tech debt](/workflow/tech-debt/).
+Leaving a small finding unfixed keeps a pull request moving, but one nobody looks at again is forgotten, and filing every one as an issue would bury the backlog. `/gaia-residue` sits between the two: you decide once, after 30 days, whether each still matters, and only those worth fixing become [tech debt](/workflow/tech-debt/).
 
 ## What a residual is
 
-When the [audit](/workflow/code-audit-team/) clears a pull request, some findings are not fixed: one recorded as a known trade-off, or one let pass because it is outside the change in a file the pull request touches. Each is written into the audit's pull request comment or the pull request's description, under `## Accepted residuals (recorded, not fixed)` or `## Out-of-scope machinery findings (recorded, not filed)` (see [What gets recorded instead of filed](/workflow/tech-debt/#what-gets-recorded-instead-of-filed)). Each entry is a **residual**.
+When the [audit](/workflow/code-audit-team/) clears a pull request, some findings may still be in the code. The audit lists them, except security-related ones, at the end of its pull request comment, under **Residuals (found, not fixed)**, each with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code). Each one is a **residual**. One you accepted during the audit is already decided, so `/gaia-residue` never asks about it. Pull requests merged before GAIA 2.4.0 list theirs in the description, and `/gaia-residue` reads those too.
 
 For each one, you choose:
 
-- **Dismiss** (the default): the trade-off stands.
+- **Dismiss** (the default): leave the code as it is.
 - **Keep**: snooze it for 14 days.
 - **Promote**: file it as a `tech-debt` issue for [`/gaia-debt`](/workflow/debt/) to fix. Promote only with a reason; promoting freely grows the backlog.
 
@@ -36,7 +36,7 @@ A residual is **aged** once its pull request merged 30 or more days ago. The sta
 3. You answer **Dismiss**, **Keep**, or **Promote**, with the answer the evidence supports marked as recommended. Dismissals can be confirmed for a whole batch at once. A promotion asks for a severity and whether the finding is security-sensitive.
 4. It keeps going, batch after batch, until no aged residual is left. Stopping at 4 would bring the nudge back as soon as one more turned 30 days old.
 5. Once nothing aged is left, it offers to sweep the newer ones a batch at a time, or stop. Stopping costs nothing: they come back once they age.
-6. Everything lands as **one pull request**, `chore(residue): ...`, and the run asks whether to merge it or leave it open.
+6. Everything lands as **one pull request**, `chore(residue): ...`, and the run asks whether to merge it or leave it open. The question may also offer [**Fix these first**](/workflow/work-lifecycle/#fix-these-first).
 
 The run ends with a [cost line](/models-and-context/cost/). In a long run, when the context reaches the [red band](/models-and-context/token-efficiency/#context-bands), it offers to continue or to clear and resume. Every decision is saved as it is made.
 

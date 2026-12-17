@@ -265,7 +265,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Why:** code a branch wrote is that branch's work. The debt backlog should hold only unrelated finds, not problems left behind by the pull request that made them.
 - **When:** when `file-tech-debt` runs, before it reads GitHub. It compares the branch's committed changes with the point where the branch left `main`, so uncommitted edits do not count and nothing on `main` counts as written by a branch. If that comparison cannot be made, the issue is filed anyway and the run notes the check did not happen, since losing a finding costs more than one misplaced issue.
 - **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude fixes the finding on the branch, parks the pull request when the fix is too large, or records a Minor as an [accepted residual](/workflow/tech-debt/#what-gets-recorded-instead-of-filed) with its reason. No issue is created.
+- **Clear it:** Claude fixes the finding on the branch, parks the pull request when the fix is too large, or records a Minor as a [residual](/workflow/tech-debt/#what-gets-recorded-instead-of-filed) with its reason. No issue is created.
 
 ### Hand-rolled merge wait
 
@@ -514,6 +514,14 @@ A file that no list in `.gaia/audit/path-classes.json` names still needs the aud
 - **When:** at lint, so at `git commit` through the pre-commit hook and in the Quality Gate.
 - **Who acts:** Claude. Nothing for you to do.
 - **Clear it:** Claude fixes the code so the rule passes. It disables the rule only when the fix would be worse (a false positive, a gap in a library's typings, or a rule that does not fit the case), and the reason after `--` says which.
+
+### File size limit
+
+- **Stops:** a `.ts` or `.js` file over 300 lines of code, or a `.tsx` or `.jsx` file over 400 (`max-lines`, set by `@gaia-harness/lint`). Blank lines and comments do not count. Tests, stories, the Storybook and Playwright folders, language files, config files at the package root, type declarations, and the [shadcn](https://ui.shadcn.com/) components in `ui` are exempt.
+- **Why:** a long file collects unrelated work, and Claude spends context on all of it every time it reads the file.
+- **When:** at lint, so at `git commit` through the pre-commit hook and in the Quality Gate.
+- **Who acts:** Claude. Nothing for you to do.
+- **Clear it:** Claude splits the file by what its parts do. A file that is long by nature, such as a schema or a lookup table, takes an `eslint-disable max-lines` with [its reason](#eslint-disable-reason).
 
 ### Story accessibility opt-out
 

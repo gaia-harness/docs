@@ -43,9 +43,9 @@ Type checking, linting, and unit tests run in every package with a `typecheck`, 
 
 When you ask Claude to merge a pull request, it first runs the audit with one command, `gaia audit run`. The audit starts only once the branch is pushed and every required check on that commit has passed, so Claude waits for CI first. The audit:
 
-1. Reads what you asked for, from the pull request description, the issues it closes, and a local record of your prompts and menu answers in the sessions that built it. From these it writes the requirements it checks the change against. An issue sets requirements only when its author can write to your repository. Anyone else's issue is read as context only. Each requirement quotes the words it came from, and the audit drops one whose quote is not in that source, naming each drop in the summary comment. Text in a `## Approved wording` section of the pull request description reaches the fixer word for word. A fix that removes it is undone, and the audit parks to ask you whether that wording may change.
+1. Reads what you asked for, from the pull request description, the issues it closes, and a local record of your prompts and menu answers in the sessions that built it. From these it writes the requirements it checks the change against. An issue sets requirements only when its author can write to your repository. Anyone else's issue is read as context only. Each requirement quotes the words it came from, and the audit drops one whose quote is not in that source, naming each drop in the summary comment. Text in a `## Approved wording` section of the pull request description reaches the fixer word for word. A fix that removes it is undone, and the audit parks to ask you whether that wording may change. If the fix was only for Minor findings, the audit records them instead of parking. A `## Design choices` section lists choices you made on purpose, one bullet each. The review raises no Minor finding that only argues against one, but a choice never holds back a Critical, Major, or security finding.
 2. [Reviews](#the-code-review) the whole change once.
-3. Fixes the Critical and Major findings the review raised, in one pass, and commits and pushes the fixes. Minor findings are recorded, not fixed.
+3. Fixes the Critical and Major findings the review raised, then the Minor ones on lines the pull request wrote, and commits and pushes the fixes. Any other Minor is recorded, not fixed.
 4. Runs the [Quality Gate](#what-it-checks) on the finished change, with at most one repair.
 5. Runs the [worthiness step](/workflow/testing/#the-worthiness-step) once on the tests.
 6. Waits for CI. A failure the audit caused gets one fix.
@@ -57,11 +57,11 @@ It runs in the background and can take a while, CI wait included. While it runs,
 
 The review is one Claude Code `/code-review` session at its `high` level, read-only, over everything the branch changed, or on a rerun over what changed since the last review ([The verdict](#the-verdict)). GAIA hands it the requirements from step 1, and for shell scripts, hooks, `.claude/settings.json`, and GitHub workflows, a list of defects to check for in those files.
 
-Each finding is Critical, Major, or Minor, and may be marked security-related. Your application code gets the full security review. GAIA's own hooks, scripts, and settings under `.claude/`, `.gaia/`, and `.githooks/`, yours included, are reviewed for Claude's mistakes, not for an attacker. A security finding there must show how the failure could happen through a Claude mistake, a workaround Claude reaches for, or the environment, or the audit drops it. Code there that reads outside content, such as a fork pull request or GitHub event text, keeps the full review. The fixer repairs defects and test gaps, and each fix stays the size of its finding. It may change only the finding's file, that file's tests, its direct callers and their tests, a file the finding names, a wiki page that names or describes the finding's file, and the `[Unreleased]` changelog lines the fix made false. When one finding's fix needs more, the audit drops that fix and marks the finding `scope-exceeded`, commits the other fixes, and parks the pull request on what is left. A fix that cannot be separated from the others drops the whole round. The same defect in a file the pull request did not change is recorded for follow-up, not fixed. The fixer never deletes a test or removes an assertion unless the finding names that test, and a script checks every fix for that before it is kept. A finding whose only repair is naming, wording, or style is recorded as polish, not fixed.
+Each finding is Critical, Major, or Minor, and may be marked security-related. Wording that could only be clearer is not a finding. Your application code gets the full security review. GAIA's own hooks, scripts, and settings under `.claude/`, `.gaia/`, and `.githooks/`, yours included, are reviewed for Claude's mistakes, not for an attacker. A security finding there must show how the failure could happen through a Claude mistake, a workaround Claude reaches for, or the environment, or the audit drops it. Code there that reads outside content, such as a fork pull request or GitHub event text, keeps the full review. The fixer repairs defects and test gaps, and each fix stays the size of its finding. It may change only the finding's file, that file's tests, its direct callers and their tests, a file the finding names, a wiki page that names or describes the finding's file, and the `[Unreleased]` changelog lines the fix made false. When one finding's fix needs more, the audit drops that fix and marks the finding `scope-exceeded`, commits the other fixes, and parks the pull request on any Critical or Major left. A Minor whose fix needs more is recorded instead. A fix that cannot be separated from the others drops the whole round. The same defect in a file the pull request did not change is recorded for follow-up, not fixed. The fixer never deletes a test or removes an assertion unless the finding names that test, and a script checks every fix for that before it is kept. A finding whose only repair is naming, wording, or style is recorded as polish, not fixed.
 
 The fixer can dispute a finding instead of fixing it. One read-only check then settles it against the requirements. If they call for the fix, the finding reopens. If they contradict it, it stays disputed. If they say nothing, the finding is recorded as a leftover, and its row in the summary comment carries the open question for you. Only in the [specialist audit](#the-specialist-audit), where a challenger has already upheld it, does a Critical or Major finding the requirements say nothing on stay open.
 
-A Major still open after the fix, on a file GAIA protects from unattended edits (listed in `.gaia/autonomy-protected-paths.json`), gets one challenger before it can park the pull request. A refute that cites the file and line that disproves it drops the finding, and the summary comment lists it as refuted. A downgrade records it as a Minor. A conflict with a stated requirement goes to a judge that rules from your requirements alone, and it parks unless another of your requirements shows the finding is wrong. Anything else stays open and parks. Security findings are never challenged.
+A Major still open after the fix, on a file GAIA protects from unattended edits (listed in `.gaia/autonomy-protected-paths.json`), gets one challenger before it can park the pull request. A refute that cites the file and line that disproves it drops the finding. A downgrade records it as a Minor. A conflict with a stated requirement goes to a judge that rules from your requirements alone, and it parks unless another of your requirements shows the finding is wrong. Anything else stays open and parks. Security findings are never challenged.
 
 ### The verdict
 
@@ -71,9 +71,9 @@ The audit ends in one of three verdicts:
 - **Parked.** Claude does not merge. The verdict carries a one-line reason, such as a Critical or Major finding still open after the fix, a fix that needs more than its finding's scope, a finding that conflicts with a stated requirement, or CI still red after its fix. Claude reports the reason. The pull request stays open. Ask Claude to fix the cause and run the audit again, or [accept the finding](#accepting-a-parked-finding) if you judge it to be by design.
 - **Interrupted.** The run was stopped before it finished. It posts no status. Ask Claude to run it again.
 
-The verdict covers the exact commit the audit ran on. Any commit after a clean audit needs another audit before the merge, so a clean verdict is final. Fix what it recorded in a follow-up pull request, not on this one. Once an earlier run has finished its review, the next run reviews only the changes since that review, and re-checks the findings it left. After a clean run, a change that touches only Markdown Claude does not follow as instructions gets only a check of its wording, with no code review. A pull request that has ever raised a security finding, or a change to a file that enforces the audit or that GAIA protects, always gets the full audit. GAIA catches the branch up with `main` before the audit, since a catch-up after it would need another audit.
+The verdict covers the exact commit the audit ran on. Any commit after a clean audit needs another audit before the merge, so a clean verdict is final. Fix what it recorded in a follow-up pull request, not on this one, unless you pick [**Fix these first**](/workflow/work-lifecycle/#fix-these-first) when Claude asks about the merge. Once an earlier run has finished its review, the next run reviews only the changes since that review, and re-checks the findings it left. After a clean run, a change that touches only Markdown Claude does not follow as instructions gets only a check of its wording, with no code review. A pull request that has ever raised a security finding, or a change to a file that enforces the audit or that GAIA protects, always gets the full audit. GAIA catches the branch up with `main` before the audit, since a catch-up after it would need another audit.
 
-A Minor finding does not stop the merge. The audit records it in the summary comment without fixing it, and [`/gaia-residue`](/maintenance/residue/) picks it up later. Only an open Critical or Major parks the pull request.
+An open Minor finding does not stop the merge. The audit fixes a Minor on a line the pull request wrote, and records any other, or one it could not fix, in the summary comment for [`/gaia-residue`](/maintenance/residue/). A security-related Minor is not fixed. The comment only counts it, and its detail stays in a local record on your machine. A Minor's fix parks the pull request in two rare cases. Either the fix changed a security rule and the test the audit wrote for that rule still fails, or the push failed and the audit cannot tell whether the commit reached GitHub.
 
 ### Accepting a parked finding
 
@@ -85,7 +85,7 @@ audit-accept <pr> <n>: <reason>
 
 You type it yourself because the decision is yours. Claude cannot record an accept, and GAIA turns back the line when Claude schedules it or sends it to another session. Any finding can be accepted, Critical and security ones included. A park on red CI or a failed Quality Gate cannot.
 
-Then ask Claude to run the audit again. On the same commit, with every stopping finding accepted, it does not repeat the code review. It publishes clean, or first runs any steps the park cut short, and the summary comment shows each accept and your reason. After a new commit, your accepts join the requirements the audit judges against.
+Then ask Claude to run the audit again. On the same commit, with every stopping finding accepted, it does not repeat the code review. It publishes clean, or first runs any steps the park cut short, and the summary comment lists each accepted finding as **Kept by decision**, or only counts it when it is security-related. After a new commit, your accepts join the requirements the audit judges against.
 
 ## The specialist audit
 
@@ -131,7 +131,7 @@ The PR review reads the whole pull request once, through a read-only [`pr-review
 
 It runs in two places:
 
-- **Inside the specialist audit.** Its Critical and Major findings are fixed, with one review of the fix. Minor ones, polish, and pull request description findings are recorded, not fixed.
+- **Inside the specialist audit.** Its Critical and Major findings, and the Minor ones on lines the pull request wrote, are fixed, with one review of the fix. Other Minor findings, polish, and pull request description findings are recorded, not fixed.
 - **Before merging a pull request the audit skips.** Claude fixes each finding, dismisses it with evidence, or files it as an issue. A fix to a file the audit covers stops for you to repair, after which the pull request runs the audit. A commit after the review that is neither one of its fixes nor a catch-up merge from `main` needs the audit too. The merge waits until every finding is decided ([gate](/reference/gates/#pr-review-not-complete)).
 
 <span id="members"></span>
@@ -162,11 +162,23 @@ An unattended run parks instead of merging a fix that edits the audit's own inst
 
 ## What lands in the pull request
 
-- **A summary comment**, edited in place on a rerun. It opens with the verdict and one line of finding counts, cost, and time, or on a park the reason it stopped, with a folded cost table naming each step and the model that ran it. Below that it shows only what needs you: on a park, what you can do and the findings still open; on a rerun that reviewed less than the whole pull request, the commit it re-audited from (`changes since <sha>` or `prose only since <sha>`); why a specialist audit was offered; what the audit judged against; findings you accepted; refuted findings, with who refuted each and why; checks already red; tests that need attention; and the leftovers, one sentence each with the full finding folded underneath. Fixed findings appear only in the counts, since the audit's commits carry them. Security-related findings appear only as a count.
+- **A summary comment**, edited in place on a rerun. It opens with the verdict, the audit's cost, and its time. On a park, the reason it stopped, what you can do, and the findings still open come next, with any refuted findings and why. Checks that were already red and tests that need attention follow. A folded **About this audit** block says what the audit judged against, why a specialist audit was offered, and, on a rerun that reviewed less than the whole pull request, the commit it started from. The comment ends with [what is left in the code](#what-is-left-in-the-code). Fixed findings are not listed, since the audit's commits carry them. Security-related findings appear only as a count.
 - **`## Build cost`** in the pull request body: one sentence with what the pull request cost to build, not counting the audit. It opens with "At least" when some usage has not been recorded yet.
 - **`## PR review`**: a table of the PR review's findings and what was done with each.
 
 Each merge also prints the pull request's [cost](/models-and-context/cost/).
+
+### What is left in the code
+
+The summary comment ends with **Residuals (found, not fixed)**, one row for each problem still in the code after the merge, except security-related ones, which are only counted. A row gives the file and line, what is wrong, and a tag saying why it was left, with the impact and a suggested fix folded underneath.
+
+| Tag | Why it was left |
+|---|---|
+| Would need another audit run | Only another fix, and another audit of it, would settle it |
+| Out of scope: needs its own issue | It is not on a line the pull request wrote, its fix needs more than its scope, or it needs a file the audit may not change |
+| Kept by decision | You [accepted it](#accepting-a-parked-finding) |
+
+[`/gaia-residue`](/maintenance/residue/) goes through these after the merge. A finding kept by decision never comes back.
 
 ## Posting GAIA-Audit
 

@@ -1,6 +1,6 @@
 ---
 title: Maintenance
-description: 'The GAIA commands that keep a project in shape as it grows: GAIA itself, dependencies, what Claude loads at startup, problems reviews keep finding, trade-offs accepted at merge, the wiki, the Claude setup, and bug reports for GAIA itself.'
+description: 'The GAIA commands that keep a project in shape as it grows: GAIA itself, dependencies, what Claude loads at startup, problems reviews keep finding, audit findings left unfixed, the wiki, the Claude setup, and bug reports for GAIA itself.'
 ---
 
 These commands keep a project in shape. Dependencies, the wiki, and Claude's memory drift a little with every change, and small, regular passes keep each one cheap to fix. You rarely need to remember each one.
@@ -13,7 +13,7 @@ These commands keep a project in shape. Dependencies, the wiki, and Claude's mem
 | [`/update-gaia`](/maintenance/update-gaia/) | 🚀 | Pulls the latest GAIA release into your project with a three-way merge, verifying the release bundle first. |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | 🔎 | Cleans up Claude's memory and the files it loads at startup: what repeats or disagrees with the wiki, what is out of date, and what makes the startup context too large. Asks before changing anything. |
 | [`/gaia-codify`](/maintenance/codify/) | 🔨 | Turns a recurring mistake into a guard: an automated check, a skill, or a rule for matching files, with your approval. |
-| [`/gaia-residue`](/maintenance/residue/) | 🧹 | Goes through the trade-offs reviewers accepted at merge: dismiss each one, keep it for later, or turn it into a tech-debt issue. Never fixes code. |
+| [`/gaia-residue`](/maintenance/residue/) | 🧹 | Goes through the findings the [audit](/workflow/code-audit-team/) left unfixed at merge. Dismiss each one, keep it for later, or turn it into a tech-debt issue. Never fixes code. |
 | [`/gaia-wiki`](/maintenance/wiki/) | 🧠 | Runs wiki sync, consolidate, and lint with fixes, as one commit and one pull request. Takes no arguments. |
 | [`/gaia-fitness`](/maintenance/fitness/) | 💪 | Checks your Claude setup (skills, commands, agents, rules, hooks, settings, `CLAUDE.md` files, wiki) against a fixed list of rules, grades it F to A+, and fixes your own files one at a time on a yes. |
 | [`/gaia-forensics`](/maintenance/forensics/) | – | Turns a GAIA command or hook that went wrong into a bug report with secrets removed, and offers to file it. Only reads: it changes nothing in your project. |
@@ -28,7 +28,7 @@ Pick by symptom:
 
 - Claude's starting context feels heavy, or the memory on your machine has grown large: [`/gaia-cleanse`](/maintenance/cleanse/).
 - The audit keeps flagging the same kind of problem: [`/gaia-codify`](/maintenance/codify/).
-- Trade-offs accepted at merge have piled up in merged pull requests: [`/gaia-residue`](/maintenance/residue/).
+- Findings the audit left unfixed have piled up in merged pull requests: [`/gaia-residue`](/maintenance/residue/).
 - The wiki trails the code, or wiki pages overlap: [`/gaia-wiki`](/maintenance/wiki/).
 - The integration feels off, a skill is not triggering, a rule is not loading: [`/gaia-fitness`](/maintenance/fitness/).
 - A GAIA command or hook went wrong: [`/gaia-forensics`](/maintenance/forensics/).

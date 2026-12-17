@@ -28,18 +28,27 @@ The [audit](/workflow/code-audit-team/) itself files nothing. What it leaves unf
 
 ## What gets recorded instead of filed
 
-Two kinds of finding are recorded on the pull request instead of filed, so the backlog does not fill with problems the next change will find again:
+A finding the audit leaves unfixed is recorded on the pull request instead of filed, so the backlog does not fill with problems the next change will find again. The audit lists each one, except security-related ones, in its pull request comment, under **Residuals (found, not fixed)**, with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code).
 
-- **Accepted residuals**, under `## Accepted residuals (recorded, not fixed)`: findings in the change's own scope left as a known trade-off. The audit records each one it did not fix in its pull request comment, and you can accept one yourself. A finding on code the branch wrote is never just let go. Claude fixes it, parks the pull request when the fix is too large, or, for a Minor only, records it here with one named reason: a rare edge case, a fix that needs a design decision your request did not make, a fix that reaches outside the pull request or into protected files, a fix that would cost another audit on a pull request otherwise ready to merge, or a finding the audit raised late, on its own fixes.
-- **Waived findings**, under `## Out-of-scope machinery findings (recorded, not filed)`: a non-security finding in GAIA's own audit files, or in a file the pull request already changes. A finding the change caused is never waived, and neither is one the change marks in a comment as handled elsewhere.
+A finding on code the branch wrote is never just let go. The audit tries to fix it, Minor ones included. It parks the pull request when a Critical or Major is still open, and records a Minor it could not fix.
 
-Both are **residue**. Nothing is lost: once a residual is 30 days old, [`/gaia-residue`](/maintenance/residue/) asks you to dismiss it, keep it, or promote it to a `tech-debt` issue. This keeps the backlog short enough that someone reads it.
+<span id="named-reasons"></span>
+
+Outside the audit, Claude records a Minor on the branch's own code only for one of these reasons:
+
+- It is a rare edge case.
+- Its fix needs a design decision your request did not make.
+- Its fix reaches outside the pull request or into protected files.
+- Its fix would cost another audit on a pull request otherwise ready to merge.
+- The audit raised it late, on its own fixes.
+
+Once a residual in the audit's comment is 30 days old, [`/gaia-residue`](/maintenance/residue/) asks you to dismiss it, keep it, or promote it to a `tech-debt` issue. This keeps the backlog short enough that someone reads it.
 
 ## How an issue is filed
 
 Every source files through the same `file-tech-debt` skill. Ask Claude to file something as tech debt to use it yourself. It:
 
-- **Keeps your branch's own code out of the backlog.** A non-security finding on a line the branch wrote [is not filed](/reference/gates/#tech-debt-on-the-branchs-own-code): Claude fixes it, parks the pull request, or records a Minor as an [accepted residual](#what-gets-recorded-instead-of-filed) with its reason.
+- **Keeps your branch's own code out of the backlog.** A non-security finding on a line the branch wrote [is not filed](/reference/gates/#tech-debt-on-the-branchs-own-code): Claude fixes it, parks the pull request, or records a Minor as a [residual](#what-gets-recorded-instead-of-filed) with its reason.
 - **Prevents duplicates.** A finding that already has an open issue, or one closed as not planned or labelled `wontfix`, is not filed again.
 - **Labels the issue** with `tech-debt`, a severity, a footprint (how much code the fix touches), and a difficulty when the filer read the cited code. See [Labels](/reference/labels/#tech-debt).
 - **Writes a self-contained body**: the file and line, what goes wrong under `## Problem`, and the suggested fix under `## Fix`.
