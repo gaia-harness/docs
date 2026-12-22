@@ -68,6 +68,7 @@ The release removes both kinds in one step, the bundle-time scrub: before packag
 The repo also carries maintainer tooling that these pages do not cover in depth, because only the maintainer runs it:
 
 - `/distribution-vet` decides, file by file, whether a file that would ship for the first time ships or is withheld.
+- `/gaia-truth` finds statements in GAIA's own text that the code no longer makes true, and wording that could work better for Claude, then fixes them, one pull request per area.
 - The `release-notes` skill turns a version's CHANGELOG entries into the plain-language release notes on gaiaharness.com.
 - Two maintainer-only review checklists, one for the CLI's TypeScript and one for GAIA's shell scripts with their bats tests, join the audit's review when your change touches those files. They live in `.gaia/audit/checklists/` and are excluded from the bundle.
 

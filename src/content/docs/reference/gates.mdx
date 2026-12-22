@@ -209,7 +209,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Why:** unreviewed code reaching `main` is exactly what the audit exists to prevent.
 - **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
 - **Who acts:** Claude, and you when the audit parks. A park leaves the pull request open with its reason, for you to settle.
-- **Clear it:** Claude runs the audit and merges once it ends clean. When and how it offers a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit) is on that page. On a park, Claude reports the reason. Fix the cause, or ask Claude to, and the audit runs again on the new head. For a finding you judge to be by design, [accept it yourself](/workflow/code-audit-team/#accepting-a-parked-finding) and ask Claude to run the audit again. Pull requests outside the audit's scope, and `chore(deps)` pull requests that only change dependency manifests, skip the audit. The hook clears them once their [PR review](#pr-review-not-complete) is complete.
+- **Clear it:** Claude runs the audit and merges once it ends clean. When and how it offers a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit) is on that page. On a park, Claude gives the reason and [asks you what to do next](/workflow/code-audit-team/#accepting-a-parked-finding). Pull requests outside the audit's scope, and `chore(deps)` pull requests that only change dependency manifests, skip the audit. The hook clears them once their [PR review](#pr-review-not-complete) is complete.
 
 ### Scheduled audit accept
 

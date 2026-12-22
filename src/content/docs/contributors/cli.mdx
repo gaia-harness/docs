@@ -18,7 +18,7 @@ If you work on the CLI, this page maps its subcommands. The source lives under `
 `.gaia/cli` is a package in the root [pnpm](https://pnpm.io/) workspace. At release, the scrub removes it from the shipped `pnpm-workspace.yaml` and `pnpm-lock.yaml`, and every CLI source file is left out of the bundle. The build (`pnpm -C .gaia/cli bundle`) produces two binaries, and both are committed:
 
 - `.gaia/cli/gaia`: the shipped binary. Entry point `src/index.ts`.
-- `.gaia/cli/gaia-maintainer`: the maintainer binary, carrying `labels docs` and the release commands. Entry point `src/index.maintainer.ts`. Excluded from the bundle. `labels docs` rewrites the label tables in `wiki/concepts/GitHub Labels.md` from `.gaia/labels.json`.
+- `.gaia/cli/gaia-maintainer`: the maintainer binary, carrying `labels docs`, the release commands, and the `truth` commands behind `/gaia-truth`. Entry point `src/index.maintainer.ts`. Excluded from the bundle. `labels docs` rewrites the label tables in `wiki/concepts/GitHub Labels.md` from `.gaia/labels.json`.
 
 `src/index.ts` imports no maintainer-only code, so esbuild (the bundler) leaves that code out of the shipped binary.
 
