@@ -52,7 +52,7 @@ Per-step handlers for [`/gaia-init`](/getting-started/gaia-init/). Each records 
 ```
 gaia init strip-branding --title <T>
 gaia init configure-i18n --locales <list> --strip <bool>
-gaia init configure-data-layer [--casing <camel|snake>] [--query <bool>] [--layer <folder>]
+gaia init configure-data-layer --query <bool>
 gaia init rename --title <T> --kebab <K>
 gaia init wire-statusline
 gaia init write-project-config --sandbox-recommended <bool> [--isolation-policy <policy>]
@@ -60,7 +60,7 @@ gaia init finalize
 gaia init resume [--from-step <N>]
 ```
 
-`configure-data-layer` prints one JSON line naming the files it changed and the commands to run next, and can be re-run after init (for example `--query true` to add [TanStack Query](https://tanstack.com/query/latest) later). `init` stops with a message outside a scaffolded project root, and in the GAIA source itself.
+`configure-data-layer` prints one JSON line naming the files it changed and the commands to run next, and can be re-run after init (`--query true` adds [TanStack Query](https://tanstack.com/query/latest) later). `init` stops with a message outside a scaffolded project root, and in the GAIA source itself.
 
 ### `gaia scaffold`
 

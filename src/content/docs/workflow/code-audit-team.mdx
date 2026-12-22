@@ -107,7 +107,7 @@ The audit offers a specialist audit when either is true:
 - A changed file matches the `specialist` list in `.gaia/audit/path-classes.json`, is one of the audit's own prompts, checklists, scripts, or agent files, or is a hook, script, or setting that enforces the audit.
 - The review left a Critical or Major finding neither fixed nor refuted, or raised a security-related finding.
 
-An [unattended run](/workflow/autonomy/) does not ask. When the offer fires, it runs the specialist audit right away.
+GAIA starts a specialist audit without asking only when the [autonomy switch](/workflow/autonomy/) is on and the session is not an interactive terminal one, such as a `claude -p` run, a scheduled run, or the desktop app. In a terminal session with the switch on, a `/loop` included, the audit only offers one.
 
 The specialist audit runs the same command with `--specialist`, and its verdict replaces the first one. On top of the review and fix, it adds:
 

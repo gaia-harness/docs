@@ -65,4 +65,6 @@ Creates an API service in your API's folder under `app/services/`, which [`/gaia
 
 Fields can be text, numbers, true/false, dates with times, or one of a fixed set of values, and any can be optional: "a tasks service with get and post, where a task has an id, a title, an optional due date, and a status of open or done". To add `queries.ts` to an existing service, ask for its Query options.
 
+If your API names its JSON fields in `snake_case`, say so. Claude then sets up the conversion, so your code uses camelCase names.
+
 The skill does not connect the service to a page; [New Route](#new-route) does that for a route.

@@ -160,7 +160,7 @@ A draft tells reviewers the pull request is still in progress. GAIA marks it rea
 
 GAIA audits every pull request before merge, including small one-off changes. First it runs the [worthiness step](/workflow/testing/#the-worthiness-step) on tests that need it. GAIA then has Claude review its own branch the way the audit will and fix what it finds. Then one audit reviews the pull request, fixes the Critical and Major findings the review raises and the Minor ones on lines the pull request wrote, runs the gates, waits for CI, and either clears the pull request or parks it with the reason. A clean audit marks the draft ready for review. When the change touches paths flagged for a closer look, the review left a serious finding unfixed, or it raised a security finding, GAIA offers a specialist audit, which can take a [light review](/workflow/code-audit-team/#light-review) and adds the [PR review](/workflow/code-audit-team/#the-pr-review) of the whole pull request. See [the audit](/workflow/code-audit-team/).
 
-For ad-hoc work you did not ask to merge, GAIA stops here and reports the pull request as ready to merge, unless it has [findings to offer you first](#fix-these-first).
+For ad-hoc work you did not ask to merge, GAIA stops here and reports the pull request as ready to merge, unless it has [findings to offer you first](#fix-these-first) or [findings that wait for you](#findings-that-wait-for-you).
 
 ## 6. Merge
 
@@ -179,13 +179,17 @@ GAIA squash-merges through GitHub's auto-merge, which completes once the require
 
 When a clean audit leaves findings that only another audit run would settle, GAIA asks before merging, even if you did not ask to merge:
 
-- **Merge it** merges now and leaves those findings to [`/gaia-residue`](/maintenance/residue/). It is recommended unless one of them is Critical or Major.
-- **Hold** leaves the pull request open.
-- **Fix these first** fixes them on this pull request and runs the audit once more. The option shows what the last audit cost and how long it took, as an estimate.
+- **Merge it** merges now and leaves those findings to [`/gaia-residue`](/maintenance/residue/). It is recommended when nothing waits for your decision and none of them is Critical or Major.
+- **Hold** leaves the pull request open. It is recommended while a finding waits for [your decision](#findings-that-wait-for-you), unless **Fix these first** is.
+- **Fix these first** fixes them on this pull request and runs the audit once more. It is recommended when one of them is Critical or Major. The option shows what the last audit cost and how long it took, as an estimate.
 
 A test verdict the audit recorded does not bring up this question. It goes to `/gaia-residue`.
 
 `/gaia-codify` and `/gaia-residue` add **Fix these first** to their own merge question. `/gaia-debt`, `/update-deps`, `/gaia-cleanse`, `/gaia-fitness`, and [unattended runs](/workflow/autonomy/) never offer it.
+
+### Findings that wait for you
+
+Some findings need your decision before the merge, such as a [fix or delete verdict](/workflow/testing/#the-worthiness-step) on a test the audit had not judged, or a finding with no usable file or line, which `/gaia-residue` cannot offer later. In an interactive session, GAIA names each one and does not merge the pull request or report it as ready until you answer. The merge questions of `/gaia-codify` and `/gaia-residue` recommend **Leave open** until then, unless **Fix these first** is recommended.
 
 ## 7. Clean up
 

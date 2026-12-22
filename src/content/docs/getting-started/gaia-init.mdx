@@ -37,7 +37,6 @@ Every question is a menu with the recommended option first:
 - **Additional languages.** Keep only the primary language with translation support (i18n) still set up, add more languages now, or remove i18n entirely.
 - **GitHub username for CODEOWNERS.** GAIA offers the handle you are logged in to with the [GitHub CLI](https://cli.github.com/). Choose **Set it later** to fill it in during `/setup-gaia`.
 - **Project title.** Defaults to your folder name in title case, for example `my-cool-app` becomes `My Cool App`.
-- **API field casing.** How your API names JSON fields. Choose `camelCase` (recommended) unless your API uses `snake_case`, in which case GAIA converts the keys for you.
 - **[TanStack Query](https://tanstack.com/query/latest).** Off by default, since route loaders handle data. Choose **Yes** to install and set it up.
 
 <Aside type="caution">
@@ -53,7 +52,7 @@ Add <language> to the app.
 ```
 
 ```text
-My API uses snake_case field names. Switch the data layer to convert them.
+My API names its JSON fields in snake_case. Set up the conversion so my code uses camelCase names.
 ```
 
 ```text

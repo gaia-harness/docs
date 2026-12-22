@@ -53,7 +53,7 @@ Every source files through the same `file-tech-debt` skill. Ask Claude to file s
 - **Labels the issue** with `tech-debt`, a severity, a footprint (how much code the fix touches), and a difficulty when the filer read the cited code. See [Labels](/reference/labels/#tech-debt).
 - **Writes a self-contained body**: the file and line, what goes wrong under `## Problem`, and the suggested fix under `## Fix`.
 
-When GitHub has a temporary problem, the finding is kept locally and the run reports it as not filed. With no issue tracker to file to (no GitHub repository, `gh` not signed in, Issues turned off, or no write access), nothing is filed and the run says so.
+When GitHub has a temporary problem, the finding is kept locally and the run reports it as not filed. With no issue tracker to file to (no GitHub repository, `gh` not signed in, Issues turned off, or no write access), nothing is filed and the run says so. The same goes when the `tech-debt` label or the severity label is missing and your GitHub account cannot create it. Have someone who can edit labels [sync them](/reference/labels/), then ask Claude to file the finding again.
 
 ### Security findings
 

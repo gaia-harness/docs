@@ -42,7 +42,7 @@ It previews every update, asks what to skip, then applies the rest.
 1. **In-range refresh**: the fixed version already fits the version range you allow, so refreshing the lockfile picks it up.
 2. **Chain-head bump**: the package you depend on directly, which pulls in the vulnerable one, moves to a version that includes the fix. When that is a major version bump, Claude asks first and applies its migration.
 3. **Security-floor override**: an `overrides:` entry in `pnpm-workspace.yaml` forces a patched version of the vulnerable package deeper in the dependency tree.
-4. **Alert dismissal**: when no fix exists, or you decide to live with it, Claude asks once per advisory whether to dismiss the Dependabot alert, showing the reason (`tolerable_risk` or `not_used`) and the comment it will post. Nothing is dismissed without your yes.
+4. **Alert dismissal**: when no fix exists, or you decide to live with it, Claude asks once per advisory whether to dismiss the Dependabot alert, showing the reason (`tolerable_risk` or `not_used`) and the comment it will post. **Keep it open** is the recommended answer. Nothing is dismissed without your yes.
 
 A fix that fails the quality gate is undone, and the advisory is reported as still open, with the reason.
 
