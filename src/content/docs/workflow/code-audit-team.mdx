@@ -216,7 +216,7 @@ A commit of only Markdown, `.claude/` files, wiki pages, or images runs only the
 | Lint (`pnpm lint`) | Zero errors and zero warnings. Lint also fixes formatting. |
 | Unit tests (`pnpm test:ci`) | Every test passes with zero console warnings. This includes story and hook tests. |
 | End-to-end tests (`pnpm pw`) | Every [Playwright](https://playwright.dev/) test passes. |
-| Dev server | The dev server starts and the home page loads. |
+| Dev server | The dev server starts and the home page loads. Skipped, and reported as skipped, when no app uses GAIA's dev [ports](/workflow/work-lifecycle/#ports-per-worktree). |
 | Build (`pnpm build`) | The production build succeeds. |
 
 Claude fixes every warning, not only errors, and reruns only the steps a fix could affect.
