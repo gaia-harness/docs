@@ -1,6 +1,6 @@
 ---
 title: Deployment
-description: Where a GAIA app can run, how to build and start it, the Dockerfile GAIA ships as a starting point, and the environment variables the server needs.
+description: Where a GAIA app can run, how to build and start it, and the environment variables the server needs.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -54,23 +54,41 @@ The image installs exactly what the lockfile pins, keeps only production depende
 | Variable | Required | What it does |
 |---|---|---|
 | `API_URL` | Yes | The base URL of your backend API, used by both the server and the browser. |
-| `SESSION_SECRET` | Yes | Signs the app's cookies, such as the language and toast cookies. In production it must be at least 32 characters, or the app refuses to start. A local `pnpm start` runs as production too, so it needs one as well; `pnpm dev` works with the short value from `.env.example`. Generate one with `openssl rand -hex 32`. |
-| `SITE_URL` | Yes | Your site's public URL, including the scheme (`https://example.com`). Pages tell search engines not to index them unless the request's `Host` header matches this URL's host and port, so a preview deployment stays out of search results. If a proxy in front of the server changes the `Host` header, every page is marked this way. |
+| `SESSION_SECRET` | Yes | [Signs the app's cookies](#session_secret). At least 32 characters in production. |
+| `SITE_URL` | Yes | Your site's public URL, including the scheme (`https://example.com`). It also decides [which pages search engines index](#site_url). |
 | `PORT`, `HOST` | No | Where the server listens. |
-| `COMMIT_SHA` | No | The commit you deployed. The app gets its first six characters, on the server and in the browser. The shipped Dockerfile doesn't pass it; ask Claude to. |
-| `MSW_ENABLED` | No | Development only: starts the mock API. A production build never starts it, so leave it unset on your host. |
+| `COMMIT_SHA` | No | The commit you deployed, available to the app. The shipped Dockerfile doesn't pass it, so ask Claude to. |
+| `MSW_ENABLED` | No | Starts the mock API in development. Leave it unset on your host. |
+
+### `SESSION_SECRET`
+
+In production, the app does not start with a secret shorter than 32 characters. A local `pnpm start` runs as production, so it needs one too. `pnpm dev` works with the short value from `.env.example`. Generate one with:
+
+```bash
+openssl rand -hex 32
+```
+
+### `SITE_URL`
+
+Pages tell search engines not to index them unless the request's `Host` header matches this URL's host and port. That keeps preview deployments out of search results. If a proxy in front of the server changes the `Host` header, your real pages are left out too.
+
+### Variables the browser receives
 
 <Aside type="tip">
-`API_URL`, `COMMIT_SHA`, and `MSW_ENABLED` are written into every page's HTML so the browser can use them. Never put a secret in a variable the browser receives. A new variable stays on the server unless you ask Claude to expose it to the browser. Only do that for values that are safe for anyone to see:
+`API_URL`, `COMMIT_SHA`, and `MSW_ENABLED` are written into every page's HTML so the browser can use them. Never put a secret in a variable the browser receives.
+</Aside>
+
+A new variable stays on the server unless you ask Claude to expose it. Only do that for values that are safe for anyone to see:
 
 ```text
 Make the <VARIABLE_NAME> environment variable available in the browser.
 ```
-</Aside>
 
 ## Calling an API on another domain
 
-GAIA's Content Security Policy only lets the browser make requests to the site's own origin (`connect-src 'self'`). If code running in the browser calls `API_URL` and your API is on another domain, the browser blocks the request. Requests made on the server, such as in loaders, are not affected. To let the browser call your API, ask Claude to add its origin to the policy:
+GAIA's Content Security Policy only lets the browser make requests to the site's own origin (`connect-src 'self'`). If browser code calls an API on another domain, the browser blocks the request. Requests made on the server, such as in loaders, are not affected.
+
+To let the browser call your API, ask Claude:
 
 ```text
 My API is at <your API origin, such as https://api.example.com>. Allow the browser to call it in the Content Security Policy.

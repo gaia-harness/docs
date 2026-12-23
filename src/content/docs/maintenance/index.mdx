@@ -1,52 +1,50 @@
 ---
 title: Maintenance
-description: 'The GAIA commands that keep a project in shape as it grows: GAIA itself, dependencies, what Claude loads at startup, problems reviews keep finding, audit findings left unfixed, the wiki, the Claude setup, and bug reports for GAIA itself.'
+description: The GAIA commands that keep a project in shape as it grows, when to run each one, and how they all run.
 ---
 
-These commands keep a project in shape. Dependencies, the wiki, and Claude's memory drift a little with every change, and small, regular passes keep each one cheap to fix. You rarely need to remember each one.
+Dependencies, the wiki, and Claude's memory drift a little with every change. These commands keep each one cheap to fix with small, regular passes. The statusline tells you when one has work to do.
 
 ## Commands
 
 | Command | Nudge | What it does |
 | --- | --- | --- |
-| [`/update-deps`](/maintenance/update-deps/) | 📦 | Resolves security advisories, then updates outdated packages by group, through one quality gate. |
-| [`/update-gaia`](/maintenance/update-gaia/) | 🚀 | Pulls the latest GAIA release into your project with a three-way merge, verifying the release bundle first. |
-| [`/gaia-cleanse`](/maintenance/cleanse/) | 🔎 | Cleans up Claude's memory and the files it loads at startup: what repeats or disagrees with the wiki, what is out of date, and what makes the startup context too large. Asks before changing anything. |
-| [`/gaia-codify`](/maintenance/codify/) | 🔨 | Turns a recurring mistake into a guard: an automated check, a skill, or a rule for matching files, with your approval. |
-| [`/gaia-residue`](/maintenance/residue/) | 🧹 | Goes through the findings the [audit](/workflow/code-audit-team/) left unfixed at merge. Dismiss each one, keep it for later, or turn it into a tech-debt issue. Never fixes code. |
-| [`/gaia-wiki`](/maintenance/wiki/) | 🧠 | Runs wiki sync, consolidate, and lint with fixes, as one commit and one pull request. Takes no arguments. |
-| [`/gaia-fitness`](/maintenance/fitness/) | 💪 | Checks your Claude setup (skills, commands, agents, rules, hooks, settings, `CLAUDE.md` files, wiki) against a fixed list of rules, grades it F to A+, and fixes your own files one at a time on a yes. |
-| [`/gaia-forensics`](/maintenance/forensics/) | – | Turns a GAIA command or hook that went wrong into a bug report with secrets removed, and offers to file it. Only reads: it changes nothing in your project. |
+| [`/update-deps`](/maintenance/update-deps/) | 📦 | Resolves security advisories, then updates outdated packages. |
+| [`/update-gaia`](/maintenance/update-gaia/) | 🚀 | Pulls the latest GAIA release into your project and keeps your customizations. |
+| [`/gaia-cleanse`](/maintenance/cleanse/) | 🔎 | Cleans up Claude's memory and the files it loads at startup. |
+| [`/gaia-codify`](/maintenance/codify/) | 🔨 | Turns a recurring mistake into a check, a skill, or a rule. |
+| [`/gaia-residue`](/maintenance/residue/) | 🧹 | Goes through the findings the [audit](/workflow/code-audit-team/) left unfixed. Never fixes code. |
+| [`/gaia-wiki`](/maintenance/wiki/) | 🧠 | Brings the wiki up to date and cleans it up. |
+| [`/gaia-fitness`](/maintenance/fitness/) | 💪 | Grades your Claude setup F to A+, and fixes your own files on a yes. |
+| [`/gaia-forensics`](/maintenance/forensics/) | – | Turns a GAIA command or hook that went wrong into a bug report. Changes nothing in your project. |
 
 ## The statusline
 
-The [statusline](/workflow/statusline/) names each command above except `/gaia-forensics`, plus [`/gaia-debt`](/workflow/debt/), when it has work to do, with a short reason, for example `🐛 /gaia-debt (3 issues)`. A nudge clears once the command has done its work. Nudges show only in the main checkout, where these commands run.
+The [statusline](/workflow/statusline/) names a command when it has work to do, with a short reason, for example `🐛 /gaia-debt (3 issues)`. The nudge clears once the work is done. Nudges show only in the main checkout, where these commands run.
 
 ## Which one to run
 
-Pick by symptom:
-
-- Claude's starting context feels heavy, or the memory on your machine has grown large: [`/gaia-cleanse`](/maintenance/cleanse/).
-- The audit keeps flagging the same kind of problem: [`/gaia-codify`](/maintenance/codify/).
-- Findings the audit left unfixed have piled up in merged pull requests: [`/gaia-residue`](/maintenance/residue/).
-- The wiki trails the code, or wiki pages overlap: [`/gaia-wiki`](/maintenance/wiki/).
-- The integration feels off, a skill is not triggering, a rule is not loading: [`/gaia-fitness`](/maintenance/fitness/).
-- A GAIA command or hook went wrong: [`/gaia-forensics`](/maintenance/forensics/).
-
-The boundary between `/gaia-cleanse` and `/gaia-wiki` is deliberate. `/gaia-cleanse` reconciles memory and auto-loaded files against the wiki. Redundancy and broken links inside the wiki belong to `/gaia-wiki`. Conflicts between two instruction files belong to Claude Code's own `/doctor prompt-audit`.
+| Symptom | Command |
+| --- | --- |
+| Claude's starting context feels heavy, or its memory has grown large | [`/gaia-cleanse`](/maintenance/cleanse/) |
+| Memory or a loaded file disagrees with the wiki | [`/gaia-cleanse`](/maintenance/cleanse/) |
+| Two instruction files disagree with each other | Claude Code's own `/doctor prompt-audit` |
+| The audit keeps flagging the same kind of problem | [`/gaia-codify`](/maintenance/codify/) |
+| Unfixed audit findings have piled up | [`/gaia-residue`](/maintenance/residue/) |
+| The wiki trails the code, or its pages overlap | [`/gaia-wiki`](/maintenance/wiki/) |
+| A skill is not triggering, or a rule is not loading | [`/gaia-fitness`](/maintenance/fitness/) |
+| A GAIA command or hook went wrong | [`/gaia-forensics`](/maintenance/forensics/) |
 
 ## How maintenance commands run
 
 Every maintenance command except `/gaia-forensics` follows the same pattern:
 
-1. **It starts from the main checkout.** Inside a linked worktree it stops and names the main checkout; open Claude Code there and run the command again. `/update-deps` and `/update-gaia` also run in their own `deps/` or `update/` worktree, so a re-run continues there.
-2. **It offers to pull first** when your checkout's GAIA version is behind the remote's, and stops until you push when your local `main` has unpushed commits. See [Out-of-date or unpushed main](/reference/gates/#out-of-date-or-unpushed-main).
-3. **It works on a branch of its own**, created just before it first changes a file: by default a worktree cut from `main`, following your team's [isolation policy](/workflow/work-lifecycle/#3-isolate). It never writes onto the branch your checkout holds. The branch is named for the command and a timestamp, for example `deps/2026-10-20-1432`.
-4. **It commits and opens a draft pull request**, cleared by the [audit](/workflow/code-audit-team/), or by the [PR review](/workflow/code-audit-team/#the-pr-review) when every change is outside the audit's scope. Whether it then merges on its own, asks you first, or leaves the pull request for you depends on the command: see [who merges what](/workflow/work-lifecycle/#6-merge).
-5. **It cleans up** the worktree and branch and pulls `main`. A worktree holding unmerged work is kept, and Claude tells you how to keep or discard what it holds. A run with nothing to publish removes its empty branch and worktree.
+1. **It starts from the main checkout.** Inside a linked worktree it stops and names the main checkout. Open Claude Code there and run the command again.
+2. **It checks that `main` is current.** It offers to pull when your GAIA version is behind the remote's, and stops until you push when `main` has [unpushed commits](/reference/gates/#out-of-date-or-unpushed-main).
+3. **It works on a branch of its own**, by default in a worktree cut from `main`, following your team's [isolation policy](/workflow/work-lifecycle/#3-isolate).
+4. **It opens a draft pull request**, cleared by the [audit](/workflow/code-audit-team/) or the lighter [PR review](/workflow/code-audit-team/#the-pr-review). Whether it merges on its own depends on the command. See [who merges what](/workflow/work-lifecycle/#6-merge).
+5. **It cleans up** the worktree and branch, and pulls `main`. A worktree with unmerged work is kept, and Claude tells you how to keep or discard it.
+
+`/update-deps` and `/update-gaia` can also be run again from their own worktree, to continue a stopped run.
 
 Each run ends with a [cost line](/models-and-context/cost/) showing what it spent.
-
-## /gaia-forensics
-
-When a GAIA command or hook goes wrong, [`/gaia-forensics`](/maintenance/forensics/) turns the problem into a bug report to GAIA itself.

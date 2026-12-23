@@ -1,9 +1,9 @@
 ---
 title: Onboarding, as you build
-description: How GAIA onboards a new project as you build. Everything is installed from the start, and rules, commit checks, the pre-merge audit, and the maintenance commands each step in the first time your work reaches them.
+description: What GAIA does the first time you start a session, commit, open a pull request, and build up history.
 ---
 
-Everything GAIA installs is on from your first session; nothing needs switching on. Each part steps in the first time your work reaches it. The last few commands appear only once your project has enough history for them.
+Everything GAIA installs is on from your first session. Each part steps in the first time your work reaches it.
 
 ## First session
 
@@ -20,10 +20,10 @@ Everything GAIA installs is on from your first session; nothing needs switching 
 ## First pull request
 
 - **Draft and title.** The pull request opens as a draft ([why](/reference/gates/#draft-pull-requests)) with a title in commit-message format, since a squash merge uses it as the commit message ([why](/reference/gates/#pull-request-title)).
-- **The audit.** One audit reviews the change against what you asked for, fixes what it finds within a fixed limit, runs the checks, and waits for CI. Then it clears the pull request or stops with a one-line reason ([why](/reference/gates/#merge-without-the-audit)). See [the audit](/workflow/code-audit-team/).
-- **The specialist audit.** After a clean audit in an interactive session, GAIA asks once whether to run a deeper specialist audit, and recommends it when the change touches paths flagged for a closer look, the review left a serious finding unfixed, or it raised a security finding. With the [autonomy switch](/workflow/autonomy/) on, GAIA starts it without asking when it would be recommended and the session is not an interactive terminal one, such as a `claude -p` run.
-- **GAIA-Audit.** When the audit clears the pull request, GAIA posts a `GAIA-Audit` status check. After a repo admin runs [`/setup-gaia`](/getting-started/setup-gaia/), GitHub requires it to merge ([why](/reference/gates/#gaia-audit-required-check)).
-- **Merge**, when you ask. GAIA shows what the pull request [cost](/models-and-context/cost/).
+- **The audit.** GAIA [audits](/workflow/code-audit-team/) the change against what you asked for, fixes what it finds, runs the checks, and waits for CI. Then it clears the pull request or stops with a one-line reason ([why](/reference/gates/#merge-without-the-audit)).
+- **The specialist audit.** After a clean audit, GAIA asks once whether to run a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit), and recommends it for riskier changes.
+- **GAIA-Audit.** GAIA posts this status check when the audit clears. After a repo admin runs [`/setup-gaia`](/getting-started/setup-gaia/), GitHub requires it to merge ([why](/reference/gates/#gaia-audit-required-check)).
+- **Merge.** GAIA merges when you ask, and shows what the pull request [cost](/models-and-context/cost/).
 
 ## First week
 
@@ -31,6 +31,8 @@ Everything GAIA installs is on from your first session; nothing needs switching 
 - **Maintenance nudges.** The statusline names maintenance commands, such as `🐛 /gaia-debt` or `📦 /update-deps`, when they are due. See [Nudges](/workflow/statusline/#nudges) and [Maintenance](/maintenance/).
 
 ## Later
+
+These appear once your project has enough history for them.
 
 - **[`/gaia-debt`](/workflow/debt/)** fixes the tech-debt backlog, highest severity first.
 - **[`/gaia-residue`](/maintenance/residue/)** appears once 5 or more findings the [audit](/workflow/code-audit-team/) left unfixed are at least 30 days old.

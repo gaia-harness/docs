@@ -7,53 +7,58 @@ import Nudge from '../../../components/Nudge.astro';
 
 `/gaia-residue` goes through the findings the audit left unfixed when a pull request merged, and you decide what happens to each one. It never changes code.
 
-It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on its own branch, ending in one pull request. Type it yourself; Claude never starts it.
+It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on its own branch, ending in one pull request. Only you start it, by typing it.
 
-Leaving a small finding unfixed keeps a pull request moving, but one nobody looks at again is forgotten, and filing every one as an issue would bury the backlog. `/gaia-residue` sits between the two: you decide once, after 30 days, whether each still matters, and only those worth fixing become [tech debt](/workflow/tech-debt/).
+## Why it helps
+
+Leaving a small finding unfixed keeps a pull request moving, but then nobody looks at it again. Filing every one as an issue would bury the backlog. With `/gaia-residue`, you decide once, after 30 days, and only the ones worth fixing become [tech debt](/workflow/tech-debt/).
 
 ## What a residual is
 
-When the [audit](/workflow/code-audit-team/) clears a pull request, some findings may still be in the code. The audit lists them, except security-related ones, in its pull request comment, under **Residuals (found, not fixed)**, each with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code). Each one is a **residual**. One you accepted during the audit is already decided, so `/gaia-residue` never asks about it. Pull requests merged before GAIA 2.4.0 list theirs in the description, and `/gaia-residue` reads those too.
+A **residual** is a finding still in the code after the [audit](/workflow/code-audit-team/) clears a pull request. The audit's comment lists them under **Residuals (found, not fixed)**, each with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code).
 
-For each one, you choose:
+Security findings are not listed there, and one you accepted during the audit is already decided, so `/gaia-residue` asks about neither.
 
-- **Dismiss**: leave the code as it is.
-- **Keep**: snooze it for 14 days.
-- **Promote**: file it as a `tech-debt` issue for [`/gaia-debt`](/workflow/debt/) to fix. Promote only with a reason; promoting freely grows the backlog.
+For each residual, you choose:
 
-Dismissals and keeps are recorded in a committed file, `.gaia/audit-residual-dismissals.jsonl`, so your team shares them. GAIA only adds to it; don't edit it by hand. A promotion is recorded by the issue it files.
+| Choice | What it does |
+| --- | --- |
+| **Dismiss** | Leaves the code as it is. |
+| **Keep** | Snoozes it for 14 days. |
+| **Promote** | Files it as a `tech-debt` issue for [`/gaia-debt`](/workflow/debt/) to fix. Promote only with a reason, or the backlog grows. |
+
+GAIA records each Dismiss and Keep in the committed `.gaia/audit-residual-dismissals.jsonl`, so your team shares them. A promotion is recorded by the issue it files. Don't edit that file.
 
 ## The statusline nudge
 
-A residual is **aged** once its pull request merged 30 or more days ago. The statusline shows <Nudge cmd="gaia-residue" text="🧹 /gaia-residue (N residuals)" /> once **5 or more** aged residuals are still open (not dismissed, kept, or promoted). N counts every open aged residual, not just one batch. The count refreshes every 6 hours, and right after a run.
+A residual is **aged** once its pull request merged 30 or more days ago. The statusline shows <Nudge cmd="gaia-residue" text="🧹 /gaia-residue (N residuals)" /> once **5 or more** aged residuals are open. The count refreshes every 6 hours, and right after a run.
 
 ## The flow
 
 `/gaia-residue` takes no arguments.
 
-1. It reads the residuals from your merged pull requests, oldest first, in batches of 25.
-2. For each one it shows how the reviewer recorded it, what could go wrong, the file and line it points to, and what that line says now. When the line is gone, it suggests dismissing it as probably fixed.
-3. You answer **Dismiss**, **Keep**, or **Promote**, with the answer the evidence supports marked as recommended. Dismissals can be confirmed for a whole batch at once. A promotion asks for a severity and whether the finding is security-sensitive.
-4. It keeps going, batch after batch, until no aged residual is left. Stopping at 4 would bring the nudge back as soon as one more turned 30 days old.
-5. Once nothing aged is left, it offers to sweep the newer ones a batch at a time, or stop. Stopping costs nothing: they come back once they age.
-6. Everything lands as **one pull request**, `chore(residue): ...`, and the run asks whether to merge it or leave it open. The question may also offer [**Fix these first**](/workflow/work-lifecycle/#fix-these-first).
+1. **Reads the residuals** from your merged pull requests, oldest first, in batches of 25.
+2. **Shows each one** with what could go wrong, the file and line, and what that line says now. When the line is gone, it suggests dismissing it as probably fixed.
+3. **Asks you** to dismiss, keep, or promote, with a recommended answer. You can confirm a whole batch of dismissals at once. A promotion also asks for a severity and whether the finding is security-sensitive.
+4. **Continues** until no aged residual is left, then offers to go through the newer ones or stop. Those you leave come back once they age.
+5. **Opens one pull request** with your decisions, and asks whether to merge it. The question may also offer [**Fix these first**](/workflow/work-lifecycle/#fix-these-first).
 
-The run ends with a [cost line](/models-and-context/cost/). In a long run, when the context reaches the [red band](/models-and-context/token-efficiency/#context-bands), it offers to continue or to clear and resume. Every decision is saved as it is made.
-
-It never edits a file a residual cites, never files an issue without your answer for that residual, and a keep always expires.
+Every decision is saved as you make it, so you can clear and resume a long run when the context reaches the [red band](/models-and-context/token-efficiency/#context-bands). The run ends with a [cost line](/models-and-context/cost/).
 
 ## When the nudge stays up after a run
 
-A promotion that could not file an issue leaves its residual open. That happens when GitHub is unreachable, the filing fails, you promote from a branch that wrote the cited line (run it again from `main`), or, unless the repository is private, you mark the finding security-sensitive or rate it Critical. [Such findings are never filed publicly](/workflow/tech-debt/#security-findings). The run says how many are stuck. Run `/gaia-residue` again once filing works. Deal with one kept private yourself, then dismiss or keep it on a later run.
+A promotion that could not file an issue leaves its residual open. The run says how many are stuck. The cause is one of these:
 
-If GitHub cannot be read at the start, the run says "this is not an all-clear" instead of reporting nothing open.
+- **GitHub is unreachable, or the filing failed.** Run `/gaia-residue` again once it works.
+- **You promoted from a branch that wrote the cited line.** Run it again from `main`.
+- **The finding is security-sensitive or Critical, and the repository is not private.** [Such findings are never filed publicly](/workflow/tech-debt/#security-findings). Deal with it yourself, then dismiss or keep it on a later run.
 
 ## Settings
 
-- `GAIA_RESIDUE_KEEP_DAYS` (default 14): how long a **Keep** lasts.
-- `GAIA_RESIDUE_CAP` (default 25): how many residuals one batch holds.
+- `GAIA_RESIDUE_KEEP_DAYS` (default 14) sets how many days a **Keep** lasts.
+- `GAIA_RESIDUE_CAP` (default 25) sets how many residuals one batch holds.
 
-Ask Claude to set one in the `env` block of `.claude/settings.local.json` (your machine only), then restart Claude Code:
+Ask Claude to set one for your machine, then restart Claude Code:
 
 ```text
 Set GAIA_RESIDUE_KEEP_DAYS to 30 in the env block of .claude/settings.local.json.

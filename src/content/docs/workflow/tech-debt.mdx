@@ -1,12 +1,14 @@
 ---
 title: Tech debt
-description: How GAIA records real problems it finds outside the change at hand as tech-debt issues, what it records without filing, and how /gaia-debt and /gaia-residue work through them.
+description: How GAIA records real problems it finds outside the change at hand, and how you work through them.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 import Nudge from '../../../components/Nudge.astro';
 
-While Claude works on one change, it often notices a real problem somewhere else: in a caller of the function it edited, in a test next to the file, in a page of the wiki. Fixing it in the same pull request would mix unrelated work into the change. Ignoring it loses it. An older defect in the code Claude is changing can be fixed right there, when the change needs it or the fix is easy. For the rest, GAIA records the problem as a `tech-debt` issue on GitHub, so it gets fixed later, on its own branch, with its own review.
+While Claude works on one change, it often notices a real problem somewhere else, such as in a caller of the function it edited. Fixing it in the same pull request would mix in unrelated work. Ignoring it loses it.
+
+GAIA records the problem as a `tech-debt` issue on GitHub instead, so it gets fixed later, on its own branch, with its own review. An older defect in the code Claude is already changing can be fixed right there, when the change needs it or the fix is easy.
 
 Two commands work through the debt:
 
@@ -17,7 +19,7 @@ Two commands work through the debt:
 
 | Source | What it files |
 | --- | --- |
-| Claude, during any change | A real problem outside the change that it does not fix there, including one it finds when it reviews its own branch before the audit |
+| Claude, during any change | A real problem outside the change that it does not fix there |
 | The [PR review](/workflow/code-audit-team/#the-pr-review) on a pull request the audit skips | A finding Claude files, with its reason, instead of fixing |
 | The [worthiness step](/workflow/testing/#the-worthiness-step) | A test that needs work but is not one the branch wrote |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | Problems outside what it may change, such as an instruction file that contradicts the wiki |
@@ -29,9 +31,18 @@ The [audit](/workflow/code-audit-team/) itself files nothing. What it leaves unf
 
 ## What gets recorded instead of filed
 
-A finding the audit leaves unfixed is recorded on the pull request instead of filed, so the backlog does not fill with problems the next change will find again. The audit lists each one, except security-related ones, in its pull request comment, under **Residuals (found, not fixed)**, with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code).
+A finding the audit leaves unfixed is recorded on the pull request instead of filed, so the backlog does not fill with problems the next change will find again. These are called residuals.
 
-A finding on code the branch wrote is never just let go. The audit tries to fix it, Minor ones included. It parks the pull request when a Critical or Major is still open, and records a Minor it could not fix.
+The audit lists each one in its pull request comment under **Residuals (found, not fixed)**, with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code). Security findings are kept out of the comment.
+
+Once a residual is 30 days old, [`/gaia-residue`](/maintenance/residue/) asks you to dismiss it, keep it, or promote it to a `tech-debt` issue.
+
+### Findings on the branch's own code
+
+A finding on code the branch wrote is never just let go. The audit tries to fix it, whatever its severity. If it can't:
+
+- **Critical or Major** parks the pull request.
+- **Minor** is recorded as a residual.
 
 <span id="named-reasons"></span>
 
@@ -43,22 +54,30 @@ Outside the audit, Claude records a Minor on the branch's own code only for one 
 - Its fix would cost another audit on a pull request otherwise ready to merge.
 - The audit raised it late, on its own fixes.
 
-Once a residual in the audit's comment is 30 days old, [`/gaia-residue`](/maintenance/residue/) asks you to dismiss it, keep it, or promote it to a `tech-debt` issue. This keeps the backlog short enough that someone reads it.
-
 ## How an issue is filed
 
-Every source files through the same `file-tech-debt` skill. Ask Claude to file something as tech debt to use it yourself. It:
+Every source files the same way, through the `file-tech-debt` skill. To use it yourself, ask Claude to file something as tech debt. The skill:
 
-- **Keeps your branch's own code out of the backlog.** A non-security finding on a line the branch wrote [is not filed](/reference/gates/#tech-debt-on-the-branchs-own-code): Claude fixes it, parks the pull request, or records a Minor as a [residual](#what-gets-recorded-instead-of-filed) with its reason.
-- **Prevents duplicates.** A finding that already has an open issue, or one closed as not planned or labelled `wontfix`, is not filed again.
-- **Labels the issue** with `tech-debt`, a severity, a footprint (how much code the fix touches), and a difficulty when the filer read the cited code. See [Labels](/reference/labels/#tech-debt).
-- **Writes a self-contained body**: the file and line, what goes wrong under `## Problem`, and the suggested fix under `## Fix`.
+- **Keeps your branch's own code out of the backlog.** Claude deals with [those findings](#findings-on-the-branchs-own-code) on the branch ([why](/reference/gates/#tech-debt-on-the-branchs-own-code)).
+- **Prevents duplicates.** A finding that already has an open issue, or one closed as not planned or labeled `wontfix`, is not filed again.
+- **Labels the issue** with `tech-debt`, a severity, a footprint (how much code the fix touches), and often a difficulty. See [Labels](/reference/labels/#tech-debt).
+- **Writes a self-contained body** with the file and line, what goes wrong, and the suggested fix.
 
-When GitHub has a temporary problem, the finding is kept locally and the run reports it as not filed. With no issue tracker to file to (no GitHub repository, `gh` not signed in, Issues turned off, or no write access), nothing is filed and the run says so. The same goes when the `tech-debt` label or the severity label is missing and your GitHub account cannot create it. Have someone who can edit labels [sync them](/reference/labels/), then ask Claude to file the finding again.
+### When an issue can't be filed
+
+The run tells you when a finding was not filed.
+
+| Cause | What happens |
+| --- | --- |
+| GitHub has a temporary problem | The finding is kept on your machine. |
+| No GitHub repository, `gh` not signed in, Issues turned off, or no write access | Nothing is filed. |
+| The `tech-debt` or severity label is missing and you can't create it | Nothing is filed. Have someone who can edit labels [sync them](/reference/labels/), then ask Claude to file the finding again. |
 
 ### Security findings
 
-A security-sensitive finding (missing authentication, injection, an exposed secret, and the like) is filed **only when the repository is private**. Otherwise it goes to a local record under `.gaia/local/audit/security/`, with secrets removed, and you are told how many there were and where. A finding that might be security-sensitive, or that is rated Critical, is treated as one.
+A security-sensitive finding, such as missing authentication, injection, or an exposed secret, is filed **only when the repository is private**. A finding that might be security-sensitive, or that is rated Critical, is treated as one.
+
+Otherwise it goes to a local record under `.gaia/local/audit/security/`, with secrets removed, and you are told how many there were and where.
 
 <Aside type="note">
 An issue filed while the repository is private becomes public if you later make the repository public. Review your open `tech-debt` issues before you change its visibility.
@@ -66,7 +85,9 @@ An issue filed while the repository is private becomes public if you later make 
 
 ## Investigate issues
 
-When a finding's severity turns on a fact about the code nobody has checked yet, it is filed as `severity:investigate`, with the open question and what would settle it. At most three can be open at once; past that, Claude grades the new finding itself from the code. `/gaia-debt` never offers an `investigate` issue until it has a real severity. To re-grade one, see [`/gaia-debt`](/workflow/debt/#labels).
+When a finding's severity depends on a fact nobody has checked yet, it is filed as `severity:investigate`, with the open question and what would settle it. At most three can be open at once. Past that, Claude grades the new finding itself from the code.
+
+`/gaia-debt` does not offer an `investigate` issue until it has a real severity. To re-grade one, see [`/gaia-debt`](/workflow/debt/#labels).
 
 ## Working through the debt
 

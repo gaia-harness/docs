@@ -7,9 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-GAIA's rules, skills, and guardrails are in place from the start of every session, so they apply to every ordinary request. You never call them yourself.
-
-At session start they take [less than 1%](/models-and-context/token-efficiency/) of a 1M-token window.
+GAIA's rules, skills, and guardrails apply to every ordinary request from the start of every session. You never call them yourself. They take [less than 2%](/models-and-context/token-efficiency/) of Claude Code's 400K-token auto-compact window at session start.
 
 ## Mostly, you just prompt as usual
 
@@ -21,39 +19,39 @@ Ask for a component, a fix, a refactor:
 > Add a date-range filter to the saved-search panel.
 ```
 
-Notice that this prompt did not ask for a test. GAIA's rule is to test what matters. Once the code exists, each behavior you asked for gets a test, and so does each check that refuses bad input or access, each piece of tricky logic, and each fixed bug. A separate reviewer [checks each test](/workflow/testing/#how-gaia-judges-tests). None of this needs you to ask.
+This prompt did not ask for a test, and it doesn't need to. GAIA decides [what gets a test](/workflow/testing/#what-gets-a-test), and a separate reviewer [checks each one](/workflow/testing/#how-gaia-judges-tests).
 
 ## Every task follows one lifecycle
 
-Every task, with or without a command, goes through the same [steps](/workflow/work-lifecycle/). GAIA [isolates](/workflow/work-lifecycle/#isolation-policy) the work so tasks running at the same time never overwrite each other's changes. It commits through the [Quality Gate](/workflow/code-audit-team/#quality-gate), opens a draft pull request, and [audits](/workflow/code-audit-team/) it. It merges when you ask, then cleans up. A few commands, such as [`/gaia-debt`](/workflow/debt/), merge without asking.
+Every task, with or without a command, goes through the same [steps](/workflow/work-lifecycle/):
 
-The exception is an edit you say you will review or commit yourself: Claude leaves it uncommitted and skips all of this.
+1. **Isolate.** GAIA [separates](/workflow/work-lifecycle/#isolation-policy) the work, so tasks running at the same time never overwrite each other's changes.
+2. **Build.** Claude writes the code, with the tests GAIA's [testing rules](/workflow/testing/) call for.
+3. **Commit.** GAIA runs the [Quality Gate](/workflow/code-audit-team/#quality-gate). For a plain request, it shows you the results and asks whether to commit. Most commands commit on their own. Then it opens a draft pull request.
+4. **Audit.** GAIA's [audit](/workflow/code-audit-team/) reviews the pull request and fixes what it finds. Once it clears, GAIA posts the `GAIA-Audit` check and marks the pull request ready.
+5. **Merge.** GAIA merges when you ask, then cleans up. A few commands, such as [`/gaia-debt`](/workflow/debt/), merge without asking.
+
+[Onboarding, as you build](/getting-started/onboarding/) walks through when each of these first steps in.
+
+The exception is an edit you say you will review or commit yourself. Claude leaves it uncommitted and skips all of this.
 
 ## When to reach for a command
 
 The `/gaia-*` commands are for specific moments, not everyday driving:
 
-| When you're... | Reach for | Why |
+| When... | Reach for | Why |
 | --- | --- | --- |
 | Tech-debt issues have piled up | [`/gaia-debt`](/workflow/debt/) | Fixes the backlog, highest severity first, through the audit gate. |
-| You want GAIA to keep working through its queue | [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) | Runs the next job (a run parked on `main`, an open pull request, a stopped debt fix, then the top tech-debt issue). A bare `/loop` runs it again until no work remains. |
-
-## A feature, start to finish
-
-1. **Ask for it.** Describe the feature, such as `Add saved-search filters`. GAIA [isolates](/workflow/work-lifecycle/#3-isolate) the work, and Claude builds it with the tests GAIA's [testing rules](/workflow/testing/) call for.
-2. **Commit.** GAIA runs the Quality Gate, shows you the results, and asks whether to commit. Once you say commit, it opens a draft pull request.
-3. **Audit and merge.** GAIA's [audit](/workflow/code-audit-team/) reviews the pull request and fixes what it finds. Once it clears, GAIA posts the `GAIA-Audit` check and marks the pull request ready. It merges when you ask.
-
-[Onboarding, as you build](/getting-started/onboarding/) walks through when each of these first steps in.
+| You want GAIA to keep working through its queue | [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) | Runs the next job, such as an open pull request or the top tech-debt issue. A bare `/loop` repeats it until no work remains. |
 
 ## Resuming work
 
-When a session's context gets [heavy](/models-and-context/token-efficiency/#context-bands), GAIA saves your place and asks whether to continue or clear. If you choose to clear, GAIA prints a continuation prompt to paste after you `/clear`. You can also ask for one at any time. See [Resuming long work](/workflow/work-lifecycle/#resuming-long-work).
+When a session's context gets [heavy](/models-and-context/token-efficiency/#context-bands), GAIA saves your place and asks whether to continue or clear. If you clear, it gives you a prompt to paste after `/clear`. You can also ask for one at any time. See [Resuming long work](/workflow/work-lifecycle/#resuming-long-work).
 
 ## Maintenance commands
 
 <Aside type="note">
-You rarely reach for these yourself, and you do not have to memorize them. Each one except `/gaia-forensics` surfaces on the [statusline](/workflow/statusline/#nudges) when it is due.
+You don't have to memorize these. Each one except `/gaia-forensics` surfaces on the [statusline](/workflow/statusline/#nudges) when it is due.
 </Aside>
 
 | When... | Reach for | Why |
@@ -62,7 +60,7 @@ You rarely reach for these yourself, and you do not have to memorize them. Each 
 | A new GAIA release is out | [`/update-gaia`](/maintenance/update-gaia/) | Merges the release into your project without overwriting your changes. |
 | Memory or auto-loaded files have drifted | [`/gaia-cleanse`](/maintenance/cleanse/) | Finds instructions that repeat the wiki, contradict it, or are out of date. |
 | The audit keeps flagging the same thing | [`/gaia-codify`](/maintenance/codify/) | Turns the recurring finding into a check, a skill, or a rule. |
-| Unfixed audit findings have piled up | [`/gaia-residue`](/maintenance/residue/) | Goes through the findings the audit left unfixed at merge. You dismiss each one, keep it for later, or turn it into a tech-debt issue. |
+| Unfixed audit findings have piled up | [`/gaia-residue`](/maintenance/residue/) | Asks you to dismiss each one, keep it, or turn it into a tech-debt issue. |
 | The wiki has fallen behind the code | [`/gaia-wiki`](/maintenance/wiki/) | Updates the project wiki Claude reads from, merges overlapping pages, and fixes broken links and formatting. |
 | The Claude integration feels off | [`/gaia-fitness`](/maintenance/fitness/) | Lints skills, rules, commands, agents, hooks, and settings, grades them, and heals your own files. |
 | A GAIA command or hook misbehaved | [`/gaia-forensics`](/maintenance/forensics/) | Works out what went wrong and, if it is a bug, drafts a report ready to file. |

@@ -9,11 +9,9 @@ The `.notebook/` folder at the root of your main checkout is where GAIA keeps wo
 
 ## An engineer's notebook
 
-The notebook works like an engineer's paper notebook: you keep it at your own desk and write in it while the work is happening. It holds notes on what you tried and what you found. It is not where the finished result lives.
+The notebook works like an engineer's paper notebook. It holds notes on what you tried and what you found, written while the work is happening.
 
-The finished result is the code, the pull request, the commit history, and the [project wiki](/maintenance/wiki/). When research lands, its result goes into one of those, and the notebook entry can be cleared.
-
-Nothing in the notebook is committed, so drafts, dead ends, and research notes never show up in your history or a pull request's diff.
+The finished result lives in the code, the pull request, the commit history, and the [project wiki](/maintenance/wiki/). When research lands in one of those, its notebook entry can be cleared. Drafts and dead ends never show up in your history or a pull request's diff.
 
 ## What it holds
 
@@ -23,7 +21,7 @@ Nothing in the notebook is committed, so drafts, dead ends, and research notes n
 | `.notebook/catalog.json` | GAIA's index of the research folders. |
 
 <Aside type="caution">
-Do not delete or hand-edit `catalog.json`. It records where each research folder stands, and no other copy exists. If it becomes unreadable, every GAIA command that writes to the notebook stops without changing anything. To recover, ask Claude:
+Do not delete or hand-edit `catalog.json`. No other copy exists. If it becomes unreadable, GAIA stops writing to the notebook. To recover, ask Claude:
 
 ```text
 GAIA says .notebook/catalog.json is unreadable. Find out why and repair it without losing any research entries.
@@ -32,13 +30,18 @@ GAIA says .notebook/catalog.json is unreadable. Find out why and repair it witho
 
 ## How entries are cleared
 
-Claude closes a research folder once its result lands somewhere tracked, such as code or the wiki. Nothing deletes a closed folder on its own. To clean up, ask Claude:
+Claude closes a research folder once its result lands somewhere tracked, such as code or the wiki. Closed folders stay until you clean them up. Ask Claude:
 
 ```text
 Find my closed research folders that GAIA can delete, and ask me what to do with each.
 ```
 
-It proposes a folder only when it closed more than 30 days ago and no Claude memory file, open issue, or pull request names it. You choose to delete it, keep it, or snooze it for another 30 days. It runs only in an interactive session with the [GitHub CLI](https://cli.github.com/) (`gh`) signed in, since it checks GitHub for references.
+Claude proposes a folder only when:
+
+- It closed more than 30 days ago.
+- No Claude memory file, open issue, or pull request names it.
+
+You choose to delete it, keep it, or snooze it for another 30 days. This runs only in an interactive session with the [GitHub CLI](https://cli.github.com/) (`gh`) signed in.
 
 To change the 30-day window, ask Claude, then restart Claude Code:
 
@@ -50,25 +53,22 @@ Set GAIA_RESEARCH_RETENTION_DAYS to 60 in the env block of .claude/settings.loca
 
 ## Why it stays on your machine
 
-Your notebook is on your machine and your teammate's is on theirs. GAIA does not sync them.
-
-- **It is working material, not the record.** Your team sees the work through the code, the pull request, and the project wiki.
-- **Its entries do not outlive the work.** A link to a deleted folder from a commit or pull request would break, so GAIA keeps those references out ([below](#notebook-references-stay-out-of-shared-history)).
+Your notebook is on your machine and your teammate's is on theirs. GAIA does not sync them. Your team sees the work through the code, the pull request, and the project wiki.
 
 If something in your notebook should reach your team, put it somewhere tracked, such as the wiki or a rule in `.claude/rules/`.
 
 ## Notebook references stay out of shared history
 
-A path to a notebook entry, or an old SPEC, FLOW, or plan number (such as `SPEC-012`), means nothing to anyone else: it names a document on one machine, and only until it is cleared. GAIA catches these references where your team reads most, and Claude rewrites the text to describe the work instead:
+A path to a notebook entry means nothing to anyone else, because the entry exists on one machine until it is cleared. GAIA catches these references where your team reads most, and Claude rewrites the text to describe the work instead.
 
 | Where | What catches it |
 | --- | --- |
 | Commit messages | The `commit-msg` git hook |
-| Lines a commit adds | The `pre-commit` git hook: prose files in full, code only in whole-line comments, skipping tests and fixtures |
-| Pull request and issue titles and bodies | A Claude Code hook on `gh pr create`, `gh pr edit`, `gh issue create`, and `gh issue edit` |
+| Lines a commit adds to prose files, and whole-line code comments it adds, except in tests | The `pre-commit` git hook |
+| Pull request and issue titles and bodies | A Claude Code hook |
 
-Paths to a run folder under `.gaia/local/runs/` (GAIA's machine-local state) are caught too. Placeholders such as `SPEC-NNN` and plain issue numbers such as `#142` pass. If you commit by hand and hit one of these checks, reword the text or ask Claude to. See the [gate reference](/reference/gates/#machine-local-references).
+GAIA also catches old SPEC, FLOW, and plan numbers (such as `SPEC-012`) and paths under `.gaia/local/runs/`. Plain issue numbers such as `#142` pass. If you commit by hand and hit one of these checks, reword the text or ask Claude to. See the [gate reference](/reference/gates/#machine-local-references).
 
 ## Worktrees share one notebook
 
-Every [worktree](/workflow/work-lifecycle/#3-isolate) GAIA creates gets a `.notebook` link to the main checkout's folder, so a session in a worktree reads and writes the notebook you see, and removing the worktree removes nothing from it. This needs `.notebook` in the main checkout's `.gitignore`, where GAIA puts it.
+Every [worktree](/workflow/work-lifecycle/#3-isolate) GAIA creates links to the main checkout's `.notebook` folder. A session in a worktree reads and writes the notebook you see, and removing the worktree removes nothing from it.

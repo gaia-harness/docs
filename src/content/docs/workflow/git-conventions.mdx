@@ -11,50 +11,66 @@ GAIA checks commits and pull requests in three places: git hooks on every commit
 
 ## Native git hooks
 
-The hooks live in `.githooks/`. Git finds them through its `core.hooksPath` setting, which `pnpm install` sets for you. GAIA uses this instead of Husky, so there is no extra dependency.
+The hooks live in `.githooks/`, and `pnpm install` turns them on. They also run when you commit in your own terminal.
 
-| Hook | What it runs |
+| Hook | What it does |
 |---|---|
-| `pre-commit` | For each package with staged source files (in the web app, files under `app/`, `test/`, `.storybook/`, or `.playwright/`): typecheck, [lint-staged](https://github.com/lint-staged/lint-staged) ([ESLint](https://eslint.org/), [Prettier](https://prettier.io/), and [Stylelint](https://stylelint.io/) on the staged files), and the tests for the staged files. When GAIA's generated settings file no longer matches its sources, it stops the commit and names the regenerate step. Claude fixes what fails and commits again. |
-| `commit-msg` | Checks the message with [commitlint](https://commitlint.js.org/) against `commitlint.config.mjs`. A message that does not follow Conventional Commits is refused, and so is any commit when commitlint cannot run. Claude reads the refusal, rewrites the message, and commits again. |
-| `pre-push` | Runs [Knip](https://knip.dev/) on the web app when the pushed branch changes `apps/web/`, so an unused file, export, or dependency fails the push before CI spends a run on it. A finding `main` already has does not stop the push. It never runs at commit time, since work in progress often has exports nothing uses yet. Claude fixes what Knip reports and pushes again. |
-| `post-commit` | After a commit Claude makes, links the session's [record of your prompts](/reference/gaia-folder/#gaialocal) to the branch. It never stops a commit. |
+| [`pre-commit`](#pre-commit) | Typechecks, lints, and tests what you staged. |
+| `commit-msg` | Checks the message against [Conventional Commits](#conventional-commits). |
+| [`pre-push`](#pre-push) | Finds unused files, exports, and dependencies in the web app. |
+| `post-commit` | Links the session's [record of your prompts](/reference/gaia-folder/#session-records) to the branch, after a commit Claude makes. It never stops a commit. |
 
-The `pre-commit` and `commit-msg` hooks also run when you commit in your own terminal. If one fails, ask Claude to fix it and commit.
+When a hook stops Claude, Claude fixes the problem and tries again. When one stops you, ask Claude to fix it and commit.
 
-The test step needs headless Chromium for stories and hook tests. [`/gaia-init`](/getting-started/gaia-init/) and [`/setup-gaia`](/getting-started/setup-gaia/) install it; on another machine, see [Where tests go](/workflow/testing/#where-tests-go).
+### `pre-commit`
+
+This runs for each package with staged source files:
+
+1. Typecheck
+2. [ESLint](https://eslint.org/), [Prettier](https://prettier.io/), and [Stylelint](https://stylelint.io/) on the staged files
+3. The tests for the staged files
+
+It also stops a commit when `apps/web/.claude/settings.json`, which GAIA generates, no longer matches its sources. Claude regenerates it.
+
+Story and hook tests need headless Chromium, which [`/gaia-init`](/getting-started/gaia-init/) and [`/setup-gaia`](/getting-started/setup-gaia/) install. See [Chromium](/reference/tools/#chromium).
+
+### `pre-push`
+
+When the branch changes `apps/web/`, [Knip](https://knip.dev/) checks the web app for unused code before CI spends a run on it. A finding `main` already has does not stop the push.
+
+It does not run at commit time, because work in progress often has exports nothing uses yet.
+
+### Hooks cannot be skipped
+
+GAIA sends back any Claude command that would skip the hooks, such as `git commit --no-verify`, and Claude fixes the failure instead. See the [gate reference](/reference/gates/#no-verify).
 
 ### Checking a clone
 
-When a clone's hooks are not active, commits go through with no checks and nothing says so. This happens when `pnpm install` never ran, or ran with any `CI` environment variable set, even `CI=false`.
+If a clone's hooks are off, commits go through with no checks and nothing says so. This happens when `pnpm install` never ran, or ran with a `CI` environment variable set, even `CI=false`.
 
-[`/setup-gaia`](/getting-started/setup-gaia/) checks this on every run and offers to turn the hooks on. To check outside setup, ask:
+[`/setup-gaia`](/getting-started/setup-gaia/) checks this on every run and offers to turn the hooks on. To check at any other time, ask Claude:
 
 ```text
 Check that this clone's git hooks are active, and turn them on if they are not.
 ```
 
-**Why:** the pre-commit hook is the minimum check that keeps a commit failing typecheck, lint, or its tests from landing. Claude cannot skip it: GAIA sends back `--no-verify`, `-n` on a commit, or `-c core.hooksPath=<path>`, and Claude fixes the failures instead. See the [gate reference](/reference/gates/#no-verify).
-
 ## Conventional Commits
 
-Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <subject>`. The types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`, and `wiki`, listed in `.gaia/conventional-commits.json`.
+Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/), in the form `<type>(<optional scope>): <subject>`. The type makes the history easy to scan, and lets tools build a changelog from it.
 
-The type at the front makes the history easy to scan and filter, and lets tools build a changelog from it.
+The allowed types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`, and `wiki`.
 
 ## Pull request titles
 
-A squash merge uses the pull request title as the commit's first line on `main`, followed by ` (#<number>)`. GAIA checks that whole line, so the 100-character limit applies to the title plus that suffix.
+A squash merge uses the pull request title as the commit's first line on `main`, followed by ` (#<number>)`. The 100-character limit covers both.
 
-Before `gh pr create` or `gh pr edit` runs with a title, GAIA checks the title with the same commitlint setup CI uses. When it would fail, Claude corrects it and tries again; nothing for you to do. `--fill` with no `--title` is sent back too, because GitHub's filled-in title cannot be checked in advance.
+GAIA checks the title before Claude opens or edits a pull request. If it would fail, Claude corrects it and tries again. There is nothing for you to do.
 
-By default, [`/setup-gaia`](/getting-started/setup-gaia/#5-squash-only-merges) sets your repository to allow only squash merges, with the PR title as the commit's first line. So the title check covers exactly what lands on `main`.
+By default, [`/setup-gaia`](/getting-started/setup-gaia/#5-squash-only-merges) allows only squash merges on your repository, so the title GAIA checked is what lands on `main`.
 
 ## Draft pull requests
 
-Every pull request Claude opens for this repository opens as a draft; GAIA sends back a `gh pr create` without `--draft`, and Claude adds it. When the audit clears the pull request, it posts `GAIA-Audit` and marks the pull request ready for review.
-
-**Why:** reviewers are notified when a pull request is ready, which in a GAIA project should be when the audit passes. Pull requests to another repository need no `--draft`.
+Every pull request Claude opens for this repository starts as a draft. GAIA marks it ready for review when [the audit](/workflow/code-audit-team/) clears it, so reviewers are notified only once it has passed.
 
 <Aside type="note" title="Private repositories on GitHub Free">
 On GitHub Free, draft pull requests are available only in public repositories ([compare plans](https://github.com/pricing#compare-features)). So in a private repository, GAIA allows a pull request without `--draft`, and it opens ready for review.
@@ -62,20 +78,55 @@ On GitHub Free, draft pull requests are available only in public repositories ([
 
 ## Branches and worktrees
 
-A **worktree** is an extra folder linked to the same repository, with its own branch checked out. Each has its own copy of the files, so two tasks can run at once without touching each other or your main checkout.
+A **worktree** is an extra folder linked to the same repository, with its own branch checked out. Two tasks can run at once without touching each other or your main checkout.
 
-GAIA runs most work in a worktree, each on its own new branch. Your team's isolation policy decides when Claude uses a worktree and when it uses a branch in your current checkout. See [Isolate](/workflow/work-lifecycle/#3-isolate).
-
-Every branch GAIA creates, in a worktree or not, is named in the form `<kind>/<rest>`. See [Name](/workflow/work-lifecycle/#2-name). Claude never commits, pushes, or force-pushes to `main` or `master`: GAIA sends those commands back, and Claude works on a branch and opens a pull request instead.
+- **GAIA runs most work in a worktree.** Your team's [isolation policy](/workflow/work-lifecycle/#3-isolate) decides when.
+- **Every branch GAIA creates** is named `<kind>/<rest>`. See [Name](/workflow/work-lifecycle/#2-name).
+- **Claude never commits or pushes to `main` or `master`.** GAIA sends those commands back, and Claude opens a pull request from a branch instead.
 
 ## GitHub workflows that ship
 
-Three workflows ship in `.github/workflows/`. None of them runs Claude.
+Three workflows ship in `.github/workflows/`. None of them runs Claude. The audit runs on your machine, not in CI.
 
-| Workflow | When it runs | What it does |
+| Workflow | Runs on | Can block a merge? |
 |---|---|---|
-| **Tests** (`tests.yml`) | Pull requests to `main`, pushes to `main` (**Value sets** only), and manual runs. | Three checks, all made required by [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only). **Vitest and Playwright** runs when the pull request changes anything under `apps/` or `packages/`, or the shared workspace files. It typechecks and runs the unit tests of every workspace package, lints the web app's changed files (the whole app when a lint config, tsconfig, `package.json`, or the lockfile changes), runs [Knip](https://knip.dev/) on the web app, and runs the web app's Playwright tests. Knip fails the check on an unused dependency, or an unused file or export under `apps/web/app` outside the folders `apps/web/knip.config.ts` lists as entry points. A `chore(deps)` pull request skips them only when every changed file is a package manifest. [Playwright](https://playwright.dev/) runs one worker per CPU core. **Shellcheck and bats** checks the shell scripts and [bats](https://github.com/bats-core/bats-core) test files (`.sh`, `.bats`) the pull request adds or changes with [shellcheck](https://www.shellcheck.net/), a shell linter, and runs your bats suites in `tests/shell/` when shell or anything in `tests/shell/` changed. A `.shellcheckrc` in your repository applies, and a change to it lints every shell file. It skips GAIA's own shell scripts only on a GAIA update. It finishes in seconds when there is no shell to check. **Value sets** runs on every pull request, every push to `main`, and every manual run, whatever changed, and fails it when a [list of values is copied](/reference/gates/#duplicate-value-sets). To turn off the shellcheck lint (the bats suites still run), see [`project.json`](/reference/gaia-folder/#projectjson). |
-| **[Chromatic](https://www.chromatic.com/)** (`chromatic.yml`) | `main`, and pull requests that are ready for review. Drafts are skipped. | Takes a screenshot of each story your change affects, once in light mode and once in dark mode, so each one costs two snapshots. It does nothing until the repository has a `CHROMATIC_PROJECT_TOKEN` secret. A branch pushed several times as a draft pays for only one build, when it is marked ready. |
-| **PR Conventions** (`pr-conventions.yml`) | Pull requests (opened, edited, pushed) | Advisory only: it reports but does not block. Checks the branch name and checks the title as the future squash-merge commit line. Safe on pull requests from forks: it uses no secrets and a read-only token. |
+| [Tests](#tests) | Pull requests to `main`, pushes to `main`, and manual runs | Yes, once [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) makes its checks required |
+| [Chromatic](#chromatic) | `main`, and pull requests ready for review | Not by default |
+| [PR Conventions](#pr-conventions) | Pull requests | No, it only reports |
 
-The Tests and Chromatic workflows pin third-party actions to exact commit SHAs and set a time limit on each job. The audit itself runs locally; see [the audit](/workflow/code-audit-team/).
+### Tests
+
+`tests.yml` has three checks.
+
+#### Vitest and Playwright
+
+This check runs when a pull request changes anything under `apps/` or `packages/`, or the shared workspace files. It covers:
+
+- Typecheck and unit tests for every workspace package
+- Lint on the web app's changed files, or the whole app when a lint config, tsconfig, `package.json`, or the lockfile changes
+- [Knip](https://knip.dev/) on the web app, for unused files, exports, and dependencies
+- The web app's [Playwright](https://playwright.dev/) tests
+
+It skips a `chore(deps)` pull request that changes only package manifests.
+
+If Knip reports a file you use as an entry point, ask Claude to add its folder to `apps/web/knip.config.ts`.
+
+#### Shellcheck and bats
+
+This check lints the shell scripts a pull request adds or changes with [shellcheck](https://www.shellcheck.net/). It also runs your [bats](https://github.com/bats-core/bats-core) tests in `tests/shell/` when shell files or that folder change.
+
+It uses your `.shellcheckrc` if you have one. To turn off the lint and keep the bats tests, see [`project.json`](/reference/gaia-folder/#projectjson).
+
+#### Value sets
+
+This check runs every time, whatever changed. It fails when a [list of values is copied](/reference/gates/#duplicate-value-sets) instead of imported. It is the only one of the three that runs on pushes to `main`.
+
+### Chromatic
+
+`chromatic.yml` takes a [Chromatic](https://www.chromatic.com/) screenshot of each story your change affects, in light mode and in dark mode. Each story costs two snapshots.
+
+It does nothing until the repository has a `CHROMATIC_PROJECT_TOKEN` secret. Drafts are skipped, so a branch you push several times as a draft pays for one build, when it is marked ready.
+
+### PR Conventions
+
+`pr-conventions.yml` checks the branch name and the pull request title. It reports problems and never blocks a merge. It is safe on pull requests from forks, because it uses no secrets and a read-only token.

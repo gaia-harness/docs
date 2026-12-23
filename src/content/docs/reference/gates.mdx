@@ -5,435 +5,425 @@ sidebar:
   order: 0
 ---
 
-A gate is any check on a command, a commit, a pull request, or a merge. Together, GAIA's gates hold every change to the process a well-run engineering team follows: work happens on its own branch, code is checked before it is committed, every change is reviewed before it merges, and secrets and other sessions' work stay safe. The gates are on from your first session with no setup.
+A gate is a check on a command, a commit, a pull request, or a merge. GAIA's gates keep work on its own branch, check code before it is committed, review changes before they merge, and protect secrets and other sessions' work. They are on from your first session with no setup.
 
-Most gates steer Claude. GAIA's Claude Code hooks and permission rules act only on Claude's own tool calls, never on a command you type in your own terminal. When one fires, the refusal goes to Claude, usually with the allowed form of the command or the next step, and Claude takes that route and carries on. There is nothing for you to do.
+**Most gates steer Claude.** The refusal goes to Claude, usually with the allowed form of the command, and Claude takes that route. There is nothing for you to do.
 
-A few gates need you: an approval only you can give, a sign-in or a password, or a step Claude is kept from by design. A few others can reach you directly, but only when you act by hand: the git hooks when you commit or push yourself, pnpm's install rules when you install a package yourself, and the `GAIA-Audit` check when you merge on github.com. Each gate's **Who acts** line says which kind it is.
+**Some gates need you**, for an approval, a sign-in, or a step Claude is kept from by design. Each of those has a **You** line below.
 
-A gate is not a judgment of you or of Claude. Each one exists because the problem it prevents happens quietly and costs more to find later than to stop now.
+**GAIA's hooks and permission rules act only on Claude.** They never stop a command you type in your own terminal. What can stop you directly is a git hook when you commit or push, a pnpm install rule, or a required check on github.com.
 
-| Group | What its gates do |
+| Group | What its gates protect |
 |---|---|
-| [Commits and branches](#commits-and-branches) | Keep Claude's work off `main`, keep Claude from skipping the git hooks, dropping commits, or running destructive git commands, and check each commit's code, tests, and message before it lands. |
-| [Pull requests and merge](#pull-requests-and-merge) | Claim the issue, open every pull request as a draft with a checked title, leave pull requests from forks to you, and allow a merge only after the audit clears the change. |
-| [Secrets and protected files](#secrets-and-protected-files) | Keep secrets out of what Claude reads and writes, protect the files GAIA generates and the audit's verdict records, and keep Claude from destructive deletes and from killing processes by name. |
-| [Worktrees and parallel work](#worktrees-and-parallel-work) | Keep each session in its own checkout and on its own ports, keep maintenance commands in the main checkout, and pause new work while your GAIA version is behind. |
-| [Dependencies](#dependencies) | Keep out package versions that are too new or less trusted than earlier ones, and keep the lockfile machine-written. |
-| [Updates and setup](#updates-and-setup) | Check each GAIA update against its checksum, keep two updates from running at once, run setup only where it belongs, check the tool versions GAIA needs, and hold Claude's guarded calls until `jq` is installed. |
-| [Tests and lint](#tests-and-lint) | Require a readable list of the files the audit covers, a reason on every lint rule that is turned off, and an accessibility check on every story. |
+| [Commits and branches](#commits-and-branches) | `main`, your git history, and the code in every commit. |
+| [Pull requests and merge](#pull-requests-and-merge) | What reviewers see, and what reaches `main`. |
+| [Secrets and protected files](#secrets-and-protected-files) | Secrets, settings, generated files, and anything a delete or kill could take out. |
+| [Worktrees and parallel work](#worktrees-and-parallel-work) | Sessions that run side by side. |
+| [Dependencies](#dependencies) | The packages you install. |
+| [Updates and setup](#updates-and-setup) | GAIA updates and the tools GAIA needs. |
+| [Tests and lint](#tests-and-lint) | What the audit covers, lint rules, and story accessibility. |
 
-The rest of this page lists every gate: what it stops, why, when it runs, who acts, and how it clears. **Who acts** reads "Claude" when there is nothing for you to do, "You" when the step is yours, and names the one case that reaches you when it is both. **Clear it** says what Claude does and spells out only the steps that are yours. A name in parentheses after **When** is the hook that enforces the gate; see [Hooks](/reference/hooks/).
+For the hook behind each gate, see [Hooks](/reference/hooks/).
 
 ## Commits and branches
 
-### Commits on `main`
+### Git commands
 
-- **Stops:** `git commit` on `main` or `master`, a plain `git push` from them, a push that targets `main`, `master`, or `HEAD`, and force-pushes that name them (`--force`, `--force-with-lease`, or `-f`).
-- **Why:**
-  - **Commit:** work reaches `main` only through a pull request, where the audit reviews it before it merges.
-  - **Plain push:** it would land your local commits on the shared branch without the pull request and audit every change goes through.
-  - **Force-push:** the branch's history is shared, so rewriting it pulls commits out from under every clone and branch built on it.
-  - **A push that targets `main`, `master`, or `HEAD`:** stopped from any branch. A `main` or `master` source would land that branch's commits on the remote without the pull request and audit. A bare `HEAD` pushes whatever happens to be checked out, which the guard cannot vouch for. A branch pushed onto `main` from another branch (`feature:main`) is stopped the same way. The refusal tells Claude to push the feature branch by its own name and open a pull request.
-- **When:** before the `git` command runs (`block-main-destructive-git`). The hook checks the branch names `main` and `master` themselves, so a main branch with any other name is not covered.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude creates a feature branch, pushes it by name, and opens a pull request as part of the [work lifecycle](/workflow/work-lifecycle/).
+These act before Claude's command or edit runs. Where a step below is yours, run the command in a terminal or with the `!` prefix in Claude Code.
 
-### Hard reset that drops commits
+#### Commits on `main`
 
-- **Stops:** Claude running `git reset --hard` to any commit other than the one the branch is on, on any branch and whatever the spelling: `HEAD~1`, `HEAD^`, `@~1`, a commit hash, or a branch name. A plain `git reset --hard`, or one to `HEAD`, discards only uncommitted changes and is allowed.
-- **Why:** the reset moves the branch to that commit, so every commit after it is dropped, and uncommitted work is thrown away with it. Dropping commits is your decision, not Claude's.
-- **When:** before the `git` command runs (`block-main-destructive-git`). A permission deny on `git reset --hard HEAD~*` in `.claude/settings.json` stays as a backstop in case the hook does not run.
-- **Who acts:** You, and only when you really mean to drop commits.
-- **Clear it:** the refusal tells Claude the reset is yours, so Claude asks you instead of running it. To undo a commit and keep the history, Claude can use `git revert <commit>`. If you do want to drop the commits, run the reset yourself in a terminal or with the `!` prefix, since the guard acts only on Claude.
+- **Stops:** committing on `main` or `master`, pushing from or onto them, force-pushing them, and pushing a bare `HEAD`. A main branch with any other name is not covered.
+- **Why:** work reaches `main` only through a pull request, where the audit reviews it.
+- **Claude:** creates a feature branch, pushes it by name, and opens a pull request as part of the [work lifecycle](/workflow/work-lifecycle/).
 
-### Git commands that destroy history or run programs
+#### Hard reset that drops commits
 
-- **Stops:** on any branch, Claude running a git command that reaches past the feature branch it works on:
-  - `git push --mirror`, `--all`, or `--branches`
-  - `git clean -x` or `-X`, which deletes ignored files
-  - deleting, renaming, copying over, or force-moving the local `main` or `master`, and `git update-ref` or `git symbolic-ref` writes that move them (`HEAD` counts in the main checkout)
-  - a rebase that names `main` or `master` as the branch to rebase (`git rebase origin/main main`), which checks `main` out and rewrites it. Rebasing your feature branch onto `main` is fine.
-  - `git reflog expire`, `delete`, or `drop`, `git gc --prune`, `git prune`, `git filter-branch`, and `git filter-repo`
-  - setting a git config key that git runs as a command (an alias that starts with `!`, `core.sshCommand`, `core.pager`, and the like), with `git config`, `-c`, or `--config-env`
-  - pointing or unsetting `core.hooksPath` anywhere but `.githooks`
-- **Why:** GAIA lets ordinary git commands, such as a commit, push, rebase, or merge, run without a permission prompt (the `classify-git-command` [hook](/reference/hooks/#recorders-and-context) approves them). These are the commands that approval must never cover. They overwrite the shared remote, erase the means of recovery, delete ignored files git cannot restore, or turn a config setting into a command that runs unprompted.
-- **When:** before the `git` command runs (`block-main-destructive-git`).
-- **Who acts:** Claude. You, only when you really mean it.
-- **Clear it:** the refusal names the allowed form, such as pushing the feature branch by its own name, and Claude uses it. If you want the command run, run it yourself in a terminal or with the `!` prefix, since the guard acts only on Claude.
+- **Stops:** `git reset --hard` to any commit other than the one the branch is on. A plain `git reset --hard`, which discards only uncommitted changes, is allowed.
+- **Why:** dropping commits is your decision, not Claude's.
+- **Claude:** asks you, or uses `git revert <commit>` to undo a commit and keep the history.
+- **You:** run the reset yourself if you do want to drop the commits.
 
-### Git's own directory
+#### Git commands that destroy history or run programs
 
-- **Stops:** Claude's Edit, Write, or MultiEdit on a file inside `.git/`, including `.git/config`, `.git/hooks/`, and a linked worktree's `.git` file.
-- **Why:** git runs the commands named in its config and the scripts in its hooks folder, and ordinary git commands run without a prompt. A file planted there would run on the next one.
-- **When:** before the edit runs (`block-git-internals-write`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude changes a repository setting with `git config <key> <value>`, which the git guard checks, or edits GAIA's tracked hooks under `.githooks/`. A hand edit of a file in `.git/` is yours to make.
+GAIA lets ordinary git commands run [without a permission prompt](/reference/hooks/#recorders-and-context). These are the ones that approval never covers, on any branch.
 
-### Sub-agents running git that changes state
+| Stops | Examples |
+|---|---|
+| Overwriting the shared remote | `git push --mirror`, `--all`, or `--branches` |
+| Deleting ignored files | `git clean -x` or `-X` |
+| Moving or rewriting local `main` | Deleting, renaming, or force-moving it, or `git rebase origin/main main` |
+| Erasing the means of recovery | `git reflog expire`, `git gc --prune`, `git prune`, `git filter-branch`, `git filter-repo` |
+| Settings that git runs as a command | An alias that starts with `!`, `core.sshCommand`, `core.pager` |
+| Turning off GAIA's git hooks | Pointing `core.hooksPath` anywhere but `.githooks`, or unsetting it |
 
-- **Stops:** a [sub-agent](/workflow/work-lifecycle/#who-does-what) running `git commit`, `push`, `reset`, `checkout`, `switch`, `restore`, `rebase`, `merge`, `pull`, `clean`, `cherry-pick`, `revert`, `am`, or a `git stash` that writes, in your repository. Read-only git, such as `status`, `diff`, `log`, and `stash list`, and git in another repository stay allowed.
-- **Why:** sub-agents working side by side share one working tree, so one stray checkout, reset, or stash discards a sibling's edits.
-- **When:** before the `git` command runs (`block-main-destructive-git`). A sub-agent working in its own isolated worktree may run `commit` and `push` there, which is how an isolated [`/gaia-debt`](/workflow/debt/) run commits. It may also catch up when `main` moved while it worked, with `git merge` or `git rebase` of the remote copy of `main` alone (the branch the clone's `origin/HEAD` points at, so `master` or `develop` in a repository that uses one), or `--abort` or `--continue` for a conflicted one. Any other branch, extra option, or other worktree stays denied. Catching up needs `origin/HEAD` set, or it stays denied.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** the sub-agent leaves its changes in the working tree and reports them, and your session commits them.
+- **Claude:** uses the allowed form the refusal names, such as pushing the feature branch by its own name. Rebasing a feature branch onto `main` is fine.
+- **You:** run the command yourself if you really want it.
 
-### Moving another session's checkout
+#### Git's own directory
 
-- **Stops:** a `git checkout` or `git switch` that would move the main checkout off a branch that another Claude session is using there, with an open pull request.
-- **Why:** the other session is working on that branch in the same folder. Switching branches swaps its files out from under it in the middle of its task, and an audit running there is spent for nothing.
-- **When:** before the `git` command runs.
-- **Who acts:** Claude, and you only when the branch is your own and you really want to switch.
-- **Clear it:** after a merge, Claude runs GAIA's cleanup, which switches the main checkout to `main` only when it is on the branch that just merged. If the branch is your own, run the command yourself with the `!` prefix, since the guard acts only on Claude.
+- **Stops:** edits to files inside `.git/`, and to a linked worktree's `.git` file.
+- **Why:** git runs commands named in its config and scripts in its hooks folder, so a file planted there would run without a prompt.
+- **Claude:** changes settings with `git config`, which GAIA checks, or edits the tracked hooks under `.githooks/`.
 
-### Another branch's stash
+#### Sub-agents running git that changes state
 
-- **Stops:** `git stash pop`, `apply`, `drop`, `branch`, or `clear` on an entry made on a different branch than the one Claude is on. `clear` runs only when every entry is the current branch's. Listing, showing, and creating stash entries stay allowed.
-- **Why:** every worktree shares one stash stack. A bare `git stash pop` takes the newest entry, whoever made it, so another session's uncommitted work would land in this tree or be deleted.
-- **When:** before the `git` command runs (`block-main-destructive-git`).
-- **Who acts:** Claude, and you only when you want another branch's entry.
-- **Clear it:** the refusal names the entry's branch. To set work aside, Claude makes a WIP commit instead. If you want that entry, run the command yourself with the `!` prefix.
+- **Stops:** a [sub-agent](/workflow/work-lifecycle/#who-does-what) running git that changes your repository, such as `commit`, `push`, `reset`, `checkout`, `merge`, or `stash`. Read-only git stays allowed.
+- **Why:** sub-agents working side by side share one working tree, so one stray checkout or reset discards another's edits.
+- **Claude:** the sub-agent reports its changes, and your session commits them.
 
-### No-verify
+A sub-agent in its own isolated worktree may commit, push, and catch up with `main` there. That is how an isolated [`/gaia-debt`](/workflow/debt/) run commits.
 
-- **Stops:** `git commit` or `git push` with `--no-verify`, `-n` on a commit, or `-c` or `--config-env` setting `core.hooksPath`. Each of these skips the git hooks.
-- **Why:** the pre-commit hook is the minimum check that keeps code that fails typecheck, lint, or its tests out of history. If Claude could skip it, it would only be a suggestion.
-- **When:** before the `git` command runs (`block-no-verify`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude fixes what the pre-commit hook reports and commits again. If the flag only appears inside the commit message text, Claude rewords the message.
+#### Moving another session's checkout
 
-### Pre-commit floor
+- **Stops:** switching the main checkout off a branch with an open pull request that another Claude session is using there.
+- **Why:** the switch would swap files out from under that session in the middle of its task.
+- **Claude:** leaves the checkout where it is.
+- **You:** run the command yourself if the branch is your own and you want to switch.
 
-- **Stops:** a commit whose staged files fail typecheck, [lint-staged](https://github.com/lint-staged/lint-staged), or their tests. It also stops a commit when the package registry cannot be read, or when GAIA's generated settings no longer match what they should be.
-- **Why:** it is the fixed, scripted check that keeps code failing typecheck, lint, or its own tests out of history, no matter what the Claude session decided.
-- **When:** at `git commit`, through the native git hook `.githooks/pre-commit`.
-- **Who acts:** Claude, and you only when you commit by hand.
-- **Clear it:** Claude fixes the failures it prints and commits again. If you commit by hand and it stops you, ask Claude to fix what it printed. If no hook runs at all, the clone's git hooks may be switched off, and nothing reports that at commit time. `/setup-gaia` checks for this on every run and offers to turn them on. Between runs, ask Claude:
+#### Another branch's stash
 
-  ```text
-  Check that this clone's git hooks are active, and turn them on if they are not.
-  ```
+- **Stops:** `git stash pop`, `apply`, `drop`, `branch`, or `clear` on an entry made on a different branch.
+- **Why:** every worktree shares one stash, and a bare `git stash pop` takes the newest entry, whoever made it.
+- **Claude:** sets work aside with a WIP commit instead.
+- **You:** run the command yourself if you want that entry.
 
-  See [Checking a clone](/workflow/git-conventions/#checking-a-clone).
+### Commit and push checks
 
-### Knip before a push
+These check what goes into a commit or a push. The ones that run as [git hooks](/workflow/git-conventions/#native-git-hooks) also run when you commit or push by hand. If one stops you, ask Claude to fix what it printed.
 
-- **Stops:** a push whose branch changes `apps/web/` and adds an unused file, export, or dependency.
-- **Why:** [Knip](https://knip.dev/) also runs in CI, so catching the finding here saves a failed run.
-- **When:** at `git push`, through the native git hook `.githooks/pre-push`. See [Native git hooks](/workflow/git-conventions/#native-git-hooks).
-- **Who acts:** Claude, and you only when you push by hand.
-- **Clear it:** Claude fixes what Knip reports and pushes again. If you push by hand and it stops you, ask Claude to fix what it printed.
+#### No-verify
 
-### Commit message format
+- **Stops:** `--no-verify`, and the other ways to skip the git hooks on a commit or push.
+- **Why:** if Claude could skip the pre-commit hook, it would only be a suggestion.
+- **Claude:** fixes what the hook reports and commits again.
 
-- **Stops:** a commit message that is not a Conventional Commit (`<type>(<scope>): <subject>`), and any commit when [commitlint](https://commitlint.js.org/) cannot run.
-- **Why:** commit messages, branch names, and pull request titles all use the same list of Conventional Commits types. With a squash merge, the pull request title becomes the commit message on `main`. A type GAIA does not know cannot be checked later on.
-- **When:** at `git commit`, through `.githooks/commit-msg`.
-- **Who acts:** Claude, and you only when you commit by hand.
-- **Clear it:** Claude rewrites the message with one of the types in `.gaia/conventional-commits.json`. When commitlint is missing, Claude runs `pnpm install` and commits again.
+#### Pre-commit floor
 
-### Machine-local references
+- **Stops:** a commit whose staged files fail typecheck, [lint-staged](https://github.com/lint-staged/lint-staged), or their tests. It also stops one when the package registry cannot be read, or when GAIA's generated settings are out of date.
+- **Why:** this scripted check runs no matter what the session decided. It is a git hook.
+- **Claude:** fixes the failures and commits again.
 
-- **Stops:** a commit, pull request, or issue whose text cites something only one machine has: a SPEC, FLOW, or plan number, or a concrete path under `.notebook/` or `.gaia/local/`. It reads commit messages, the lines a commit adds (prose in full, and code comments that take a whole line), and the title and body of a `gh pr create`, `gh pr edit`, `gh issue create`, or `gh issue edit`.
-- **Why:** nobody else can open a document that exists on one machine, and another machine's SPEC with the same number is a different document. A merged commit or pull request keeps the reference for good.
-- **When:** at `git commit`, through `.githooks/commit-msg` and `.githooks/pre-commit`, and before the `gh` command runs (`block-machine-local-ref-gh-text`).
-- **Who acts:** Claude, and you only when you commit by hand.
-- **Clear it:** Claude writes out what the reference stood for: the behavior, decision, or evidence. A placeholder such as `SPEC-NNN` passes. If you commit by hand and the hook catches one, do the same, or ask Claude to reword the message. See the [Notebook](/workflow/notebook/).
+Git hooks can be switched off in a clone, and nothing reports that at commit time. `/setup-gaia` checks on every run. Between runs, ask Claude:
 
-### Quality Gate
+```text
+Check that this clone's git hooks are active, and turn them on if they are not.
+```
 
-- **Stops:** Claude committing source changes before every step of the gate passes with zero warnings. The first step, [Duplicate value sets](#duplicate-value-sets), runs on every commit, even one that skips the rest of the gate. The [audit](#merge-without-the-audit) runs typecheck, lint, and unit tests after each of its fixes, and the end-to-end tests, the dev server check, and the build once on the final tree. It skips simplify and the localization check.
-- **Why:** the commit hook checks only the files you staged. The full gate catches what breaks elsewhere, including warnings that would otherwise ship.
-- **When:** before any commit that touches source code or config that affects these checks. This is a rule Claude follows (`.claude/rules/quality-gate.md`), not a hook. The [pre-commit floor](#pre-commit-floor) is the part that runs no matter what.
-- **Who acts:** Claude, and you to approve the commit. Outside a GAIA workflow that commits on its own, Claude shows you the results and asks before it commits. It also asks when a port it needs is in use or your `.env` is missing a variable.
-- **Clear it:** Claude fixes what it reports and reruns the steps the fix could affect. See [Quality Gate](/workflow/code-audit-team/#quality-gate) for its steps and when it runs.
+See [Checking a clone](/workflow/git-conventions/#checking-a-clone).
 
-### Duplicate value sets
+#### Knip before a push
 
-- **Stops:** a commit, and a pull request, where two lists of values in your TypeScript or shell hold the same three or more values, or one list is a hand-narrowed copy of another. TypeScript lists are arrays of string literals, unions of string literals, and `z.enum` calls. Shell lists are arrays of literal words and `case` arms of two or more words. Lists of numbers only, and lists a program builds from another, are never compared.
-- **Why:** a copied list drifts the first time its source changes, and nothing reports it. A pull request's audit sees only the branch's diff, so a copy made earlier in a file the branch did not touch goes unseen. This check reads the whole project.
-- **When:** as the first step of the Quality Gate on every commit, and as the `Value sets` job of the [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship) on every pull request. It runs `gaia value-sets`, a rule Claude follows locally (`.claude/rules/quality-gate.md`) and a required check on GitHub.
-- **Who acts:** Claude. Nothing for you to do, except an update that adds the check (see below).
-- **Clear it:** Claude fixes a finding in this order:
-  1. Imports the list from its source.
-  2. Derives the other list from it (`.filter`, `.slice`, a spread), or in shell sources one library both scripts use.
-  3. Keeps a copy that must stay with a marker comment, `sanctioned copy of <path>#<name>` for an exact copy or `subset of <path>#<name>` for a deliberately narrower one. The check verifies the marker: a copy must equal its source, and a subset must hold only values its source holds.
-  4. Excludes a path of deliberate fixed data with a path and a reason in `.gaia/value-sets.json`.
+- **Stops:** a push whose branch changes `apps/web/` and adds an unused file, export, or dependency. It is a git hook.
+- **Why:** [Knip](https://knip.dev/) also runs in CI, so catching it here saves a failed run.
+- **Claude:** fixes what Knip reports and pushes again.
 
-  A duplicate between two of GAIA's own files (`.claude/`, `.gaia/` and the like, not your app code) is not reported, since GAIA fixes those upstream. A copy of a GAIA list in your own files is reported. A pull request cannot excuse its own duplicate: on GitHub the check reads `.gaia/value-sets.json` and `.gaia/manifest.json` from the pull request's base, not its head.
+#### Commit message format
 
-  A project updating to 2.4.0 may already hold duplicates. The update's own Quality Gate runs the check, so findings may show up there first. After the update, ask Claude to run the value-sets check once and fix each finding. A repository admin then adds `Value sets` to the required checks in the repository settings. Re-running `/setup-gaia` does not add it to a project that already set up its required checks.
+- **Stops:** a message that is not a Conventional Commit (`<type>(<scope>): <subject>`), and any commit when [commitlint](https://commitlint.js.org/) cannot run. It is a git hook.
+- **Why:** commit messages, branch names, and pull request titles share one list of types, kept in `.gaia/conventional-commits.json`.
+- **Claude:** rewrites the message, or runs `pnpm install` when commitlint is missing.
+
+#### Machine-local references
+
+- **Stops:** a commit, pull request, or issue that cites something only one machine has, such as a SPEC, FLOW, or plan number, or a path under `.notebook/` or `.gaia/local/`.
+- **Why:** nobody else can open that document, and a merged reference stays for good.
+- **Claude:** writes out the behavior, decision, or evidence the reference stood for. A placeholder such as `SPEC-NNN` passes. See the [Notebook](/workflow/notebook/).
+
+A git hook checks commit messages, added prose, and added comments. A Claude Code hook checks the text of pull requests and issues.
+
+#### Quality Gate
+
+- **Stops:** committing source changes before every step of the gate passes with zero warnings. See [its steps and when it runs](/workflow/code-audit-team/#quality-gate).
+- **Why:** the pre-commit hook checks only staged files. The full gate catches what breaks elsewhere.
+- **Claude:** fixes what the gate reports and reruns the affected steps.
+- **You:** approve the commit, unless a GAIA workflow commits on its own. Claude also asks when a port it needs is in use or your `.env` is missing a variable.
+
+This is a rule Claude follows, not a hook. The [pre-commit floor](#pre-commit-floor) is the part that runs no matter what.
+
+#### Duplicate value sets
+
+- **Stops:** a commit or pull request where two lists in your TypeScript or shell hold the same three or more values, or one is a hand-narrowed copy of another. Lists of only numbers are not compared.
+- **Why:** a copied list drifts the first time its source changes. The audit sees only the branch's diff, while this check reads the whole project.
+- **Claude:** fixes each finding, in the order below.
+
+It is the first step of the Quality Gate on every commit. On GitHub it is the `Value sets` job of the [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship).
+
+##### How Claude fixes one
+
+1. Imports the list from its source.
+2. Derives one list from the other. In shell, both scripts use one shared library.
+3. Marks a copy that must stay with a comment, `sanctioned copy of <path>#<name>` or `subset of <path>#<name>`. The check verifies that the comment is true.
+4. Lists a file of deliberate fixed data in `.gaia/value-sets.json`, with a reason. On GitHub, the check reads this file from the pull request's base, so a pull request cannot excuse its own duplicate.
+
+Duplicates between two of GAIA's own files are not reported. GAIA fixes those in its releases.
+
+##### After updating to 2.4.0
+
+Your project may already hold duplicates. Ask Claude to find and fix them:
+
+```text
+Run the value-sets check on the whole project and fix each finding.
+```
+
+If your project had already set up its required checks, a repository admin then adds `Value sets` to them in the GitHub repository settings. Running `/setup-gaia` again does not add it.
 
 ## Pull requests and merge
 
-### Issue claim
+### Opening a pull request
 
-- **Stops:** Claude starting work on a GitHub issue already labelled `in-progress`.
-- **Why:** two agents or two people who start the same ticket do the work twice, then fight over the merge.
-- **When:** before a branch or worktree is created for work that closes an issue. This is a rule Claude follows (`.claude/rules/issue-claim.md`), not a hook, so nothing blocks the work mechanically.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude tells you the issue is taken and picks different work. GAIA removes the label when Claude merges the claiming pull request, and Claude removes it when it closes that pull request without merging or you tell it the work is dropped. On a `tech-debt` issue, the next `/gaia-debt` run removes a claim left behind.
+#### Issue claim
 
-### Draft pull requests
+- **Stops:** starting work on a GitHub issue already labeled `in-progress`. This is a rule Claude follows, not a hook.
+- **Why:** two sessions or two people on one issue do the work twice, then fight over the merge.
+- **Claude:** tells you the issue is taken and picks different work.
 
-- **Stops:** a `gh pr create` for this repository without `--draft`.
-- **Why:** reviewers get notified when a pull request is marked ready, and in a GAIA project that should happen when the audit passes. A pull request opened as ready notifies them before any audit has run.
-- **When:** before `gh pr create` runs (`block-pr-create-without-draft`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude adds `--draft` and runs the command again. When the audit passes, it marks the pull request ready. On a private repository, a pull request without `--draft` goes through, because some GitHub plans do not allow drafts there.
+GAIA removes the label when the claiming pull request merges. Claude removes it when it closes the pull request unmerged, or when you say the work is dropped.
 
-### Pull request title
+#### Draft pull requests
 
-- **Stops:** a `gh pr create` or `gh pr edit` whose title fails the commit lint once ` (#<n>)` is added to the end, and `--fill` with no `--title`.
-- **Why:** a squash merge uses the title as the commit message on `main`. Without this check, a title that passed every local check could fail CI after the pull request was already open.
-- **When:** before the `gh` command runs (`block-invalid-pr-title`). The advisory PR Conventions workflow repeats the check in CI.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude passes a Conventional Commits `--title` that still fits in 100 characters with the ` (#<n>)` suffix added.
+- **Stops:** opening a pull request without `--draft`. A private repository is let through, because some GitHub plans do not allow drafts there.
+- **Why:** reviewers are notified when a pull request is marked ready, which should happen after the audit passes.
+- **Claude:** adds `--draft`, and marks the pull request ready when the audit passes.
 
-### Fork pull requests
+#### Pull request title
 
-- **Stops:** checking out or fetching the branch of a pull request opened from a fork, and auditing or merging one. It also stops a pull request that `gh` cannot identify as fork or not.
-- **Why:** GAIA's merge steps run scripts from the files in your working folder. With a fork's branch checked out, those scripts become the fork author's code, running with your credentials.
-- **When:** before `gh pr checkout` or a `git fetch` of `pull/<n>/head` or `pull/<n>/merge` (`block-fork-pr-checkout`), and at the start of the merge workflow.
-- **Who acts:** You. Bringing in a fork's code is a trust decision, and the guard keeps Claude from fetching a fork's branch.
-- **Clear it:** read what the fork changes in GAIA's own files first. Claude can show you that without checking the branch out:
+- **Stops:** a title that is not a Conventional Commit, or that runs past 100 characters once GitHub adds the pull request number.
+- **Why:** a squash merge uses the title as the commit message on `main`.
+- **Claude:** corrects the title and tries again.
 
-  ```text
-  Show me the changes pull request #<n> makes under .claude/, .gaia/, and .github/, without checking it out.
-  ```
+#### Fork pull requests
 
-  If you accept them, bring the branch into your own repository yourself from a terminal, since the guard keeps Claude from fetching a fork's branch. These two commands copy the fork's commits to a branch in your repository without checking them out:
+- **Stops:** checking out, fetching, auditing, or merging a pull request from a fork, or one GitHub's CLI cannot identify.
+- **Why:** GAIA's merge steps run scripts from your working folder. On a fork's branch, those are the fork author's scripts, running with your credentials.
+- **You:** decide whether to trust the fork's code, then bring it in yourself.
 
-  ```bash
-  git fetch origin pull/<n>/head:<branch>
-  git push origin <branch>
-  ```
+1. Ask Claude what the fork changes in GAIA's own files:
 
-  Do not check the fork's branch out (`gh pr checkout` or `git switch`) at any point: that puts the fork's hooks and scripts in your working folder, where they run with your credentials. Then ask Claude to open a pull request from `<branch>` and audit it like any other.
+   ```text
+   Show me the changes pull request #<n> makes under .claude/, .gaia/, and .github/, without checking it out.
+   ```
 
-### Merge without the audit
+2. If you accept them, copy the fork's commits to a branch in your repository. Run this yourself in a terminal, since Claude is kept from fetching a fork's branch:
 
-- **Stops:** `gh pr merge` until the audit has cleared the pull request's current head commit. Only a clean verdict from [the audit](/workflow/code-audit-team/#the-audit), run from your main checkout's copy of GAIA, clears the merge. A record written by a branch's own copy, or before GAIA began naming the copy that wrote it, does not count, so Claude audits the pull request again. A commit pushed after a clean audit moves the head, so it needs another audit. An `--auto` merge must also name the audited head with `--match-head-commit`. While the [autonomy switch](/workflow/autonomy/#merging) is on, GAIA also turns back every merge unless the switch allows merging.
-- **Why:** unreviewed code reaching `main` is exactly what the audit exists to prevent.
-- **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
-- **Who acts:** Claude, and you when the audit parks. A park leaves the pull request open with its reason, for you to settle.
-- **Clear it:** Claude runs the audit and merges once it ends clean. When and how it offers a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit) is on that page. On a park, Claude gives the reason and [asks you what to do next](/workflow/code-audit-team/#accepting-a-parked-finding). Pull requests outside the audit's scope, and `chore(deps)` pull requests that only change dependency manifests, skip the audit. The hook clears them once their [PR review](#pr-review-not-complete) is complete.
+   ```bash
+   git fetch origin pull/<n>/head:<branch>
+   git push origin <branch>
+   ```
 
-### Scheduled audit accept
+3. Ask Claude to open a pull request from `<branch>` and audit it like any other.
 
-- **Stops:** Claude scheduling a prompt, a loop wake-up, or a remote trigger, or sending a message to another session, whose text is an `audit-accept` line.
-- **Why:** accepting a parked finding is your decision. A prompt Claude scheduled arrives looking like one you typed, so GAIA stops the line before it is sent.
-- **When:** before the tool call runs (`block-scheduled-audit-line`).
-- **Who acts:** you.
-- **Clear it:** type the line yourself, as shown in [Accepting a parked finding](/workflow/code-audit-team/#accepting-a-parked-finding).
+:::caution
+Never check the fork's branch out. That puts its hooks and scripts in your working folder.
+:::
 
-### PR review not complete
+### Merging
 
-- **Stops:** `gh pr merge` of a pull request that skips the audit, until its [PR review](/workflow/code-audit-team/#the-pr-review) has run in this checkout and every finding is decided, with each fix made. A later commit that is not one of the review's fixes or a catch-up merge from `main` needs a clean audit instead. The refusal says so. A pull request whose body still has a `## PR review` section in the format used before GAIA 2.4.0 is stopped too.
-- **Why:** a pull request the audit skips would otherwise reach you unread. An audited pull request owes no separate review, since the specialist audit runs its own.
-- **When:** before `gh pr merge` runs (`pr-merge-audit-check`), and before [`/gaia-wiki`](/maintenance/wiki/) queues its merge.
-- **Who acts:** Claude, and you only when the review stops for you, such as a fix it cannot make itself or a reviewer that returned nothing twice.
-- **Clear it:** Claude runs the review, decides each finding, makes each fix, and retries, or runs the audit when the refusal asks for it. For an old-format section, Claude re-renders it with the command the refusal names. The review's record lives in your checkout, and its copy in the pull request summary does not count, so a pull request merged from another clone gets its review again there.
+#### Merge without the audit
 
-### Audit base unreadable
+- **Stops:** `gh pr merge` until [the audit](/workflow/code-audit-team/#the-audit) has cleared the pull request's latest commit. A new commit needs a new audit.
+- **Why:** unreviewed code reaching `main` is what the audit exists to prevent.
+- **Claude:** runs the audit and merges once it is clean.
+- **You:** decide what happens when the audit parks, meaning it stops with a reason for you to settle. See [Accepting a parked finding](/workflow/code-audit-team/#accepting-a-parked-finding).
 
-- **Stops:** `gh pr merge` when the gate cannot read the pull request's head from GitHub, or when the base the audit reviewed from is no longer on the pull request's base branch.
-- **Why:** the audit's verdict covers one head reviewed against one base. If the pull request was retargeted after the audit, or the gate cannot confirm either, it cannot tell whether the audited change is the one being merged.
-- **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
-- **Who acts:** Claude, and you only when `gh` needs you to sign in again.
-- **Clear it:** Claude fetches the base branch and retries, or runs the audit again when the pull request was retargeted. The one step you may need to take yourself is signing `gh` back in with `gh auth login`, because it asks you to log in.
+Pull requests [outside the audit's scope](/workflow/code-audit-team/#what-the-audit-covers), and `chore(deps)` ones that only change dependency manifests, skip the audit. They need a [PR review](#pr-review-not-complete) instead. While the [autonomy switch](/workflow/autonomy/#merging) is on, every merge also needs its permission.
 
-### GAIA-Audit required check
+#### Scheduled audit accept
 
-- **Stops:** merging a pull request on GitHub until the `GAIA-Audit` status shows success for its latest commit.
-- **Why:** without a required check, anyone with merge rights could use the button on github.com and skip the audit entirely.
-- **When:** on GitHub, at merge. Set up by [`/setup-gaia`](/getting-started/setup-gaia/).
-- **Who acts:** Claude, and you only when you merge on github.com yourself.
-- **Clear it:** the audit posts the status when it ends clean, and marks the pull request ready for review. For a pull request that skips the audit, the merge hook posts the status as `skipped:` once its PR review is complete. So this check meets you only when you click merge on github.com. Ask Claude to merge it instead.
+- **Stops:** Claude scheduling or sending a message whose text is an `audit-accept` line.
+- **Why:** accepting a finding is your decision, and a scheduled prompt looks like one you typed.
+- **You:** type the line yourself, as shown in [Accepting a parked finding](/workflow/code-audit-team/#accepting-a-parked-finding).
 
-### CI required checks
+#### PR review not complete
 
-- **Stops:** merging a pull request on GitHub until the [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship)'s `Vitest and Playwright`, `Shellcheck and bats`, and `Value sets` checks pass on its latest commit.
-- **Why:** `GAIA-Audit` shows that the audit ran, not that the code passes. A commit that skipped the local [Quality Gate](/workflow/code-audit-team/#quality-gate) could otherwise merge with failing lint, typecheck, tests, shellcheck, or a copied list of values.
-- **When:** on GitHub, at merge. Set up by [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only), from GAIA 2.3.1.
-- **Who acts:** Claude.
-- **Clear it:** when a check fails, Claude's merge wait stops and reports which check failed. The merge stays queued and lands once the check passes, so ask Claude to fix the failure and push. `Vitest and Playwright` and `Shellcheck and bats` pass when nothing they cover changed. `Value sets` always runs.
+- **Stops:** merging a pull request that skips the audit until its [PR review](/workflow/code-audit-team/#the-pr-review) has run in this checkout and every finding is settled.
+- **Why:** nobody would have read it otherwise. An audited pull request needs no separate review.
+- **Claude:** runs the review, makes the fixes, and tries again. If anything else was added after the review, other than a catch-up merge from `main`, Claude runs the audit.
+- **You:** step in only when the review stops for you, such as a fix Claude cannot make.
 
-### Worthiness verdict
+The review's record stays in the checkout that ran it, so merging from another clone needs a new review there.
 
-- **Stops:** `gh pr merge` when a test the pull request changed has no worthiness record for its current content. This covers every test in the React app, including stories, Playwright tests, route tests, component and page tests, utility, service, and hook tests, and the tests in `apps/web/test/`. An exact rename is skipped. A story file in the old format, from before GAIA 2.3.0, also stops it, with the command that converts it, and so does a story file whose shape the check cannot read.
-- **Why:** every changed test is judged. The [worthiness review](/workflow/testing/#the-worthiness-review) judges each one on whether it can fail for a real reason and is worth keeping. The hook checks only that a record exists for the test's current content. It does not read the verdict or prove how the judging was done.
-- **When:** before `gh pr merge` runs (`worthiness-presence-check`).
-- **Who acts:** Claude, and you when a verdict needs your decision, such as deleting a test.
-- **Clear it:** GAIA normally finishes the judging before the audit runs ([the worthiness step](/workflow/testing/#the-worthiness-step)), so this gate is the backstop. If a record is missing, Claude runs the review on the changed tests and retries the merge. For an old-format story file, Claude converts it first.
+#### Audit base unreadable
 
-### Tech debt on the branch's own code
+- **Stops:** a merge when GAIA cannot read the pull request from GitHub, or when the pull request was pointed at a different base branch after the audit.
+- **Why:** the audit covers one commit against one base.
+- **Claude:** fetches the base and tries again, or reruns the audit.
+- **You:** run `gh auth login` if `gh` needs you to sign in again.
 
-- **Stops:** filing a `tech-debt` issue for a non-security finding on a line this branch wrote (`refused-authored`). A finding on the whole file counts when the branch changed that file. Security findings skip this check and follow [their own route](/workflow/tech-debt/#security-findings).
-- **Why:** code a branch wrote is that branch's work. The debt backlog should hold only unrelated finds, not problems left behind by the pull request that made them.
-- **When:** when `file-tech-debt` runs, before it reads GitHub. It compares the branch's committed changes with the point where the branch left `main`, so uncommitted edits do not count and nothing on `main` counts as written by a branch. If that comparison cannot be made, the issue is filed anyway and the run notes the check did not happen, since losing a finding costs more than one misplaced issue.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude fixes the finding on the branch, parks the pull request when the fix is too large, or records a Minor as a [residual](/workflow/tech-debt/#what-gets-recorded-instead-of-filed) with its reason. No issue is created.
+#### GAIA-Audit required check
 
-### Hand-rolled merge wait
+- **Stops:** merging on GitHub until the `GAIA-Audit` status shows success for the latest commit. [`/setup-gaia`](/getting-started/setup-gaia/) sets it up.
+- **Why:** without it, the merge button on github.com would skip the audit.
+- **Claude:** runs the audit, which posts the status when it clears the pull request.
+- **You:** meet this check only when you merge on github.com. Ask Claude to merge instead.
 
-- **Stops:** a shell loop that checks `gh pr view` or `gh pr checks` over and over without reading `mergeable`.
-- **Why:** a loop that only stops on `MERGED` never stops once the merge becomes impossible. A merge conflict turns it into a loop that runs until you notice and stop it.
-- **When:** before the Bash command runs (`block-handrolled-pr-poll`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude uses GAIA's merge wait instead, which also stops when the pull request can no longer merge.
+#### CI required checks
+
+- **Stops:** merging on GitHub until `Vitest and Playwright`, `Shellcheck and bats`, and `Value sets` pass on the latest commit. [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) sets them up.
+- **Why:** `GAIA-Audit` shows that the audit ran, not that the code passes.
+- **Claude:** reports which check failed. The merge stays queued and lands once the check passes.
+- **You:** ask Claude to fix the failure and push.
+
+#### Worthiness verdict
+
+- **Stops:** a merge when a test the pull request changed in the React app has no record from the [worthiness review](/workflow/testing/#the-worthiness-review). A story file in the format used before GAIA 2.3.0 also stops it.
+- **Why:** the review judges whether each test can fail for a real reason and is worth keeping. This gate checks only that the review happened, not its verdict.
+- **Claude:** runs the review, or converts the story file, and tries again.
+- **You:** decide when a verdict needs you, such as deleting a test.
+
+#### Tech debt on the branch's own code
+
+- **Stops:** filing a `tech-debt` issue for a problem in code this branch wrote. Security findings follow [their own route](/workflow/tech-debt/#security-findings).
+- **Why:** the backlog should hold unrelated finds, not problems left by the pull request that made them.
+- **Claude:** fixes the finding on the branch, parks the pull request when the fix is too large, or records a Minor as a [residual](/workflow/tech-debt/#what-gets-recorded-instead-of-filed).
+
+#### Hand-rolled merge wait
+
+- **Stops:** a shell loop that waits for a merge without checking whether the merge is still possible.
+- **Why:** after a merge conflict, such a loop runs until you notice it.
+- **Claude:** uses GAIA's merge wait, which stops when the pull request can no longer merge.
 
 ## Secrets and protected files
 
-### Reading secrets
+### Secrets
 
-- **Stops:** reading `.env` and `.env.<name>` files (but not `.env.example`), keys, certificates, files whose name contains `credential` (TypeScript source files such as `credentialService.ts` excepted), and anything under a `secrets` directory, through Read, Grep, or Bash. It also stops plain `env` or `printenv`, which print every environment variable.
-- **Why:** anything Claude reads goes into the session transcript and is sent to the model. Once a secret has been read, it is exposed.
-- **When:** before the tool call runs (`block-sensitive-read`).
-- **Who acts:** Claude, and you only when a file that holds no secret has a secret-like name.
-- **Clear it:** the refusal tells Claude what to do instead. Claude refers to the variable by name, reads `.env.example` for the list of names, and asks you for any value that is not secret. To set a value for one command, Claude uses `env NAME=value <cmd>`. For a key, certificate, or credential file that holds no secret, Claude asks you to read it out or rename it. Keep real values out of anything Claude reads.
+#### Reading secrets
 
-When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-decision), its read deny list in `.claude/settings.json` keeps Claude's shell commands away from the same files too.
+- **Stops:** reading `.env` files (except `.env.example`), keys, certificates, files with `credential` in the name (except TypeScript source), and anything under a `secrets` directory. It also stops a bare `env`, and `printenv`, which print your environment variables.
+- **Why:** anything Claude reads goes into the session transcript and is sent to the model.
+- **Claude:** refers to variables by name, reads `.env.example` for the list, and asks you for any value that is not secret.
+- **You:** if a file with a secret-like name holds no secret, rename it or read it out when Claude asks.
 
-### Writing secrets
+The guard covers Read, Grep, and common shell readers such as `cat` and `sed`. Others, such as `sort` or `base64`, are not caught. If you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-decision), it keeps Claude's shell commands away from the same files.
 
-- **Stops:** writes that contain an AWS key, a GitHub token, a private key, or a variable or object property with a secret-sounding name set to a real-looking value, such as `const API_KEY = '<secret>'`. It also stops any write to a `.env` file except `.env.example`, whatever the name's capitalization.
-- **Why:** a secret written into a tracked file is one commit away from the repository's history. `.env` files hold local secrets Claude is kept from reading, so a write there would overwrite values it cannot see.
-- **When:** before Edit, Write, or MultiEdit runs (`block-secrets-write`).
-- **Who acts:** Claude for secret values in code, and you for the values in `.env`.
-- **Clear it:** Claude moves a secret value out of the code and refers to it by name. Putting the real value in your gitignored `apps/web/.env` is yours, since Claude is kept from `.env` files by design. `.env.example` takes placeholder values.
+#### Writing secrets
 
-### GAIA's manifest
+- **Stops:** writing an AWS key, a GitHub token, a private key, or a real-looking value under a secret-sounding name. It also stops any write to a `.env` file except `.env.example`.
+- **Why:** a secret in a tracked file is one commit away from your history.
+- **Claude:** moves the value out of the code and refers to it by name.
+- **You:** put the real value in `apps/web/.env`, which git ignores.
 
-- **Stops:** writes to `.gaia/manifest.json`.
-- **Why:** the manifest lists only the files GAIA ships. `/gaia-fitness` reads it to tell GAIA's files from yours, so an entry you add could mark your own file as GAIA's and put it out of reach of fitness fixes. `/update-gaia` also replaces the whole file from the release, so the edit would be lost anyway.
-- **When:** before Edit, Write, or a Bash command that writes files runs (`block-manifest-write`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude never needs to write it; your files never belong there. `/update-gaia` writes it through a specific exemption.
+### Settings and generated files
 
-### Claude settings file
+#### GAIA's manifest
 
-- **Stops:** Claude changing a `.claude/settings.json` file without your approval. This file registers every GAIA hook and permission rule, so an edit to it decides which guards run. Claude's edit tools ask about the root file and any copy in a package or worktree. The exception is `apps/web/.claude/settings.json`, which they never edit ([Generated frontend settings](#generated-frontend-settings)). Shell writes ask about all of those, plus your personal `~/.claude/settings.json`. `settings.local.json` is not covered.
-- **Why:** no automatic check can tell an intended change from a guard being switched off. Only you know which one you meant.
-- **When:** before Edit, Write, or MultiEdit runs (a permission rule, in every permission mode), and before a Bash or Monitor command that writes the file through a redirect, `tee`, `sponge`, `sed -i`, `perl -i`, or as a `cp` or `mv` destination (`block-settings-write`).
-- **Who acts:** you. This one stops for your answer.
-- **Clear it:** approve the prompt if you meant the change, and deny it otherwise. With nobody there to answer, as in an unattended run, the prompt counts as a denial and the write does not happen. The guard has limits. In `bypassPermissions` mode the edit tools still ask, but a shell write goes through with no prompt, and other ways of writing the file, such as `perl -pi` or a short Python script, are not detected. As a second check, the [audit](#merge-without-the-audit) reviews any pull request that changes the root file against a checklist that flags a dropped or narrowed hook registration, a dropped deny or ask rule, and a broadened allow rule.
+- **Stops:** writes to `.gaia/manifest.json`, the list of files GAIA ships.
+- **Why:** listing your own file there would mark it as GAIA's, and `/update-gaia` replaces the whole file anyway.
+- **Claude:** leaves it alone. Only `/update-gaia` writes it.
 
-### Generated frontend settings
+#### Claude settings file
 
-- **Stops:** direct edits to `apps/web/.claude/settings.json`, and a commit when it no longer matches what the generator produces.
-- **Why:** the file is generated from the root `.claude/settings.json` plus `apps/web/.claude/settings.overlay.json`, so a hand edit is overwritten the next time it is generated.
-- **When:** before the Edit runs (a permission rule), and at `git commit` (the pre-commit hook).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude edits the root settings or the overlay instead, regenerates the frontend settings, and stages the result. The edit deny itself carries no message, but the `generated-files` [rule](/reference/rules/) loads as soon as Claude reads the file and names the source to change. If a direct edit slips through anyway, the pre-commit hook names the regenerate step, and Claude runs it and commits again. To change a setting, ask:
+- **Stops:** changing a `.claude/settings.json` file without your approval, including your personal `~/.claude/settings.json` from a shell command. `settings.local.json` is not covered.
+- **Why:** this file decides which guards run, and only you can tell an intended change from a guard being switched off.
+- **You:** approve the prompt if you meant the change, and deny it otherwise. With nobody there to answer, it counts as denied.
 
-  ```text
-  Add <setting> to the root .claude/settings.json and regenerate the frontend settings.
-  ```
+The guard has limits. In `bypassPermissions` mode, a shell write goes through with no prompt. Some ways of writing the file, such as a short Python script, are not detected. As a second check, the [audit](#merge-without-the-audit) looks for weakened guards in any pull request that changes the root settings file.
 
-  You approve the edit to the root file when Claude Code asks ([Claude settings file](#claude-settings-file)).
+#### Generated frontend settings
 
-### Audit records and protected state
+- **Stops:** direct edits to `apps/web/.claude/settings.json`, and a commit when it is out of date.
+- **Why:** GAIA generates it from the root `.claude/settings.json` plus `apps/web/.claude/settings.overlay.json`, so a direct edit would be overwritten.
+- **Claude:** edits one of those two files and regenerates the settings.
+- **You:** approve the edit when it is to the [root file](#claude-settings-file).
 
-- **Stops:** Claude's own tools writing, moving, or deleting anything in `.gaia/local/protected/`, which holds the audit's verdict records, the [autonomy switch](/workflow/autonomy/) and its decision log, and your context checkpoint override. It also stops them writing the per-session context and usage limit readings.
-- **Why:** the merge gate trusts a clean verdict record, and the checkpoints trust the readings. If Claude could write them, it could clear a merge no audit cleared or move a checkpoint line.
-- **When:** before the tool call runs (`block-audit-loop-write`).
-- **Who acts:** Claude never needs these files. You act only when one of them is wrong.
-- **Clear it:** delete or move the file yourself from a terminal outside Claude Code, since Claude is kept from that folder by design. The guard reads only Claude's own tool calls, so it stops drift, not a deliberate workaround.
+To change a setting, ask:
 
-### ESLint config
+```text
+Add <setting> to the root .claude/settings.json and regenerate the frontend settings.
+```
 
-- **Asks** before any edit to an `eslint.config.*` file, whatever the name's capitalization.
-- **Why:** a config edit can silence a rule just as easily as it can make an approved migration, and only you know which one you meant.
-- **When:** before Edit or Write runs (`block-eslint-config-edit`).
-- **Who acts:** You. Claude Code shows you a permission prompt.
-- **Clear it:** approve the prompt when the edit is the one you want, and deny it when it is not.
+#### Audit records and protected state
 
-### Destructive deletes
+- **Stops:** Claude changing anything in `.gaia/local/protected/`, which holds the audit's verdicts, the [autonomy switch](/workflow/autonomy/) and its log, and your [red band setting](/models-and-context/token-efficiency/#context-bands). It also covers the saved context and usage readings.
+- **Why:** the merge gate trusts these records. If Claude could write them, it could clear a merge no audit cleared.
+- **You:** if one of these files is wrong, delete or move it yourself in a terminal.
 
-- **Stops:** `rm -rf` of `/`, an absolute path outside the allowed scratch folders, `$HOME`, `.`, `*`, dotfile or brace globs, `.git`, `.claude` and anything in it, and `node_modules`, plus `--no-preserve-root`.
-- **Why:** each one can delete far more than you meant, in one command, with no undo:
-  - **An absolute path** can reach anywhere on your machine, outside the repository. One containing `..` resolves somewhere its spelling does not name.
-  - **`$HOME` or `~`** holds far more than this repository, and git cannot restore what lives outside it.
-  - **`.`** wipes the whole working folder, `.git` and `.claude` included. **`*`** removes every file and folder in it that is not hidden. Dotfile and brace globs remove `.git` and `.claude`.
-  - **`.git`** holds the repository's history, and a commit you have not pushed exists nowhere else.
-  - **`.claude`** holds the hooks, skills, agents, and settings.
-  - **`--no-preserve-root`** switches off rm's own refusal to delete the filesystem root.
-- **When:** before the Bash command runs (`block-rm-rf`).
-- **Who acts:** Claude, and you only when `node_modules` really has to go.
-- **Clear it:** Claude deletes by an explicit relative path, and removes one file under `.claude/` with a plain `rm <file>` (no flags). Claude can never run `rm -r` or `rm -f` on `node_modules`. For a broken or stale install, the refusal points Claude to `pnpm install`, which repairs `node_modules` in place. When it really has to go, delete it yourself in a terminal, then ask Claude to run `pnpm install`.
+#### ESLint config
 
-### Process kills by name
+- **Stops:** Claude editing an `eslint.config.*` file until you approve it.
+- **Why:** an edit can silence a rule as easily as it can make a change you want.
+- **You:** approve the prompt when the edit is the one you want, and deny it when it is not.
 
-- **Stops:** `pkill`, `killall`, `xargs` handing input to `kill`, a `kill` whose PIDs come from a command substitution such as `kill $(pgrep node)`, and `kill -1` or `kill 0`.
-- **Why:** a name or pattern matches any process on your machine that fits it, not only the ones Claude started, so another session's test run or a dev server in another worktree stops with it. `kill -1` reaches every process you own.
-- **When:** before the Bash or Monitor command runs (`block-pattern-kill`).
-- **Who acts:** Claude.
-- **Clear it:** Claude stops a process it started by its PID, or as its own background task. To stop one it did not start, such as a dev server holding a port, ask Claude. It looks up that process's PID and kills only it.
+### Deletes and process kills
+
+#### Destructive deletes
+
+- **Stops:** `rm -rf` of `/`, your home folder, the current folder, `*`, `.git`, `.claude`, `node_modules`, or an absolute path outside the scratch folders.
+- **Why:** each one can delete far more than you meant, with no undo.
+- **Claude:** deletes by an explicit relative path. For a broken `node_modules`, it runs `pnpm install`, which repairs the folder in place.
+- **You:** if `node_modules` really has to go, delete it yourself in a terminal, then ask Claude to run `pnpm install`.
+
+#### Process kills by name
+
+- **Stops:** `pkill`, `killall`, `kill $(pgrep node)`, `kill -1`, and similar.
+- **Why:** a name matches every process that fits it, including another session's test run or dev server.
+- **Claude:** stops one process by its ID. To stop one it did not start, such as a dev server holding a port, ask Claude to find it and stop only that one.
 
 ## Worktrees and parallel work
 
-### Worktree path mismatch
+### Working in the right checkout
+
+#### Worktree path mismatch
 
 - **Stops:** an edit whose path points into a different checkout than the worktree the session is working in.
-- **Why:** an absolute path left over from before the session switched worktrees still points to a real file, just in the wrong checkout. The edit would land there without any warning.
-- **When:** before Edit, Write, or MultiEdit runs (`block-worktree-path-mismatch`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude redoes the edit with the path inside the session's worktree.
+- **Why:** a path left over from before the switch still points to a real file, so the edit would land in the wrong checkout without a warning.
+- **Claude:** redoes the edit with the right path.
 
-### Main-checkout-only commands
+#### Main-checkout-only commands
 
-- **Stops:** `/setup-gaia`, `/gaia-debt`, `/gaia-next`, and the maintenance commands when run from inside a linked worktree.
-- **Why:** a linked worktree holds another task's work. These commands set up the clone or create their own branch, and must not write onto another task's branch.
-- **When:** at the start of the command.
-- **Who acts:** You, since you started the command.
-- **Clear it:** a session cannot leave its worktree, so the refusal asks you to move it. Open Claude Code in the main checkout the refusal names and run the command there. The commands that change files then make their own worktree.
+- **Stops:** `/setup-gaia`, `/gaia-debt`, `/gaia-next`, and the maintenance commands when run inside a linked worktree.
+- **Why:** a linked worktree holds another task's work.
+- **You:** open Claude Code in the main checkout the message names and run the command there.
 
-### Out-of-date or unpushed main
+### Starting work
 
-- **Stops:** starting new work (a debt drain, a maintenance run, ad-hoc work) while your checkout's GAIA version is behind the remote's, or while your local `main` has commits you have not pushed.
-- **Why:** the new work would branch from an out-of-date `main`. A new worktree is cut from the remote's `main`, so unpushed commits would be missing from the branch and its pull request.
-- **When:** at the start of the command. Resuming earlier work is never stopped.
-- **Who acts:** You. For a version behind, you make one choice, and in auto mode Claude makes it for you. For unpushed commits, only you can act, since Claude never pushes for you, and auto mode stops too.
-- **Clear it:** for a version behind, Claude asks once; choose **Pull now and restart**, and Claude pulls and starts the command again. For a command only you can start, Claude prints it for you to paste. A command started in auto mode picks the pull without asking. Inside a linked worktree there is no pull option: open Claude Code in the main checkout, run `/update-gaia` there to pull, then start the command again. For unpushed commits, Claude names how many and gives you the push to run, `git push origin main`, or asks you to reconcile `main` first when the remote moved too. Then start the command again. This check runs only in the main checkout, not inside a linked worktree. A repository with no remote, or whose `main` was never pushed, is not stopped.
+#### Out-of-date or unpushed main
 
-### Ports
+- **Stops:** starting new work while your checkout's GAIA version is behind the remote's, or while your local `main` has commits you have not pushed. Resuming earlier work is never stopped.
+- **Why:** the new branch would start from an old `main`, or miss your unpushed commits.
 
-- **Stops:** `pnpm dev`, `pnpm storybook`, or `pnpm pw` on a port another checkout is using, and in a worktree that has no port file.
-- **Why:** if two servers slide onto each other's ports, you end up testing the wrong checkout's code.
-- **When:** at server start.
-- **Who acts:** Claude, and you only when another checkout's server holds the port.
-- **Clear it:** in a worktree with no port file, Claude runs the setup step the refusal names. To start it yourself, ask:
+| Cause | What you do |
+|---|---|
+| Version behind | Choose **Pull now and restart**. In auto mode, Claude chooses it for you. If Claude prints the command instead of restarting it, paste it. |
+| Version behind, in a linked worktree | Run `/update-gaia` in the main checkout to pull, then start the command again. |
+| Unpushed commits | Run the `git push origin main` Claude gives you, then start the command again. Claude never pushes `main` for you. |
 
-  ```text
-  This worktree has no port file. Set it up again.
-  ```
+If the remote `main` has moved too, Claude asks you to reconcile the two first.
 
-  Claude asks you before stopping a server that another checkout owns, or one it cannot identify.
+#### Ports
+
+- **Stops:** starting the dev server, Storybook, or Playwright on a port another checkout is using, or in a worktree with no assigned ports.
+- **Why:** if two servers take each other's ports, you end up testing the wrong checkout's code.
+- **Claude:** sets up the worktree's ports.
+- **You:** answer when Claude asks before stopping a server that another checkout owns.
+
+To start the port setup yourself, ask:
+
+```text
+This worktree has no port file. Set it up again.
+```
 
 ## Dependencies
 
+The two install rules are [pnpm](https://pnpm.io/) settings, so they also apply when you install a package yourself.
+
 ### Release-age window
 
-- **Stops:** installing a package version published less than 3 days ago (`minimumReleaseAge: 4320`, strict).
-- **Why:** publicized npm compromises have been pulled within hours, mostly within a day. Three days covers that range, with extra room for a release published just before a weekend.
-- **When:** at `pnpm install` or `pnpm add`.
-- **Who acts:** Claude, and you only when you need a version sooner.
-- **Clear it:** Claude installs an older, mature version instead, and [`/update-deps`](/maintenance/update-deps/) skips versions inside the window on its own and picks them up on a later run. Make an exception only when you need a version sooner and you have checked where it came from. Then ask Claude to add it to the exception list in `pnpm-workspace.yaml`:
+- **Stops:** installing a package version published less than 3 days ago.
+- **Why:** publicized npm compromises have been pulled within hours, mostly within a day.
+- **Claude:** installs an older version. [`/update-deps`](/maintenance/update-deps/) picks up the newer one on a later run.
+- **You:** approve an exception if you need a version sooner and have checked where it came from:
 
   ```text
   I have checked where <package>@<version> came from. Add that exact version to the release-age exception list in pnpm-workspace.yaml, with a comment saying who checked it and why.
   ```
 
-  `/update-deps` honors the same list: a version on it skips the age wait.
-
 ### Trust downgrade
 
-- **Stops:** installing a package version with a lower trust level than earlier releases of the same package (`trustPolicy: no-downgrade`). The trust level comes from npm provenance: a signed record of how and where a version was built and published.
-- **Why:** a package that used to ship with provenance and suddenly does not is a sign of a possible account takeover.
-- **When:** at every `pnpm install` or `pnpm add`, checked against the whole lockfile, including `--frozen-lockfile` runs in CI.
-- **Who acts:** Claude, and you only to approve an exception for a known-good older release.
-- **Clear it:** Claude picks a version with equal or better provenance. When the flagged version is a known-good old release from before the package added provenance, ask Claude to add it to the trust exception list in `pnpm-workspace.yaml`:
+- **Stops:** installing a version with less npm provenance than earlier releases of the same package. Provenance is a signed record of how and where a version was built. The check covers the whole lockfile, in CI too.
+- **Why:** a package that suddenly loses its provenance may have had its account taken over.
+- **Claude:** picks a version with equal or better provenance.
+- **You:** approve an exception for a known-good release from before the package added provenance:
 
   ```text
   <package>@<version> is a known-good release from before the package added provenance. Add that exact version to the trust-policy exception list in pnpm-workspace.yaml, with a comment naming the package that requires it.
@@ -441,61 +431,53 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
 ### Lockfile edits
 
-- **Stops:** Claude editing `pnpm-lock.yaml` by hand.
-- **Why:** hand edits often leave the lockfile broken or out of step with itself. [pnpm](https://pnpm.io/) rewrites it correctly.
-- **When:** before the edit runs (a permission deny in `.claude/settings.json`).
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude changes `package.json` or `pnpm-workspace.yaml`, then runs `pnpm install`, `pnpm add`, or `pnpm remove` and lets pnpm rewrite the lockfile. The `generated-files` [rule](/reference/rules/) loads when Claude reads the lockfile, so Claude has this step before it tries an edit.
+- **Stops:** Claude editing `pnpm-lock.yaml` directly.
+- **Why:** such edits often leave the lockfile broken.
+- **Claude:** changes `package.json` or `pnpm-workspace.yaml` and lets pnpm rewrite the lockfile.
 
 ## Updates and setup
 
-### /update-gaia checksum
+### GAIA updates
 
-- **Stops:** an update whose release bundle does not match its published `.sha256` checksum, or has no checksum.
-- **Why:** a damaged or tampered bundle would be merged straight into your Claude setup and hooks.
-- **When:** before the update question, in [`/update-gaia`](/maintenance/update-gaia/).
-- **Who acts:** You. The run stops and deletes the bad download.
-- **Clear it:** run `/update-gaia` again for a fresh download. If that one also fails the checksum, the release is damaged or has been tampered with; type [`/gaia-forensics`](/maintenance/forensics/) to report it.
+#### /update-gaia checksum
 
-### 1.x baseline
+- **Stops:** an update whose download does not match its published checksum, or has none.
+- **Why:** a damaged or tampered download would be merged into your Claude setup and hooks.
+- **You:** run [`/update-gaia`](/maintenance/update-gaia/) again for a fresh download. If that fails too, type [`/gaia-forensics`](/maintenance/forensics/) to report it.
+
+#### 1.x baseline
 
 - **Stops:** `/update-gaia` from a GAIA 1.x project.
-- **Why:** 2.0.0 moved the app out of the repository root. Merging that into a 1.x project would make every app file look deleted by GAIA, and the update would offer to delete your app.
-- **When:** before any download or change.
-- **Who acts:** You, to say go.
-- **Clear it:** Claude offers to run the 2.0.0 migration instead. Choose **Run it**, and Claude follows the migration in the same session.
+- **Why:** 2.0.0 moved the app out of the repository root, so a direct update would offer to delete your app.
+- **You:** choose **Run it** when Claude offers the 2.0.0 migration. Claude runs it in the same session.
 
-### Teammate's update in progress
+#### Teammate's update in progress
 
-- **Stops:** your `/update-gaia` while a teammate's update is in progress.
-- **Why:** two people updating at once produce two conflicting update pull requests.
-- **When:** before any download, branch, or worktree.
-- **Who acts:** You.
-- **Clear it:** wait for the teammate's update pull request to merge or close, or talk to them; the refusal names the pull request and its author.
+- **Stops:** your `/update-gaia` while a teammate's update is open.
+- **Why:** two updates at once produce two conflicting pull requests.
+- **You:** wait for the pull request the message names to merge or close, or talk to its author.
 
-### Outside a GAIA project
+### Setup and tools
+
+#### Outside a GAIA project
 
 - **Stops:** `/gaia-init` anywhere but the root of a project created by `npx create-gaia`.
-- **Why:** init renames the project, removes GAIA branding, and rewrites files throughout the folder it runs in. Without GAIA's manifest there is no GAIA project to set up, and in the GAIA source itself it would rewrite GAIA.
-- **When:** at `/gaia-init`'s first `gaia init` step, which runs after pnpm, the dependency install, and your answers to the setup questions.
-- **Who acts:** You, since you started the command.
-- **Clear it:** run it in a project created with `npx create-gaia`.
+- **Why:** init renames the project and rewrites files throughout the folder.
+- **You:** run it in a project created with `npx create-gaia`.
 
-### Tool versions
+#### Tool versions
 
-- **Stops:** [`/setup-gaia`](/getting-started/setup-gaia/#1-prerequisites) and [`/update-gaia`](/maintenance/update-gaia/#what-it-does) when Node, git, jq, `lsof` (macOS), or `ss` (Linux) is missing or older than GAIA needs. Both also check pnpm, and `/update-gaia` measures against the new release's own minimums.
-- **Why:** below these versions part of GAIA breaks or quietly does less.
-- **When:** at the start of `/setup-gaia`, and in `/update-gaia` before its **Proceed** question, before anything is branched or merged.
-- **Who acts:** Claude, with your go-ahead. Claude walks you through the update in the same run, and hands you any step that needs your password or a fresh terminal.
-- **Clear it:** answer Claude's install question, or run the step it hands you and tell it when it ran. See [Tools](/reference/tools/#checked-on-every-setup-and-update) for each tool's minimum, why GAIA needs it, and how the update goes.
+- **Stops:** [`/setup-gaia`](/getting-started/setup-gaia/#1-prerequisites) and [`/update-gaia`](/maintenance/update-gaia/#what-it-does) when a tool GAIA needs is missing or too old.
+- **Why:** below these versions, part of GAIA breaks or quietly does less.
+- **Claude:** walks you through the update in the same run.
+- **You:** answer the install question, and run any step that needs your password or a fresh terminal. See [Tools](/reference/tools/#checked-on-every-setup-and-update) for each minimum version.
 
-### jq not installed
+#### jq not installed
 
-- **Stops:** any Claude tool call a guard hook would check, while [jq](https://jqlang.org/) is not installed. A call the guard can tell it does not cover, such as the command that installs jq, still goes through.
-- **Why:** the guard hooks read each call with jq. A guard that cannot read the call would otherwise let it through unchecked, so the guards would quietly switch off.
-- **When:** before the tool call runs, in the guard hooks.
-- **Who acts:** Claude, with your go-ahead. The guards let the install command through, so Claude can install jq itself. Installing it can ask for your password, and then Claude hands you the command to type with the `!` prefix.
-- **Clear it:** answer Claude's install question, then Claude retries. See [jq](/reference/tools/#jq).
+- **Stops:** any tool call a guard would check, while [jq](https://jqlang.org/) is missing. The command that installs jq still goes through.
+- **Why:** the guards read each call with jq, so without it they would quietly switch off.
+- **Claude:** installs jq with your go-ahead, then tries again.
+- **You:** if the install needs your password, type the command Claude gives you. See [jq](/reference/tools/#jq).
 
 ## Tests and lint
 
@@ -503,38 +485,31 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
 ### Audit path classes
 
-- **Stops:** the merge hook's skip for pull requests outside the audit's scope, when `main`'s `.gaia/audit/path-classes.json` is missing, cannot be read, or holds a key that is not one of its lists (a misspelled list name, for example). Such a pull request then needs the audit like any other. The audit does not start when `main`'s copy is not valid, and Claude reports the problem.
-- **Why:** without the file, GAIA cannot tell which changed files the audit covers, and an unknown answer is not the same as "none".
-- **When:** before `gh pr merge` runs (`pr-merge-audit-check`), and when the audit starts.
-- **Who acts:** Claude, and you only to confirm path patterns you added yourself.
-- **Clear it:** the audit's refusal names what is wrong with the file. Fix or restore it on `main`. A key that is not a list name is usually a typo; rename it, or start it with `_` to keep it as a note. Or ask:
+- **Stops:** the audit, and any merge that would skip it, when `.gaia/audit/path-classes.json` on `main` is missing or broken. A misspelled list name counts as broken.
+- **Why:** this file tells GAIA [which files the audit covers](/workflow/code-audit-team/#what-the-audit-covers).
+- **Claude:** reports what is wrong with the file.
+- **You:** ask Claude to repair it, and confirm any path patterns you added:
 
   ```text
   .gaia/audit/path-classes.json on main is missing or broken. Restore it from the GAIA release this project is on, keeping any path patterns I added.
   ```
 
-A file that no list in `.gaia/audit/path-classes.json` names still needs the audit. See [What the audit covers](/workflow/code-audit-team/#what-the-audit-covers).
-
 ### eslint-disable reason
 
-- **Stops:** an `eslint-disable` comment with no `-- reason` after it (`@gaia-harness/lint`).
-- **Why:** a later reader, human or agent, needs to know why the rule was turned off at that spot. Without the reason, nobody can tell whether the disable is still needed or safe to remove.
-- **When:** at lint, so at `git commit` through the pre-commit hook and in the Quality Gate.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude fixes the code so the rule passes. It disables the rule only when the fix would be worse (a false positive, a gap in a library's typings, or a rule that does not fit the case), and the reason after `--` says which.
+- **Stops:** an `eslint-disable` comment with no `-- reason` after it.
+- **Why:** without the reason, nobody can tell whether the disable is still needed.
+- **Claude:** fixes the code so the rule passes. It disables the rule, with a reason, only when the fix would be worse.
 
 ### File size limit
 
-- **Stops:** a `.ts` or `.js` file over 300 lines of code, or a `.tsx` or `.jsx` file over 400 (`max-lines`, set by `@gaia-harness/lint`). Blank lines and comments do not count. Tests, stories, the Storybook and Playwright folders, language files, config files at the package root, type declarations, and the [shadcn](https://ui.shadcn.com/) components in `ui` are exempt.
+- **Stops:** a `.ts` or `.js` file over 300 lines of code, or a `.tsx` or `.jsx` file over 400. Blank lines and comments do not count.
 - **Why:** a long file collects unrelated work, and Claude spends context on all of it every time it reads the file.
-- **When:** at lint, so at `git commit` through the pre-commit hook and in the Quality Gate.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude splits the file by what its parts do. A file that is long by nature, such as a schema or a lookup table, takes an `eslint-disable max-lines` with [its reason](#eslint-disable-reason).
+- **Claude:** splits the file by what its parts do. A file that is long by nature, such as a lookup table, takes an `eslint-disable max-lines` with [its reason](#eslint-disable-reason).
+
+Tests, stories, the Storybook and Playwright folders, language files, config files at the package root, type declarations, and the [shadcn](https://ui.shadcn.com/) components in `ui` are exempt.
 
 ### Story accessibility opt-out
 
-- **Stops:** a story that skips its accessibility check, unless its id and a reason are recorded in `apps/web/test/story-a11y-opt-out.test.tsx`. A story skips the check when it sets `parameters.a11y.test` to `'todo'` or `'off'`, sets `parameters.a11y.disable`, turns on the `a11y.manual` global, has a `!test` tag, or uses `a11y` context, config, or options that differ from `.storybook/a11y.ts`.
-- **Why:** the Storybook test runs are the only accessibility scans a story gets, once in the light theme and once in the dark theme, and one opt-out skips both. A story that quietly opted out would have no accessibility check at all.
-- **When:** in the [Storybook](https://storybook.js.org/) test run, so at `git commit` for staged stories and in the Quality Gate.
-- **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude fixes the markup so the story passes. If the opt-out is truly needed, Claude adds the story id and its reason to the test's opt-out list.
+- **Stops:** a [Storybook](https://storybook.js.org/) story that turns off or changes its accessibility check, unless its id and a reason are recorded in `apps/web/test/story-a11y-opt-out.test.tsx`.
+- **Why:** the Storybook test runs are the only accessibility scans a story gets.
+- **Claude:** fixes the markup so the story passes, or records the opt-out with its reason when it is truly needed.

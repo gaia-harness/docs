@@ -5,48 +5,68 @@ description: Which Claude model each GAIA workflow uses at each step, how GAIA p
 
 import { Aside } from '@astrojs/starlight/components';
 
-Your session's model handles the conversation, the decisions, and every step that needs you. When a GAIA workflow hands a step to a [sub-agent](https://code.claude.com/docs/en/sub-agents) (a separate Claude instance with its own fresh context), GAIA picks the sub-agent's model for that kind of work. This page lists every one of those choices.
+Your session's model handles the conversation, the decisions, and every step that needs you. When a GAIA workflow hands a step to a [sub-agent](https://code.claude.com/docs/en/sub-agents) (a separate Claude instance with its own context), GAIA picks the model for that kind of work.
 
 ## How GAIA picks a model
 
-GAIA ranks models by how well they fit the work: how much reasoning it needs, and how closely the model has to stick to its instructions. Price decides only between two models that fit equally well.
+GAIA picks the model that best fits the work, by how much reasoning it needs and how closely it has to follow instructions. Price decides only between two models that fit equally well.
 
 | Kind of work | Model | Why it fits |
 |---|---|---|
 | Pulling out, sorting, or listing items by a written rule | Haiku | A rule decides each item, and the result can be counted or checked. |
-| Following a template, a rule id, or a written convention: scaffolding from a pattern, or a fix for one lint rule | Haiku | The template already holds the answer. More reasoning adds nothing. |
-| Reading widely and making a call on each item: research, checking a finding, verifying | Sonnet | The instructions carry the judgment, and Sonnet applies it one item at a time without straying from them. |
+| Following a template or a written convention, such as scaffolding or a fix for one lint rule | Haiku | The template already holds the answer. More reasoning adds nothing. |
+| Reading widely and making a call on each item, such as research or checking a finding | Sonnet | The instructions carry the judgment, and Sonnet applies it one item at a time without straying from them. |
 | A bounded change with a written plan and a check behind it | Sonnet | The plan carries the judgment, and Sonnet sticks to the plan. |
-| Review: finding what a change got wrong | Opus | It needs sustained judgment and a wide view. A missed defect costs more than the price difference. |
+| Reviewing a change to find what it got wrong | Opus | It needs sustained judgment and a wide view. A missed defect costs more than the price difference. |
 | Wording, architecture, and design decisions | Opus (or Fable) | One weak choice here carries into everything built on it. |
 
 <Aside type="note" title="GAIA never chooses Fable on its own">
 A step runs on Fable only when your session is on Fable and the step uses your model.
 </Aside>
 
-Some steps never leave your session: a step that asks you something (a sub-agent cannot), small work, and quick edit-run-fix loops, where handing off costs more than it saves. For the roles sub-agents take and why only your session commits, see [Who does what](/workflow/work-lifecycle/#who-does-what).
+### What stays in your session
+
+Some steps never go to a sub-agent:
+
+- Steps that ask you something, which a sub-agent cannot do
+- Small work and quick edit-run-fix loops, where handing off costs more than it saves
+
+For the roles sub-agents take, see [Who does what](/workflow/work-lifecycle/#who-does-what).
 
 ### Effort
 
-GAIA sets no effort, with one exception, code review. Every sub-agent runs at your session's `/effort` level, the same as work your session does itself, so a low-effort session reviews at low and a high-effort one at high. The exception is the [audit](/workflow/code-audit-team/)'s [code review](/workflow/code-audit-team/#the-code-review), which always runs `/code-review` at its `high` level. Claude's own review of its branch, before the first audit, uses the same level. It is `/code-review`'s own depth setting, not `/effort`. The `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides the level on a machine. Set it in your shell profile, then restart Claude Code. GAIA chooses the model. You choose the effort, except for those code reviews.
+GAIA chooses the model, and you choose the effort. Every sub-agent runs at your session's `/effort` level, so a low-effort session hands off low-effort work.
+
+**Code review is the exception.** The [audit's code review](/workflow/code-audit-team/#the-code-review), and Claude's own review before the first audit, always run `/code-review` at its `high` level. That is `/code-review`'s own depth setting, not `/effort`.
+
+To override the effort level on a machine, set the `CLAUDE_CODE_EFFORT_LEVEL` environment variable in your shell profile, then restart Claude Code.
 
 ## Model at each step
 
 A step not listed here runs on your session's model. That covers `/gaia-debt`, `/gaia-residue`, `/gaia-codify`, `/gaia-forensics`, and any sub-agent a workflow starts without naming a model.
 
+### The audit
+
+These are the steps of [the audit](/workflow/code-audit-team/), and the test review that runs before it.
+
+| Step | Model |
+|---|---|
+| [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), which judges changed tests before the audit, and the tests the audit's fixes touched | Opus |
+| Fixing the tests the evaluator sends back, before the audit | Sonnet |
+| Reading your requirements from the record of your prompts | Sonnet |
+| The [code review](/workflow/code-audit-team/#the-code-review) | Opus |
+| [`audit-refuter`](/reference/agents/#audit-refuter), which challenges a Critical or Major finding, and settles one the fixer disputes | Sonnet |
+| The fixer | Sonnet |
+| [`security-test-writer`](/reference/agents/#security-test-writer), for each security behavior a fix adds or changes | Sonnet |
+| The judge, for a Critical or Major finding the specialist audit could not settle, or a repair that conflicts with your requirements | Opus |
+| Checking the repair the judge chose | Opus |
+| The prose check, on wording the audit's fixes wrote and on repeat audits of wording-only changes | Opus |
+| [`pr-reviewer`](/reference/agents/#pr-reviewer), in the specialist audit and on a pull request the audit skips | Opus |
+
+### Maintenance commands
+
 | Workflow | Step | Model |
 |---|---|---|
-| [The audit](/workflow/code-audit-team/) | [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), for every test the pull request changed before the audit, and in the audit for the tests its fixes touched | Opus |
-| | Fixing the tests the evaluator sends back, before the audit | Sonnet |
-| | Reading your requirements from the record of your prompts | Sonnet |
-| | The [code review](/workflow/code-audit-team/#the-code-review), Claude Code's `/code-review`, for each review the audit makes | Opus, at the `high` review level |
-| | [`audit-refuter`](/reference/agents/#audit-refuter), which challenges a Critical or Major finding and settles a finding the fixer disputes | Sonnet |
-| | The fixer | Sonnet |
-| | [`security-test-writer`](/reference/agents/#security-test-writer), for each security behavior a fix adds or changes | Sonnet |
-| | The judge, for a Critical or Major finding still standing after the specialist audit's fixes, or one whose repair conflicts with a requirement you stated | Opus |
-| | Checking the repair the judge chose, before the fixer makes it | Opus |
-| | The prose check, on wording the audit's fixes wrote and on a repeat audit of wording-only changes | Opus |
-| | [`pr-reviewer`](/reference/agents/#pr-reviewer), in the specialist audit and on a pull request the audit skips | Opus |
 | [`/gaia-fitness`](/maintenance/fitness/) | [`fitness-judge`](/reference/agents/#fitness-judge), and the agent that proposes fixes | Sonnet |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | Writing the report, then applying it | Sonnet, one agent each |
 | [`/gaia-wiki`](/maintenance/wiki/) | Sync, and finding consolidate issues | Sonnet |
@@ -56,7 +76,7 @@ A step not listed here runs on your session's model. That covers `/gaia-debt`, `
 | | Major updates to react, react-router, storybook, or typescript | Opus |
 | | Major updates to eslint and every other group | Sonnet |
 | | Security fixes | Your model |
-| [`/update-gaia`](/maintenance/update-gaia/) | The agent that merges the update into your project | Opus when the update crosses a major version, Sonnet otherwise |
+| [`/update-gaia`](/maintenance/update-gaia/) | Merging the update into your project | Opus across a major version, Sonnet otherwise |
 
 ## Skills run on your model
 

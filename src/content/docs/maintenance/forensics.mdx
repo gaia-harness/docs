@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-`/gaia-forensics` turns a problem with GAIA itself into a bug report with a fixed layout and secrets removed, so you can file it without scrubbing your logs by hand. It only reads: it never changes, installs, or fixes anything.
+`/gaia-forensics` turns a problem with GAIA itself into a bug report with secrets removed, ready to file. It only reads. It never changes, installs, or fixes anything.
 
 ## When to use it
 
@@ -24,7 +24,7 @@ Forensics covers only GAIA's own commands, hooks, and configuration. It is the w
 
 ## How to invoke
 
-Type it yourself; Claude cannot start it:
+Type it yourself. Claude cannot start it.
 
 ```
 /gaia-forensics [optional one-line description]
@@ -34,49 +34,13 @@ Without a description, it asks what you were doing, what you expected, and what 
 
 ## The flow
 
-1. **Capture.** Records your GAIA, Node, [pnpm](https://pnpm.io/), and Claude Code versions, the branch, and whether there are uncommitted changes, plus the state files for the kind of failure. It never copies the contents of your app code, wiki pages, `.env*` files, or `node_modules/`.
-2. **Classify.** Sorts the failure into one of eight kinds (`init`, `update`, `wiki-sync`, `quality-gate`, `hook`, `scaffold`, `dev-server`, `other`), quoting the phrase in your description it matched.
-3. **Diagnose.** Decides whether the cause is your setup (a wrong Node version, a missing env var, uncommitted changes) or probably a bug. When the evidence points both ways, it picks your setup, the more likely cause.
-4. **Redact.** Strips secrets, identity details, and machine paths, then checks the result. If anything that still looks like a credential gets through, it stops instead of writing the report.
-5. **Save.** Writes the report to `.gaia/local/forensics/`.
-6. **Act on the diagnosis.** For a setup problem, it prints the steps to fix it and stops. Ask Claude to carry them out. For a probable bug, it offers to file an issue.
-7. **Offer to file.** If the [GitHub CLI](https://cli.github.com/) (`gh`) is installed, it asks once whether to file the report on `gaia-harness/gaia`. GitHub drops the `gaia-forensics` label for anyone without triage access to the GAIA repository; forensics still files the issue and tells you the label is missing.
-8. **Confirm.** Prints the report path and, if filed, the issue URL.
+1. **Captures the state** of your setup, such as versions, the branch, and the files behind this kind of failure. It never copies your app code, wiki pages, `.env*` files, or `node_modules/`.
+2. **Diagnoses the cause**, either your setup (a wrong Node version, a missing env var) or probably a GAIA bug. When the evidence points both ways, it picks your setup.
+3. **Removes secrets**, identity details, and machine paths. If anything still looks like a credential, it stops instead of writing the report.
+4. **Saves the report** to `.gaia/local/forensics/`.
+5. **Acts on the diagnosis.** For a setup problem, it prints the steps to fix it, which you can ask Claude to carry out. For a probable bug, it asks once whether to file the report on `gaia-harness/gaia`.
 
-## The report
-
-The report always has the same sections in the same order, so filed reports are consistent:
-
-```markdown
----
-class: <init|update|wiki-sync|quality-gate|hook|scaffold|dev-server|other>
-gaia_version: <semver>
-created: <YYYY-MM-DD>
-gh_issue_url?: <url>
----
-
-## Symptom
-<one-paragraph user description, redacted>
-
-## Classification
-class: <tag>
-evidence: <verbatim user phrase> + <named state file>
-
-## Capture
-gaia_version: <semver>
-node: <version>
-pnpm: <version>
-claude_code: <version>
-branch: <name>
-dirty: <true|false>
-class_state_files:
-  - <repo-relative path>: <one-line summary>
-
-## Reproduction context
-<plain prose: what you were doing, what you expected, what happened>
-```
-
-The GitHub issue gets the same report as the local file. After filing, the local file gains the issue URL.
+Filing needs the [GitHub CLI](https://cli.github.com/) (`gh`). You may be told the `gaia-forensics` label is missing, because GitHub drops labels from anyone without triage access. The issue is still filed.
 
 ## Example
 
@@ -90,13 +54,24 @@ Report saved: .gaia/local/forensics/<tree>/20260509T143022Z-quality-gate.md
 File a GitHub issue for this report?
 ```
 
+## The report
+
+The filed issue and the local file hold the same report, always with these sections:
+
+| Section | Holds |
+| --- | --- |
+| Symptom | Your description, with secrets removed. |
+| Classification | The kind of failure (`init`, `update`, `wiki-sync`, `quality-gate`, `hook`, `scaffold`, `dev-server`, or `other`) and the evidence for it. |
+| Capture | Your GAIA, Node, pnpm, and Claude Code versions, the branch, and a summary of each state file. |
+| Reproduction context | What you were doing, what you expected, and what happened. |
+
+## File it later
+
 If you say no, the report stays local. To file it later, ask Claude:
 
 ```text
 File the forensics report at .gaia/local/forensics/<tree>/<report-file>.md on gaia-harness/gaia the way /gaia-forensics files one: title "forensics: <class>, <one-line description>", label gaia-forensics, the body taken from the saved file unchanged.
 ```
-
-File it unchanged: it was already cleaned of secrets when it was saved.
 
 ## Storage
 

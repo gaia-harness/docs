@@ -1,15 +1,11 @@
 ---
 title: React performance
-description: A diagnostic that records real React renders for one interaction and finds the component that re-renders when it should not, and why. It measures; it does not fix.
+description: A diagnostic that records real React renders for one interaction, and finds the component that re-renders when it should not, and why.
 sidebar:
   order: 3
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
-GAIA includes a render-performance diagnostic, the `gaia-react-perf` skill. You point it at one specific interaction, like a button click, and it finds the component that re-renders when it shouldn't, explains what is causing the extra work, and recommends a fix.
-
-It measures. It does not change your code. You read the diagnosis, then ask Claude to apply the fix in the same conversation.
+Point the `gaia-react-perf` skill at one interaction, such as a button click. It finds the component that re-renders when it shouldn't, explains the cause, and recommends a fix. It does not change your code until you ask.
 
 ## How to ask for it
 
@@ -21,23 +17,22 @@ Profile renders when I click the theme toggle in the header on the home page, an
 
 You can also type `/gaia-react-perf <page and interaction>`.
 
-Claude also uses the skill on its own for any question about re-renders or render cost, such as "why is X re-rendering", and before it recommends a memo fix. With the React Compiler on, reading the code is not a reliable way to answer. It does **not** load for a vague "feels slow" or "optimize my app". [React Doctor](https://github.com/millionco/react-doctor) covers those.
-
-It needs one small interaction, such as a button click on a specific page. A page navigation or "the whole app" will not work: a navigation re-renders the whole page, and the cause gets lost among hundreds of framework renders. If you don't name an interaction, Claude asks for one.
+- **Name one small interaction on a specific page.** A page navigation or "the whole app" will not work, because the cause gets lost among hundreds of framework renders.
+- **Claude also uses the skill on its own** for questions such as "why is X re-rendering", and before it recommends a memo fix.
+- **For a vague "feels slow" or "optimize my app"**, use [React Doctor](https://github.com/millionco/react-doctor) instead.
 
 ## What Claude does
 
-Claude writes a temporary [Playwright](https://playwright.dev/) test that performs your interaction in a real browser, records every render it causes, and reduces the recording to a short ranked summary. The raw recording stays on disk, out of your context, and the temporary test is removed when the diagnosis is done. Claude then lints the file behind each finding, because a `react-hooks` error there means the React Compiler skipped that component. The test starts the dev server itself.
-
-<Aside type="caution">
-The recording works only on a development build, which is what Claude starts. It cannot record a production build.
-</Aside>
+1. Writes a temporary [Playwright](https://playwright.dev/) test that performs your interaction in a real browser, on a development build. A production build cannot be recorded.
+2. Records every render and reduces the recording to a short ranked summary. The raw recording stays out of your context.
+3. Lints the file behind each finding, because a `react-hooks` error there means the React Compiler skipped that component.
+4. Removes the temporary test.
 
 ## What you get back
 
-A component wrapped in `memo` should skip re-rendering when its inputs have not changed. The diagnostic looks for renders where that memo was defeated: every changed input is a newly created object or function. React compares only the reference, so it treats the input as changed even when the contents are the same.
+A component wrapped in `memo` should skip re-rendering when its inputs have not changed. The diagnostic looks for renders where that memo was defeated, because an input was a newly created object or function with the same contents.
 
-Findings are ranked by memo-defeated renders times the slowest render's time. A component is also flagged when it and its children take longer than the frame budget: 16ms, one frame at 60 frames per second. Ask Claude for a different budget if your target differs.
+Findings are ranked by the number of defeated renders times the slowest render's time. A component is also flagged when it and its children take longer than the frame budget of 16ms, one frame at 60 frames per second. Ask Claude for a different budget if your target differs.
 
 For each finding, Claude tells you:
 
@@ -48,7 +43,9 @@ For each finding, Claude tells you:
 
 ## Fixing it
 
-A `react-hooks` lint error in the component comes first. It means the [React Compiler](https://react.dev/learn/react-compiler) skipped the component, so every object and function it creates is new on each render. Fixing that error fixes the cause. A value that never changes also moves out of the component, to a constant at the top of the file. A manual `useMemo` or `useCallback` is not the fix, except in the two cases the [`react-code`](/skills/code/#react-code) skill allows.
+- **A `react-hooks` lint error** comes first. It means the [React Compiler](https://react.dev/learn/react-compiler) skipped the component, so its objects and functions are new on each render. Fixing the error fixes the cause.
+- **A value that never changes** moves out of the component, to a constant at the top of the file.
+- **A manual `useMemo` or `useCallback`** is not the fix, except in the [two cases](/skills/code/#memoization) the `react-code` skill allows.
 
 Not every finding needs a fix:
 
@@ -61,11 +58,11 @@ To apply the fix, ask:
 Apply the recommended fix for the top finding, then profile the same interaction again to confirm it is gone.
 ```
 
-After a real fix, the component disappears from the findings, because a memo that works skips its render.
+After a real fix, the component disappears from the findings.
 
 ## Under the React Compiler
 
-The React Compiler is on by default and memoizes components for you, so the diagnostic counts a compiled component as memoized. A memo-defeated render on one does not mean a manual memo is missing. Either the compiler skipped the component that creates the value, or the value really changed. Lint tells the two apart.
+The React Compiler memoizes components for you, so a defeated render does not mean a manual memo is missing. Either the compiler skipped the component that creates the value, or the value really changed. Lint tells the two apart.
 
 To measure what the compiler itself saves on an interaction, ask:
 
@@ -73,13 +70,7 @@ To measure what the compiler itself saves on an interaction, ask:
 Measure what the React Compiler saves on <interaction>: profile renders with the compiler off and on, and compare.
 ```
 
-## When to use it, and when not
+## Limits
 
-Use it to find out why a memo that should skip a render does not, on one concrete interaction.
-
-The diagnostic is most valuable when the defeated component is expensive enough to go over the budget. Don't let a finding with no noticeable cost tempt you into wrapping everything in memo.
-
-Two limits:
-
-- **StrictMode doubles timings.** The recording turns it off, so the timings are real durations.
-- **App versus framework code is judged by component name.** A component with an unusual name can slip through, so review the fix yourself.
+- **Timings leave out StrictMode**, which would double them.
+- **App and framework code are told apart by component name.** A component with an unusual name can slip through, so review the fix yourself.

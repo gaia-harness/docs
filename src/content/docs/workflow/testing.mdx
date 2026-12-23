@@ -3,125 +3,202 @@ title: Testing
 description: What GAIA has Claude test once the code exists, where each kind of test goes, and how GAIA judges every test.
 ---
 
-GAIA's rule is to test what matters, after the code exists. GAIA's testing rules decide which test to write and at which layer, and every session and sub-agent follows them, so you don't need to ask for tests. Every test a change adds or changes in the React app then gets an independent [worthiness review](#the-worthiness-review). A [merge gate](/reference/gates/#worthiness-verdict) checks that every changed test was judged.
+GAIA's rule is to test what matters, after the code exists. Every session follows it, so you don't need to ask for tests.
+
+- **Claude writes the tests**, following GAIA's rules for [what gets one](#what-gets-a-test) and [where it goes](#where-tests-go).
+- **A separate reviewer judges each one** in the React app, in the [worthiness review](#the-worthiness-review).
+- **GAIA checks before the merge** that every changed test was judged.
 
 ## What gets a test
 
-Claude tests only what was asked for. That means what your issue or request states, such as a success criterion or your answer to a question, or a directive from the audit. A corner case or error path none of them names gets no test. Once the code exists, Claude writes these tests.
+Claude tests what you asked for: what your issue or request states, your answers to questions, and what the audit calls for. An edge case nobody named gets no test.
 
-- **A test for each guard** the code adds, meaning code that refuses, such as an access check or a validation. The test makes the guard refuse, at the lowest layer that shows it, usually a route test. A test that only watches a guard pass cannot tell a working guard from a broken one.
-- **A unit test** for tricky logic.
+Claude writes:
+
+- **A test for each guard**, meaning code that refuses something, such as an access check. The test makes the guard refuse. Watching it pass cannot show that it works.
 - **A test that reproduces the bug**, for each bug fix.
+- **A unit test** for [tricky logic](#when-logic-gets-a-unit-test).
 
-GAIA follows the [testing trophy](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications). Most tests check pieces working together, and there are not too many of them. A behavior a user can observe gets at most one test, and one test that runs over a table of cases (`test.each`) counts as one. That is a limit, not a target. Nothing the type checker or lint already proves gets a test. A tiny app gets few tests.
+### How many tests
 
-Claude writes a unit test only when both of these hold.
+GAIA follows the [testing trophy](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications), where most tests check pieces working together. Each behavior a user can see gets at most one test. A test that runs over a table of cases (`test.each`) counts as one. Nothing the type checker or lint already proves gets a test.
+
+### When logic gets a unit test
+
+Claude writes a unit test only when both are true:
 
 - **A route or story test cannot cover its cases cheaply.**
-- **The logic is important or likely to fail.** Important means a wrong result would corrupt data, break sign-in or another access check, mishandle input from users or other systems, or miscalculate money, dates, or other values you rely on. Likely to fail means code that parses or cleans up input, applies rules with many edge cases, or runs work at the same time.
+- **The logic is important or likely to fail.** A mistake would corrupt data, break access, or miscalculate money or dates, or the code parses input, has many edge cases, or runs work at the same time.
 
-A formatting helper, a thin wrapper, or a small string, array, or object utility is covered by the tests that use it, or needs no test if nothing uses it.
+Formatting helpers, thin wrappers, and small utilities are covered by the tests that use them.
 
 ### Cases a test holds
 
-- **Every case a requirement lists.** A condition with several parts is one case per part, so "an open, unlocked account" needs a closed account and a locked account. A rule about the order of checks is one case per pair of neighboring checks, with an input that passes every earlier check and fails both checks of the pair, to show the earlier one refused.
-- **One table of cases per rule.** A rule about statuses, roles, or moves between states keeps all its cases in one table. When the rule says which roles may take each action and which statuses each action starts from, the table has a case for each action with each role, allowed or not, and for each action with each status, allowed or not, and every role that may act is tested at each status. Each case is named by its values, never as "every role" or one sample.
-- **Stated wording as stated.** A role, accessible name, exact wording, or attribute (such as a field's `name`) that a requirement states is checked as written, never through the app's own copy of the string, which only proves the app agrees with itself.
-- **Each value of a mapping.** A stated mapping from a value the app reads to what it shows, such as a stored `2` shown as `Shipped`, gets a case for each value, tested where the mapping runs. A story given the already mapped text never runs the mapping.
-- **No test of a mock.** When another test already covers the same path, a test that can only catch the app disagreeing with a mock, fixture, or seed data tests the mock, not your app.
+- **Every case a requirement lists.** "An open, unlocked account" needs a closed account and a locked account.
+- **The order of checks**, when a requirement states one. Each case fails two neighboring checks, to show the earlier one refused.
+- **Every combination of a rule.** A rule about roles, statuses, or moves between them keeps all its cases in one table, allowed and not allowed.
+- **Stated wording, as you stated it.** The test never compares the app's text with the app's own copy of it.
+- **Each value of a mapping**, such as a stored `2` shown as `Shipped`, tested where the mapping runs.
 
 ## What a good test looks like
 
-A good test checks behavior through the code's public interface, the way a caller or a user would use it. It reads like a specification ("the user submits a valid form and sees a success message") and still passes after an internal refactor that keeps the behavior the same.
+A good test checks behavior the way a user or a caller would. It reads like a specification ("the user submits a valid form and sees a success message") and still passes after a refactor that keeps the behavior the same.
 
-Tests mock only at the edges of the system, such as network requests, time, and randomness. Your own components, hooks, and services run for real.
+Tests mock only the edges of the system, such as network requests, time, and randomness. Your own components, hooks, and services run for real.
 
 ## Where tests go
 
-In the React app, a route test is the default home for a behavior, story tests cover a component's behavior, and unit and browser tests stay few. A button's disabled state is a story, a click on it is a story test, and a route's redirect is a route test.
+In the React app, most behavior is tested at the route. Story tests cover components, and unit and browser tests stay few.
 
 | Layer | Tool | What it checks |
 |---|---|---|
-| Component or page | A [Storybook](https://storybook.js.org/) story for each visual state, with a test attached for each behavior | What renders, user interactions, props, accessibility |
+| Component or page | [Storybook](https://storybook.js.org/) stories with tests attached | What renders, interactions, props, accessibility |
 | Hook | `renderHook` from `vitest-browser-react` | Return values, state changes, callbacks |
-| Utility or service | [Vitest](https://vitest.dev/) with [MSW](https://mswjs.io/) mocking the network | Parsed responses, request payloads, error cases |
-| Route | A route module's `loader` or `action` called with a `Request` in Vitest, no browser and no server, in `app/route-tests/<feature>/tests/` | Status, redirect, returned data, validation errors, authorization outcome, side effects, including page text that only shows what the loader returns, and a refusal or error even when an error page shows it |
-| Real server | [Playwright](https://playwright.dev/) sending requests to the dev server, with no page, in `apps/web/.playwright/e2e/`. Rendered HTML is read with the `parseHtml` helper in `apps/web/.playwright/html.ts` | What only the live server shows, such as middleware, the HTTP status a guarded route serves for a refusal, a forged request whose guard a direct loader or action call skips, the form the server serves, plain HTML form posts that must work without JavaScript, or server-rendered HTML that is a requirement of its own. `serializeForm`, in the same file, builds the form body from the page the server returned |
-| Browser | Playwright driving a real page against the dev server, in `apps/web/.playwright/e2e/` | Client JavaScript (an update without a reload), layout or position on screen, focus or the keyboard, an accessibility scan of the rendered page, or browser navigation such as the back button. Nothing else needs a browser. One browser test per user flow |
+| Utility or service | [Vitest](https://vitest.dev/), with [MSW](https://mswjs.io/) mocking the network | Parsed responses, request payloads, error cases |
+| Route | A `loader` or `action` called directly in Vitest | Status, redirects, returned data, validation, authorization, side effects |
+| Real server | [Playwright](https://playwright.dev/) requests to the dev server, with no page | What only a live server shows, such as middleware, served HTML, and forms that work without JavaScript |
+| Browser | Playwright driving a real page | Client JavaScript, layout, focus, keyboard, and back-button behavior. One test per user flow |
 
-**What a route test cannot prove.** A route test that calls the loader or action directly skips middleware. A middleware guard is tested by a route test that runs the real middleware chain, or else by a live-server check, never by a unit test that calls the middleware itself, which cannot show the guard is wired in. On a single-fetch request, a parent route's loader guards neither a child's action nor its loader, so each write action guards itself and its own test proves it, and a parent-loader guard on a read needs a live-server check. And it cannot prove an authorization outcome an upstream API owns, because the MSW handler answers however the test wrote it. What your app does with an upstream refusal, such as creating no session and showing the error, is still tested, as an access [security test](#security-tests).
+For example, a button's disabled state is a story, a click on it is a story test, and a route's redirect is a route test.
 
-**Playwright workers each get their own mock data.** A Playwright test can run against a dev server of its own for each parallel worker. Test setup adds the records a test needs to that server's mock API through builders, so workers never share data. Keep the builders in a file you own, such as `apps/web/.playwright/project-fixtures.ts`, because GAIA replaces its `fixtures.ts` on update.
+### Route tests
 
-**A real backend is yours to test.** GAIA's tests run against the mock API, never your backend. Anything only a real backend can show, such as data surviving a restart, is yours to test end to end, and GAIA writes no test for it. To run the same Playwright tests against your backend, swap in builders that add records to it and point the tests at a server running without the mock API.
+Route tests live in `app/route-tests/<feature>/tests/`. They need no browser and no server, but calling a `loader` or `action` directly leaves some things unproven:
 
-**Stories are the component tests.** A story shows one visual state of a component, and each behavior is a named test attached to that story with `.test()`. The test clicks and types like a user and checks the result, in a real Chromium browser. A story can also have a play function, a script that clicks or types to bring the component into the state the story shows, but it checks nothing itself. Each test is reported by its own name, so a failure tells you which behavior broke. Claude does not write a separate test file that renders the component again.
+- **Middleware is skipped.** Claude tests a middleware guard by running the real middleware chain, or with a live-server test.
+- **A parent route's guard does not protect a child's action or loader.** Each write action guards itself, and its own test proves it.
+- **Your API's own access decisions are not tested**, because the mock answers whatever the test tells it to. What your app does with a refusal is still tested.
 
-This is Storybook's newer story format, CSF Next. A story file still in the old format is sent back with the command that converts it. Every story is also checked for accessibility, and a story that opts out of that check fails the tests unless the opt-out is recorded with a reason in `apps/web/test/story-a11y-opt-out.test.tsx`. Each story then runs again in the dark theme, where it fails on an accessibility problem, a console error, rendering nothing, or a loading region still on screen.
+### Story tests
 
-In both themes, the accessibility check waits up to 10 seconds for a slow page to render and for any region marked `aria-busy="true"` to finish loading. A story that shows a loading state on purpose says so with `storyScan: {rendersBusy: true}` in its `parameters`. If one of your own stories needs it, ask Claude to add it.
+A story shows one visual state of a component. Each behavior is a named test attached to that story with `.test()`, which clicks and types like a user in a real Chromium browser. A failure names the behavior that broke. Claude does not write a separate component test file.
 
-Stories and hook tests need Chromium. [`/gaia-init`](/getting-started/gaia-init/) and [`/setup-gaia`](/getting-started/setup-gaia/) install it. On another machine, run `/setup-gaia` there. On Linux, Chromium can still fail to start when system libraries are missing. Claude then gives you this command to type yourself, since the command asks for your `sudo` password:
+Stories use Storybook's newer format, CSF Next. If Claude writes one in the old format, GAIA sends it back to be converted.
+
+#### Accessibility and dark theme
+
+Every story is checked for accessibility in the light and dark themes. In dark, it also fails on a console error, on rendering nothing, or on a loading region that never finishes.
+
+The check waits up to 10 seconds for loading to finish. If a story shows a loading state on purpose, ask Claude to mark it:
+
+```text
+<story> shows a loading state on purpose. Set storyScan: {rendersBusy: true} in its parameters.
+```
+
+A story can opt out of the accessibility check only with a reason recorded in `apps/web/test/story-a11y-opt-out.test.tsx`.
+
+#### Chromium
+
+Story and hook tests need Chromium. [`/gaia-init`](/getting-started/gaia-init/) and [`/setup-gaia`](/getting-started/setup-gaia/) install it, so run `/setup-gaia` on each new machine.
+
+On Linux, Chromium can still fail to start when system libraries are missing. Type this yourself, because it asks for your `sudo` password:
 
 ```
 ! pnpm -C apps/web exec playwright install-deps chromium
 ```
 
+### Playwright tests
+
+Real-server and browser tests live in `apps/web/.playwright/e2e/`. Each parallel worker can run against its own dev server with its own mock data, so tests never share records.
+
+Tests add the records they need through builders. Keep yours in a file you own, such as `apps/web/.playwright/project-fixtures.ts`, because GAIA replaces its own `fixtures.ts` on update.
+
+### Your real backend
+
+GAIA's tests run against the mock API, never your backend. Anything only a real backend can show, such as data surviving a restart, is yours to test end to end.
+
+To run the same Playwright tests against your backend, swap in builders that add records to it, and point the tests at a server running without the mock API.
+
 ## How GAIA judges tests
 
-A test that passes may still check nothing. The [worthiness review](#the-worthiness-review) judges every test a change adds or changes in the React app. A security test for an audit fix is written apart from the code it tests.
+A test that passes may still check nothing. GAIA has every test judged by something other than the session that wrote it, and has the tests for security fixes written separately from the code.
 
 ### Security tests
 
-Three kinds of behavior are security behaviors:
+Three kinds of behavior count as security:
 
-- **Access**: who may act or see something, such as signing in and its refusals, roles, ownership, and what a page offers only to those who may use it.
-- **Forgery**: the server refuses or ignores a forged or edited value. It also refuses a destination outside the allowed ones, such as an off-site redirect target or an unregistered callback URL, or swaps in an allowed one.
-- **Secret**: a value that must stay on the server never reaches the page, a cookie, returned data, or an outgoing request.
+| Kind | What must hold |
+|---|---|
+| Access | Only the right people can act or see something. This covers sign-in, roles, and ownership. |
+| Forgery | The server refuses or ignores a forged value, and never redirects somewhere it should not. |
+| Secret | A value that must stay on the server never reaches the page, a cookie, returned data, or an outgoing request. |
 
-When an [audit](/workflow/code-audit-team/) fix adds or changes a security behavior, a separate sub-agent, `security-test-writer`, writes its test before the fix's checks run. It writes the test from the stated rule and reads the code only to find where to call it, so its test cannot repeat the code's mistake.
+When an [audit](/workflow/code-audit-team/) fix adds or changes one of these, a separate sub-agent writes its test from the stated rule, not from the code. That way the test cannot repeat the code's mistake.
 
-When a security test fails, the audit's fixer fixes the code, never the test. If it still fails after that fix, the test is held out of the commit and its finding stays open, and a serious finding left open parks the audit for you. Only you can rule a security test wrong or retire one.
+If the test fails, the audit fixes the code, never the test. If it still fails, the finding stays open, and a serious one parks the audit for you. Only you can rule a security test wrong or retire one.
 
 ### The worthiness review
 
-Every piece of work gets this review on every test it changes in the React app, once the tests pass. A separate reviewer with no shared context reads each test, plus the test files next to it and, for a test of a shared helper, the tests of the helper's other callers. The session that wrote the tests never judges them, since it would share their blind spots.
+Once the tests pass, a separate reviewer reads every test the change added or edited in the React app. It gives each one a keep, fix, or delete verdict, based on two questions.
 
-Nothing checks mechanically that a test can fail, so this review is what judges it. Each test is judged on two questions:
+#### Can it fail for a real reason?
 
-- **Can it fail for a real reason?** It must check what a user can see and do (roles, accessible names, visible text), not internal details, and must not assert something that is always true, such as a constant checked against its own value. A test whose only check is how many times a function or an API was called fails too, unless the count is the behavior, as in a cache or a retry. So does a test whose check sits in a story's play function, one that checks the app's own copy of a string instead of the wording you stated, and one that tests a mock instead of the app. A skipped, to-do, or empty test counts as no test.
-- **Is it worth keeping?** It should test your code, not a library's. A parent component's test should cover how its children work together, not repeat what each child's tests already check. A test of formatted output checks your logic (the conversion, the locale chosen), not the exact characters `Intl` produces. A unit test fails this question when a route or story test already checks the same thing, when it proves what the type checker or lint already proves, or when its logic is neither important nor likely to fail. Several tests of one function that could share one table of cases should be one test. When several routes turn an API failure into the same response through one shared helper, one test of that helper's mapping is enough, unless a route maps it differently. On a bug fix (a pull request whose title starts with `fix`), each new test beyond the one that reproduces each bug the issue or your request states gets a delete verdict, unless it is the only test proving a security check or a guard's refusal.
+The test must check what a user can see and do, not internal details. These do not pass:
 
-When a component's own code handles keys or moves focus (a menu's arrow keys, or focus moved when a dialog opens or closes or when an error appears), the reviewer also expects its story tests to drive it from the keyboard and check where focus lands. Without that, the verdict is a fix. An accessibility scan of a rendered component tests neither. Native form controls in their normal order get this from the browser and need no keyboard test. The reviewer gives a delete verdict to a test that only checks their tab order, or a `required` attribute set as a plain prop. A `required` attribute your form's schema sets is yours to test.
+- A check that is always true, such as a constant compared with itself.
+- A count of function or API calls, unless the count is the behavior, as in a cache or a retry.
+- A check inside a story's play function, instead of in a named test.
+- A test of the mock instead of the app.
+- A skipped, to-do, or empty test.
 
-Each test gets a keep, fix, or delete verdict. The reviewer edits no test or source file itself.
+#### Is it worth keeping?
+
+The test must cover your code, and something no other test covers. These do not pass:
+
+- A test of a library's behavior, such as the exact characters `Intl` produces.
+- A parent component's test that repeats its children's tests.
+- A unit test for something a route test, a story test, the type checker, or lint already proves.
+- Several tests that could share one table of cases.
+- On a bug fix, any new test beyond the one that reproduces each bug, unless it is the only proof of a security check or a guard.
+
+#### Keyboard and focus
+
+When a component handles keys or moves focus itself, such as a menu or a dialog, the reviewer expects a test that uses the keyboard and checks where focus lands. Native form controls get this from the browser and need no test.
 
 ### The worthiness step
 
-A plain request and `/gaia-debt` each finish this review once the draft pull request is open and before the audit runs. If no changed test needs a verdict, the step ends with no commit.
+GAIA runs the review once the draft pull request is open, before the audit. Then it acts on each verdict:
 
-- **Keep**: nothing more happens. A test that already has a keep for its current content is not reviewed again.
-- **Fix**: a fresh sub-agent fixes the test, GAIA commits the fix, and the reviewer judges the changed test once more. If it still gets a fix verdict, or the fixer cannot fix it, it stays as it is, recorded as a residual, when one of the [named reasons](/workflow/tech-debt/#named-reasons) holds. Otherwise the run stops and tells you why. If it now gets a delete verdict, the delete steps below apply. A fix for a test this branch did not change goes to [tech debt](/workflow/tech-debt/) instead.
-- **Delete**: Claude shows you the evidence (the redundant assertion and the test that already covers it) and asks you to confirm the delete or keep the test. An approved delete goes to the same fixer. A refused delete keeps the test with no residual. In an unattended run, the test stays, recorded as a residual when a named reason holds. Otherwise the run parks.
+- **Keep.** Nothing more happens. The test is not reviewed again until it changes.
+- **Fix.** A fresh sub-agent fixes the test, and the reviewer judges it once more. If it still needs a fix, it is [left for later](#tests-left-for-later).
+- **Delete.** Claude shows you the evidence and asks. If you refuse, the test stays.
 
-The audit's pull request comment lists each test recorded as a residual, and [`/gaia-residue`](/maintenance/residue/) asks you about it later.
+In an [unattended run](/workflow/autonomy/), nobody can approve a delete, so the test is left for later.
 
-The [audit](/workflow/code-audit-team/) runs one review of its own after its last commit, on the tests its fixes touched. It only records verdicts, so a fix or delete verdict there becomes a residual. If a changed test still has no verdict once the audit is clean, and it then gets a fix or delete verdict, Claude lists those tests and recommends keeping each as a residual where a named reason holds, so the clean audit stands, and a repair for the rest. A test kept this way is not in the audit's comment, so `/gaia-residue` does not ask about it unless the audit runs again. You can pick tests to repair instead, which changes the pull request, so the audit runs again. In an unattended run, each test with a named reason becomes a residual and the run parks on the rest.
+#### Tests left for later
+
+A test can stay unfixed only for one of the [named reasons](/workflow/tech-debt/#named-reasons). GAIA then records it as a residual, lists it in the audit's pull request comment, and asks you about it later in [`/gaia-residue`](/maintenance/residue/). Without a named reason, the run stops and tells you why.
+
+#### Tests the audit changes
+
+The audit reviews the tests its own fixes touched, and records any fix or delete verdict as a residual.
+
+If the audit left a changed test unjudged, it is judged after the audit. On a fix or delete verdict, Claude asks whether to keep the test or repair it. A repair changes the pull request, so the audit runs again.
 
 ### What you see at the end
 
-The summary at the end of the work lists what the worthiness step decided, such as residuals, deletes you refused, and fixes filed as tech debt.
+The summary at the end of the work lists tests left for later, deletes you refused, and fixes filed as [tech debt](/workflow/tech-debt/).
 
-Before merging, a hook checks that every changed test has a verdict on record for its current content. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
+Before the merge, GAIA checks that every changed test has a verdict for its current content. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
 
 ## Testing another stack
 
-GAIA's testing rules decide which tests to write for every stack. A testing reference for each stack says which layers it has, which layer each test goes on, and how to write a test there. GAIA ships two.
+GAIA's rules for which tests to write apply to every stack. A reference file for each stack says where its tests go and how to write them. GAIA ships two:
 
-- **React**: `.claude/doctrine/testing-react.md`, for the app in `apps/web/`.
-- **Shell**: `.claude/doctrine/testing-shell.md`, for the shell scripts your own skills and hooks run, tested with [bats](https://github.com/bats-core/bats-core). Tests go in `tests/shell/`, one file per script, and `pnpm test:shell` runs them. GAIA installs bats as a dev dependency, so there is nothing else to install. The runner refuses to start under a bash older than 4, because bash 3.2 (the default on macOS) lets some failing tests pass. On a Mac, ask Claude to put a newer bash first on your `PATH`. The `bats-assertions` [rule](/reference/rules/#path-scoped-root) loads whenever Claude edits a `.bats` file, so it writes checks that can actually fail. The Tests workflow runs the suites on pull requests that change shell (see [GitHub workflows that ship](/workflow/git-conventions/#github-workflows-that-ship)).
+| Stack | Reference | Covers |
+|---|---|---|
+| React | `.claude/doctrine/testing-react.md` | The app in `apps/web/` |
+| Shell | `.claude/doctrine/testing-shell.md` | The shell scripts your own skills and hooks run |
 
-When you add a backend or another package, give Claude the equivalent reference for it:
+### Shell scripts
+
+Shell tests use [bats](https://github.com/bats-core/bats-core), which GAIA installs for you. They live in `tests/shell/`, one file per script, and `pnpm test:shell` runs them. CI runs them on [pull requests that change shell](/workflow/git-conventions/#github-workflows-that-ship).
+
+They need bash 4 or later, because the bash 3.2 that ships with macOS lets some failing tests pass. On a Mac, ask Claude to put a newer bash first on your `PATH`.
+
+### Add a stack
+
+When you add a backend or another package, give Claude a reference for it:
 
 ```text
 Add a testing reference for <stack> in <folder> at .claude/doctrine/testing-<stack>.md, following the pattern of .claude/doctrine/testing-react.md: the test layers and what each one checks, the default layer, which layer a test file is on by its path, how to write a test at each layer, what to mock, and good and bad examples. Then add it to the stack references in .claude/doctrine/testing.md.

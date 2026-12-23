@@ -1,11 +1,13 @@
 ---
 title: /gaia-debt
-description: Fix the tech-debt backlog, most severe and then oldest first, one issue or a batch of issues per run, on a fresh branch through the audit, closing the issues when it merges.
+description: Fix the tech-debt backlog, most severe first, one issue or a batch per run, on a fresh branch through the audit.
 ---
 
 import Nudge from '../../../components/Nudge.astro';
 
-`/gaia-debt` fixes the `tech-debt` backlog: the GitHub issues GAIA files for real problems found outside the change at hand ([how they are filed](/workflow/tech-debt/)). Each run fixes **one unit**: a single issue, a batch of related issues, or a batch of small unrelated ones. It works on its own branch, passes the same audit as any feature, and merges. The pull request carries one `Closes #N` per issue, so the merge closes them.
+`/gaia-debt` fixes the `tech-debt` backlog, the GitHub issues GAIA files for real problems found outside the change at hand ([how they are filed](/workflow/tech-debt/)).
+
+Each run fixes a single issue or one batch, on its own branch, through the same audit as any feature. The merge closes the issues.
 
 ## When to use it
 
@@ -17,66 +19,82 @@ When open `tech-debt` issues exist, the statusline shows:
 
 ## How to invoke
 
-```
-/gaia-debt
-```
-
-Claude orders the backlog and offers the top of it as a menu. When only one issue is left to offer, it fixes that one without asking. When the top issue belongs to a group of related issues (the same file, or the same directory and kind of finding), the group is offered too.
-
-The menu can also offer a **batch of small issues**: unrelated issues graded `severity:minor` (or with no severity), none `difficulty:hard`, fixed together in one pull request. Claude fills it in backlog order up to the same size limit as a batch you name yourself, and offers it only when at least two issues or groups fit. It is never the recommended choice. Issues whose cited file is gone, issues that need a [design first](#what-one-run-does), and, on a repository not confirmed private, security-sensitive issues are left out.
-
-```
-/gaia-debt 142
-```
-
-One issue number fixes that issue. If it leads a group of related issues, Claude offers to fix the group with it.
-
-```
-/gaia-debt 142 157 161
-```
-
-Several numbers make your own batch, in one pull request. If it is over the size limit, Claude offers smaller subsets or lets you go ahead anyway.
+| Type | What it does |
+|---|---|
+| `/gaia-debt` | Offers the top of the backlog as a menu. With one issue left, it fixes that one without asking. |
+| `/gaia-debt 142` | Fixes that issue. If it leads a group of related issues, Claude offers to fix the group with it. |
+| `/gaia-debt 142 157 161` | Fixes your own batch in one pull request. If the batch is too large, Claude offers smaller ones or lets you go ahead. |
 
 Add `worktree` or `branch` at the end to choose where the fix happens, for example `/gaia-debt 142 branch`. Your team's [isolation policy](/workflow/work-lifecycle/#3-isolate) can still override it.
 
-An issue number stops the run, with the reason, when it is not an open `tech-debt` issue in this repository, is already claimed (a fix that [stopped before its pull request opened](#resuming-a-stopped-fix) resumes instead), or is graded `severity:investigate`.
+### Batches on the menu
 
-On a repository not confirmed private, `/gaia-debt` does not fix a security-sensitive issue. A batch that names one stops before claiming anything and asks you to name the others without it.
+- **Related issues** share a file, or a directory and kind of finding.
+- **Small issues** are unrelated, graded `severity:minor` or ungraded, and never `difficulty:hard`. Claude offers this batch when at least two fit, and never as the recommended choice.
+
+### Issues it won't fix
+
+`/gaia-debt` stops and says why when an issue you name:
+
+- Is not an open `tech-debt` issue in this repository.
+- Is already claimed, unless it is a [stopped fix](#resuming-a-stopped-fix) it can resume.
+- Is graded `severity:investigate`. [Answer its question](#labels) first.
+- Is security-sensitive, and the repository is not confirmed private. A public pull request would expose the problem.
 
 ## How the backlog is ordered
 
-A plain sort:
-
-1. **Severity**, highest first: `severity:critical`, then `severity:major`, then `severity:minor`. No severity label sorts with minor.
+1. **Severity**, highest first: `severity:critical`, `severity:major`, then `severity:minor`. An issue with no severity sorts with minor.
 2. **Age**, oldest first.
 
-Issues that are `in-progress` or graded `severity:investigate` are never offered. When only `investigate` issues are left, Claude lists each one's open question.
+Issues that are `in-progress` or graded `severity:investigate` are never offered. When only `investigate` issues are left, Claude lists the open question on each.
 
-An offer marks an issue whose cited file no longer exists as `[stale: path gone]`.
+An issue whose cited file no longer exists is marked `[stale: path gone]`.
 
 ## What one run does
 
-1. **Claims** every issue in the unit with the `in-progress` label as soon as you pick, so a teammate's session never starts the same issue. A claim left by a session that died is released by a later run, once no branch or open pull request names the issue and nobody has updated it for 30 minutes. If the issue's fix branch still exists on your machine, you can [resume the fix](#resuming-a-stopped-fix).
-2. **Sets aside security issues.** On a public or internal repository, a security-sensitive issue is never fixed in a public pull request. Its claim is released, and you are told only how many there were.
-3. **Re-checks each issue against your code.** Every `file:line` the issue cites must still say what the issue claims, and a newer comment that corrects the issue wins. If anything doesn't match, Claude releases the claim and stops, because only you can decide whether the issue or the code is wrong. In a batch, that issue is dropped and the rest continue.
-4. **Settles the design first.** An issue labeled `footprint:unknown` needs more thought than its body gives, so it is always fixed on its own. Before any branch exists, Claude reads what the fix touches, makes the design calls your code and rules settle, and asks you only the calls that change what users see, remove or rename something public, trade off goals no rule ranks, or widen the fix. If a call stays open, Claude releases the claim, leaves the issue open, and stops.
-5. **Creates a branch**, `debt/<n>-<slug>`, or `debt/<a>-<b>-batch` for any batch, in a worktree by default.
-6. **Fixes** every issue, runs the Quality Gate once over the whole change, commits, and opens a draft pull request. The commit type is the type of the change (`fix`, `refactor`, `test`), never `debt`. A batch of small issues gets one commit per issue or group; parts that touch the same file share a commit.
-7. **Audits and merges** without asking you to approve the merge. With you there, Claude can still ask about other things first, such as whether to run a [specialist audit](/workflow/code-audit-team/#the-specialist-audit), or what to do with a finding that has no usable file or line. An unattended run parks the pull request on such a finding until you answer. After the merge, Claude checks that the merge closed exactly the intended issues, and cleans up.
+1. **Claims** each issue with the `in-progress` label, so a teammate's session never starts the same one.
+2. **Re-checks** each issue against your code. If the code no longer matches the issue, Claude releases the claim and stops, because only you can decide which one is wrong. In a batch, the rest continue.
+3. **Settles the design**, when the issue [needs one](#issues-that-need-a-design).
+4. **Creates a branch**, `debt/<n>-<slug>` or `debt/<a>-<b>-batch`, in a worktree by default.
+5. **Fixes** every issue, runs the Quality Gate once over the whole change, and opens a draft pull request.
+6. **Audits and merges**, without asking you to approve the merge.
+7. **Checks** that the merge closed exactly the intended issues, cleans up, and prints a [cost line](/models-and-context/cost/).
 
-The claim stays while the pull request waits, such as when the audit parked or was interrupted, the merge is held or queued, or a CI check failed. GAIA releases it when the Quality Gate or the audit cannot be made to pass, a push is rejected, or the pull request closes without merging.
+### Issues that need a design
+
+An issue labeled `footprint:unknown` needs more thought than its body gives, so it is always fixed on its own. Claude makes the design calls your code and rules settle, and asks you only about calls that:
+
+- Change what users see.
+- Remove or rename something public.
+- Trade off goals no rule ranks.
+- Widen the fix.
+
+If a call stays open, Claude releases the claim and leaves the issue open.
+
+### Questions during the audit
+
+With you there, Claude can still ask whether to run a [specialist audit](/workflow/code-audit-team/#the-specialist-audit), or what to do with a finding that has no usable file or line. An unattended run parks the pull request on such a finding until you answer.
+
+### When a claim is released
+
+The claim stays while the pull request waits, for example on a parked audit, a held merge, or a failed CI check. GAIA releases it when:
+
+- The Quality Gate or the audit cannot be made to pass.
+- A push is rejected.
+- The pull request closes without merging.
+- The session died. A later run releases the claim once no branch or open pull request names the issue and it has had no update for 30 minutes.
+
+A `tech-debt` issue worked outside `/gaia-debt` is claimed too, for as long as a branch named for it (such as `fix/<n>-<slug>`) or an open pull request that closes it exists.
 
 ### Resuming a stopped fix
 
-A fix that stopped after its branch was cut and before its pull request opened keeps its claim. Give `/gaia-debt` the issue number and it continues the fix on that branch instead of refusing the claimed issue. If another session holds the branch, GAIA names the main checkout or the live session, releases nothing, and stops. [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) offers such a fix too, so a loop finishes it.
+A fix that stopped before its pull request opened keeps its branch and its claim. Give `/gaia-debt` the issue number to continue it. [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) offers it too, so a loop finishes it.
 
-The run ends with a [cost line](/models-and-context/cost/).
-
-A `tech-debt` issue worked outside `/gaia-debt` is claimed too. Its claim stays while a branch named for the issue (`<type>/<n>-<slug>`, such as `fix/<n>-<slug>`) or an open pull request that closes it exists. With neither, the next run releases it once the issue has gone 30 minutes without an update.
+If another session holds the branch, GAIA says which one and stops.
 
 ## Labels
 
-What each label means is in [Labels](/reference/labels/#tech-debt). The grades are guidance: Claude can change a footprint after reading the code.
+[Labels](/reference/labels/#tech-debt) explains each one. The grades are guidance, and Claude can change a footprint after reading the code.
 
 To return a `severity:investigate` issue to the backlog, answer its question and have Claude re-grade it:
 

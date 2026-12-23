@@ -9,19 +9,50 @@ These skills shape how Claude writes and reviews code. Each loads on its own whe
 
 ## React Code
 
-GAIA's conventions for React components, hooks, pages, routes, forms, state, and data loading. Claude loads the skill before it plans, writes, or reviews code in the app, along with the [rules](/reference/rules/#frontend-appswebclauderules) for the files it will touch.
+GAIA's conventions for React components, hooks, pages, routes, forms, state, and data loading. Claude loads the skill before it plans, writes, or reviews any code under `app/`, along with the [rules](/reference/rules/#frontend-appswebclauderules) for the files it will touch.
 
-The skill covers only what lint cannot catch. Lint itself fails a manual `useMemo`, `useCallback`, or `memo`, a plain HTML form control where a [shadcn/ui](https://ui.shadcn.com/) one belongs, text written straight into the page instead of read through `t()`, the translation function, React's own form hooks where [React Router](https://reactrouter.com/) handles the form, and raw colors such as `bg-white`.
+**Example phrasing:** "extract this section into its own component", "share the cart between these pages", "build a sign-up form".
 
-**State** goes in the URL, loader data, a cookie, or `useState` when one of them fits. For client state that many components share and that changes often, Claude uses [Zustand](https://zustand.docs.pmnd.rs/). GAIA does not install it, so Claude adds it with the first store.
+### What lint covers
 
-**Components.** One component per file, with a self-contained section of about 60 lines or more moved into its own folder. Event handlers are named for the action and the element, such as `handleClickSave`. Claude looks for an existing translation before adding a new one, and keeps a sentence as one string even when part of it is styled.
+The skill holds only what lint cannot catch. Lint already fails:
 
-**Color** comes from the theme's role tokens, colors named for their job rather than their hue (`bg-primary`, `text-muted-foreground`), so one token covers the light and dark themes. Claude adds a color only when you ask for that color.
+- A manual `useMemo`, `useCallback`, or `memo`.
+- A plain HTML form control where a [shadcn/ui](https://ui.shadcn.com/) one belongs.
+- Text written straight into the page instead of read through `t()`, the translation function.
+- React's own form hooks where [React Router](https://reactrouter.com/) handles the form.
+- Raw colors such as `bg-white`.
 
-**Memoization is left to the compiler.** React Compiler is on by default and caches values and components for you. Claude writes a manual memo in two cases only, each with its reason beside it: a value passed into code the compiler does not compile, or a component the compiler skips where measurement shows the memo matters.
+### State
 
-**Data loading.** A server `loader` is the default. A `clientLoader` is for pages where an empty first paint is acceptable. Data that belongs to a component, or that polls, loads through [TanStack Query](https://tanstack.com/query/latest) when your project has it enabled. Claude also follows these rules, some of which keep one user's data from reaching another:
+State goes in the URL, loader data, a cookie, or `useState` when one of them fits. For client state that many components share and that changes often, Claude uses [Zustand](https://zustand.docs.pmnd.rs/), and adds it with the first store.
+
+### Components
+
+- One component per file. A self-contained section of about 60 lines or more moves into its own folder.
+- Event handlers are named for the action and the element, such as `handleClickSave`.
+- Claude looks for an existing translation before adding a new one, and keeps a sentence as one string even when part of it is styled.
+
+### Color
+
+Color comes from the theme's role tokens, named for their job rather than their hue (`bg-primary`, `text-muted-foreground`), so one token covers the light and dark themes. Claude adds a color only when you ask for it.
+
+### Memoization
+
+React Compiler is on by default and caches values and components for you. Claude writes a manual memo in two cases only, each with its reason beside it:
+
+- A value passed into code the compiler does not compile.
+- A component the compiler skips, where measurement shows the memo matters.
+
+### Data loading
+
+| How data loads | When Claude uses it |
+|---|---|
+| A server `loader` | By default. |
+| A `clientLoader` | On pages where an empty first paint is acceptable. |
+| [TanStack Query](https://tanstack.com/query/latest) | For data that belongs to a component or that polls, when your project has it enabled. |
+
+Claude also follows these rules, some of which keep one user's data from reaching another:
 
 - Parse data where it enters, never during render.
 - Never hold a `QueryClient` in a module, which on the server would share one user's data with another.
@@ -29,11 +60,9 @@ The skill covers only what lint cannot catch. Lint itself fails a manual `useMem
 - Never return a token or secret from the root loader.
 - Refresh cached data only from a `clientAction`, a mutation callback, or the handler of a server push.
 
-**Forms** copy GAIA's sample form, a tested example of every control, a list with add and remove buttons, and the submit button. They use [Conform](https://conform.guide/), with one schema shared by the page and the action.
+### Forms
 
-**Triggers** when planning, writing, or reviewing any code under `app/`, services, utilities, and middleware included, or when a manual memo, or the `"use no memo"` line that tells React Compiler to skip code, seems needed.
-
-**Example phrasing:** "extract this section into its own component", "share the cart between these pages", "build a sign-up form".
+Forms copy GAIA's sample form, a tested example of every control. They use [Conform](https://conform.guide/), with one schema shared by the page and the action.
 
 ## React Performance
 
@@ -41,14 +70,18 @@ Measures which components re-render on one interaction, and why. It diagnoses an
 
 ## Skeleton Loaders
 
-Loading placeholders (skeletons) that take exactly the space the real content will take, so nothing moves when it arrives. Claude builds one from the real component's own elements and layout classes. A `skeleton` class draws one moving bar per line of text, waits 200ms before it shows so a fast load does not flash, and holds still for readers who ask for reduced motion.
+Loading placeholders (skeletons) that take exactly the space the real content will take, so nothing moves when it arrives. Claude builds one from the real component's own elements and layout classes.
 
-A [Storybook](https://storybook.js.org/) story test compares the skeleton's layout with its component's, so changing one without the other fails. It does not compare widths, because real text varies. [New Route](/skills/scaffolders/#new-route) writes a matching skeleton and this test for you when a page loads its data in the browser.
+- A skeleton waits 200ms before it shows, so a fast load does not flash.
+- It holds still for readers who ask for reduced motion.
+- A [Storybook](https://storybook.js.org/) story test compares its layout with its component's, so changing one without the other fails. Widths are not compared, because real text varies.
+
+[New Route](/skills/scaffolders/#new-route) writes the skeleton and this test for you when a page loads its data in the browser.
 
 **Triggers** when adding loading states, building skeletons for async data, handling pending route transitions, or preventing layout shift.
 
 ## Playwright CLI
 
-Microsoft's [Playwright CLI](https://github.com/microsoft/playwright-cli) skill for browser automation, unchanged: navigate, click, type, take screenshots, manage cookies and storage, and run several sessions in parallel. [`/setup-gaia`](/getting-started/setup-gaia/) installs the `playwright-cli` command once per machine, and `/update-deps` offers to upgrade it.
+Microsoft's [Playwright CLI](https://github.com/microsoft/playwright-cli) skill for browser automation, unchanged. Claude uses it to navigate, click, type, and take screenshots. [`/setup-gaia`](/getting-started/setup-gaia/) installs the `playwright-cli` command once per machine, and `/update-deps` offers to upgrade it.
 
 **Triggers** when navigating websites, filling forms, taking screenshots, testing web applications, or extracting information from pages. You can also say "use playwright for ...".

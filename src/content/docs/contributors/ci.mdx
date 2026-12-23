@@ -5,112 +5,206 @@ sidebar:
   order: 5
 ---
 
-These workflows run only on the GAIA repo; `.gaia/release-exclude` keeps them out of the release bundle. Each workflow's `name:` starts with `GAIA: `, and a CLI test checks that it does. The workflows that ship to every project (Tests, Chromatic, PR Conventions) are documented in [Git hooks and conventions](/workflow/git-conventions/#github-workflows-that-ship).
+These workflows run only on the GAIA repo. `.gaia/release-exclude` keeps them out of the release bundle. Each workflow's `name:` starts with `GAIA: `, and a CLI test checks that it does.
 
-None of these workflows runs the pre-merge audit. The audit runs locally, as [`gaia audit run`](/contributors/cli/#gaia-audit); CI is the check it waits on.
+For the workflows that ship to every project (Tests, Chromatic, and PR Conventions), see [Git hooks and conventions](/workflow/git-conventions/#github-workflows-that-ship).
+
+None of these workflows runs the pre-merge audit. The audit runs locally, as [`gaia audit run`](/contributors/cli/#gaia-audit), and waits for CI to pass.
+
+| Workflow | On a pull request |
+|---|---|
+| [cli-tests.yml](#cli-testsyml) | Required |
+| [audit-ci-tests.yml](#audit-ci-testsyml) | Required |
+| [shell-lint.yml](#shell-lintyml) | Shellcheck required, Bash 3.2 parse advisory |
+| [shipped-surface-leak-check.yml](#shipped-surface-leak-checkyml) | Advisory |
+| [distribution-harness.yml](#distribution-harnessyml) | Advisory |
+| [release.yml](#releaseyml) | Does not run |
+| [harness-split-issues.yml](#harness-split-issuesyml) | Does not run |
+| [forensics-triage.yml](#forensics-triageyml) | Does not run |
+
+## When a required check is missing
+
+A commit that a workflow pushes with its own `GITHUB_TOKEN` starts no pull-request run. The required checks never appear, and the merge stays blocked until someone with write access starts the workflow by hand. On a fork, mention it on the pull request instead. With write access, ask:
+
+```text
+The required <check name> check is missing on PR #<N>. Start its workflow on the PR's branch with workflow_dispatch and wait for it to report.
+```
 
 ## Release fast path
 
-A release pull request from [`/gaia-release`](/contributors/release/) changes only version bookkeeping, over a tree `main` has already tested. When that is all it changes, the full suites would only repeat what `main` already passed, so they step aside for one release consistency check that takes about a minute.
+A release pull request from [`/gaia-release`](/contributors/release/) usually changes only version bookkeeping, over a tree `main` has already tested. In that case, one release consistency check of about a minute replaces the full suites.
 
-A change counts as release bookkeeping only when every changed file is one of `.gaia/VERSION`, `.gaia/manifest.json`, `package.json`, `apps/web/package.json`, and `CHANGELOG.md`, plus at most `wiki/.state.json`. All five must change, and each file differs from its base only in the way a release changes it (a version bump, the CHANGELOG entry moving under its release heading, the wiki state recording the release commit). `.gaia/scripts/release-bookkeeping-check.sh` makes that call from the diff alone, never from the branch name or the pull request title.
+### When it applies
 
-CI adds one more condition: the commit the release was cut from must still be the head of `main` and green there. For the workflows that also run on a push to `main`, their own push run on that commit must have passed too. When both hold, the jobs that run a suite skip it:
+`.gaia/scripts/release-bookkeeping-check.sh` decides from the diff alone, never from the branch name or title. All of these must hold:
 
-- `Vitest (.gaia/cli)` and the distribution harness run the release consistency check in place of their tests.
-- Audit CI Tests runs the check once, in a `Release bookkeeping check` job, and skips every shard. The `Audit CI Tests` job counts the skipped shards as passing.
-- In the GAIA repo, the shipped workflows' `Vitest and Playwright` job and Chromatic do the same. `Shellcheck and bats` is unchanged.
+- All five of `.gaia/VERSION`, `.gaia/manifest.json`, `package.json`, `apps/web/package.json`, and `CHANGELOG.md` change, and nothing else does except `wiki/.state.json`.
+- Each file changes only in the way a release changes it, such as a version bump.
+- The commit the release was cut from is still the head of `main`, and green there.
 
-The push run when the release lands on `main` as one squash commit takes the same path. A release consistency check that fails fails the job. Any other changed file, a change to the bookkeeping check itself, a base that has moved or is not green, or any signal the check cannot read runs every gate as usual. `release.yml`'s own distribution tests before it publishes do not change.
+The release's own squash commit on `main` takes the same fast path. Anything else runs every check as usual.
+
+### What it replaces
+
+- **`Vitest (.gaia/cli)`, the distribution harness, `Vitest and Playwright`, and Chromatic** run the consistency check in place of their suites.
+- **Audit CI Tests** runs it once and counts its skipped shards as passing.
+- **`Shellcheck and bats`** and `release.yml`'s own distribution tests still run in full.
 
 ## release.yml
 
-Triggers on `v*.*.*` tag pushes. Builds and publishes the release bundle. It can also be started by hand against a tag that already exists, as a dry run: it rebuilds and checks that tag's bundle and its release notes, but publishes nothing. That proves a change to GitHub's runner image before the next real tag meets it. To start one, ask:
+Builds and publishes the release bundle when a `v*.*.*` tag is pushed.
+
+### The steps
+
+1. **Check out** the tag with full history.
+2. **Verify `.gaia/VERSION` matches the tag**, so a stray tag cannot publish.
+3. **Extract the CHANGELOG section** for the release. It fails when the heading is missing.
+4. **Verify the manifest** is up to date.
+5. **Verify the committed CLI bundles** match a fresh build from `.gaia/cli/src`.
+6. **Stage the release tree** from `git ls-files`, minus `.gaia/release-exclude`.
+7. **Scrub** the `gaia:maintainer-only` blocks, and check that no contributor-only content leaked.
+8. **Verify runtime dependencies** against the staged tree.
+9. **Run the distribution tests** against the staged tree.
+10. **Build** `gaia-bundle-<tag>.tar.gz` and its `.sha256`.
+11. **Hand off** the bundle and release notes to the publish job. A dry run stops here.
+12. **Create the GitHub Release** with both files.
+
+Steps 1 to 11 run in the **Build release bundle** job, which has a read-only token. Only **Publish GitHub release** (step 12) can write to the repository.
+
+The `gaia-bundle-` prefix is deliberate. A 1.6.1 `/update-gaia` looks for `gaia-<tag>.tar.gz`, so the new name makes it fail at the download instead of misreading the new folder layout.
+
+### Dry run
+
+A dry run rebuilds and checks an existing tag's bundle and release notes, and publishes nothing. Use one to test a change to GitHub's runner image before the next real tag. To start one, ask:
 
 ```text
 Start a dry run of the GAIA: Release workflow for tag <vX.Y.Z> and tell me whether it passes.
 ```
 
-1. **Checkout** at the tag with full history, and derive the version.
-2. **Verify `.gaia/VERSION` matches the tag**, so a stray tag cannot publish.
-3. **Extract the CHANGELOG section** for the release; fails when the heading is missing.
-4. **Verify the manifest is up to date.**
-5. **Verify the committed CLI bundles** match a fresh build from `.gaia/cli/src`.
-6. **Stage the release tree** from `git ls-files`, minus `.gaia/release-exclude`.
-7. **Bundle-time scrub**: removes `gaia:maintainer-only` blocks and checks that no contributor-only content leaked into the shipped files.
-8. **Verify runtime dependencies** against the staged tree.
-9. **Distribution test gate**: runs the distribution tests against the staged tree. They check that the expected files are present, that the maintainer-only blocks were stripped cleanly, that the tree unpacks and installs with only Node and the base system tools on the path, and that the bundled `gaia` CLI still runs key project flows against it (for example `gaia init strip-branding`). A failure stops the release before anything publishes.
-10. **Build** `gaia-bundle-<tag>.tar.gz` and its `.sha256`. The `gaia-bundle-` prefix is deliberate. A 1.6.1 `/update-gaia` looks for `gaia-<tag>.tar.gz`, so the new name makes it fail at the download instead of misreading the new folder layout.
-11. **Hand off** the bundle, its `.sha256`, and the release notes (the version's `CHANGELOG.md` section) to the publish job. A dry run stops here.
-12. **Create the GitHub Release** with both files, in a separate job that runs only on a tag push.
-
-The steps run in two jobs. **Build release bundle** (steps 1 to 11) has a read-only token, so a dry run never holds a write token. Only **Publish GitHub release** (step 12) can write to the repository, and it does nothing but download the build's files and create the release, under a 10-minute limit.
-
 ## cli-tests.yml
 
-It runs on pull requests to `main` and on `workflow_dispatch` (a run started by hand). The workflow also lists pushes to `main` as a trigger, but its job skips on a push. That one job, **Vitest (`.gaia/cli`)** (required), covers the CLI: typecheck, lint, and the Vitest tests. It also checks that the committed CLI bundles match a fresh build from source, runs the [`/gaia-fitness`](/maintenance/fitness/) linter over GAIA's own rules, skills, and other Claude files (failing on a repo path named in the wiki, a rule, or a `CLAUDE.md` that no longer exists), fails on a wikilink to no page, checks that the label tables in `wiki/concepts/GitHub Labels.md` match `.gaia/labels.json` (see [`gaia labels`](/contributors/cli/#gaia-labels)), and checks that the third-party skills copied into the repo (vendored skills) match the hashes recorded under `.gaia/vendor`. Its Vitest tests include a replay of the audit's tier and scope rules against past findings the maintainer labelled, with no model call. A change that would stop the audit reviewing a finding labelled real, or still disputed, fails the check unless the maintainer accepted that drop. On a pull request, most steps run only when the change touches the files they cover; a `workflow_dispatch` run runs every step.
+Runs on pull requests to `main`, and by hand (`workflow_dispatch`). Its one job, **Vitest (`.gaia/cli`)**, is required. On a pull request, most steps run only when the change touches the files they cover. A run started by hand runs every step.
 
-The fitness step also enforces a 400-line split threshold on GAIA's own harness code: the scripts (`.sh`, `.bash`, `.js`, `.cjs`, `.mjs`, `.ts`) under `.claude/`, `.gaia/`, `.github/`, and `apps/web/.claude/`, plus the workflow and action YAML under `.github/`, leaving out tests and test fixtures. It runs only in the GAIA repo, never in a project. It compares each file with its size at the pull request's base and judges only what the change added. A file over 400 lines that the change adds, or grows by a quarter or less, gets a warning (`authoring.harness.max-lines`) and the check still passes; once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split it. The check fails (`authoring.harness.growth`) only when the change grows an existing file by more than a quarter of its size at the base and the file ends over 400 lines. The CI log names the file and the rule. The [verification runner](/contributors/#what-runs-while-you-work) checks the same limit before the first audit and after each fix the audit makes, so a breach usually shows up before the push rather than as a red CI run. Three cases still reach CI. After an audit fix, the runner measures growth only from the commit the audit started on. When the branch and the fix each stay under the limit but together pass it, the check passes locally and fails in CI. The runner skips the check, with a warning, when `node` or the built `.gaia/cli/gaia` is missing. And it reads the branch's own fitness suppressions (`.claude/gaia-fitness.json`), while CI reads the base branch's, so a suppression the pull request adds for its own breach passes locally and still fails CI. To fix a failure, ask:
+### What it checks
+
+- **The CLI**: typecheck, lint, Vitest tests, and that the committed bundles match a fresh build.
+- **GAIA's Claude files**: the [`/gaia-fitness`](/maintenance/fitness/) linter runs over them. It fails on a named repo path that no longer exists.
+- **Harness file size**: see [the 400-line limit](#the-400-line-limit).
+- **The wiki**: no wikilink points to a missing page, and the label tables match `.gaia/labels.json` (see [`gaia labels`](/contributors/cli/#gaia-labels)).
+- **Vendored skills**: third-party skills copied into the repo match the hashes under `.gaia/vendor`.
+- **The audit's rules**: its tier and scope rules are replayed against past findings, with no model call. Dropping a finding labeled real or disputed fails unless the maintainer accepted it.
+
+### The 400-line limit
+
+The fitness step keeps GAIA's own harness code in small files. It covers scripts under `.claude/`, `.gaia/`, `.github/`, and `apps/web/.claude/`, plus the workflow and action YAML under `.github/`. Tests and fixtures are left out, and it never runs in a project.
+
+It judges only what the change added, against each file's size at the pull request's base:
+
+| The change | Result |
+|---|---|
+| Adds a file over 400 lines | Warning (`authoring.harness.max-lines`) |
+| Grows a file by a quarter or less, to over 400 lines | Warning (`authoring.harness.max-lines`) |
+| Grows a file by more than a quarter, to over 400 lines | Failure (`authoring.harness.growth`) |
+
+A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split the file. To fix a failure, ask:
 
 ```text
 Run the fitness check the way the cli-tests.yml workflow does and fix any authoring.harness.growth finding: move the new code to a new file, or split the file first.
 ```
 
-A commit pushed by a GitHub Actions bot, using the workflow's own token, starts no pull-request run. The required `Vitest (.gaia/cli)` check then never appears, and the merge stays blocked. The fix is to start the workflow by hand, which takes write access to the GAIA repo. An outside contributor on a fork cannot, so mention it on the pull request instead. With write access, ask:
+#### Passes locally, fails in CI
 
-```text
-The required Vitest (.gaia/cli) check is missing on PR #<N>. Start the GAIA: CLI Tests workflow on its branch with workflow_dispatch and wait for it to report.
-```
+The [verification runner](/contributors/#what-runs-while-you-work) checks the same limit before the push. Three cases still reach CI:
+
+- **Growth in two parts.** After an audit fix, the runner measures from the commit the audit started on. The branch and the fix can each stay under the limit and pass it together.
+- **Missing tools.** The runner skips the check, with a warning, without `node` or the built `.gaia/cli/gaia`.
+- **A new suppression.** The runner reads the branch's `.claude/gaia-fitness.json`. CI reads the base branch's, so a pull request cannot suppress its own breach.
 
 ## harness-split-issues.yml
 
-Runs on every push to `main`, and on a run started by hand. For each harness file over the 400-line limit that the push added or grew, it files one `tech-debt` issue to split the file, or updates the open issue's line count. A pull request's own check only warns on such a file (see [cli-tests.yml](#cli-testsyml)), so this run is where the split gets tracked.
+Runs on every push to `main`, and by hand. For each harness file over the [400-line limit](#the-400-line-limit) that the push added or grew, it files one `tech-debt` issue to split the file, or updates the open issue's line count.
 
 ## shipped-surface-leak-check.yml
 
-One advisory job, **Shipped-surface leak check**, with the same triggers as cli-tests.yml (it skips on a push). It builds the release tree, then checks that no shipped file names a contributor-only path and that removing the maintainer-only blocks leaves no partial marker or emptied file behind.
+Runs one advisory job, **Shipped-surface leak check**, on pull requests to `main` and by hand. It builds the release tree, then checks two things:
+
+- No shipped file names a contributor-only path.
+- Removing the maintainer-only blocks leaves no partial marker or emptied file behind.
 
 ## distribution-harness.yml
 
-Runs the distribution tests that need neither Docker nor a token, the same tests `release.yml` runs before it publishes: they check that the shipped tree is complete, that no contributor-only content leaks, and that a project's key flows still work against it. A change that breaks the shipped bundle is caught on its pull request instead of at release time.
+Catches a change that breaks the shipped bundle on its pull request instead of at release time. It runs the same distribution tests as `release.yml`, none of which need Docker or a token. They check that:
 
-- **On a pull request**, the fast tests run whenever the change touches code, and each slow test only when a path it covers changed, so most pull requests skip the slow ones. The check is advisory.
-- **On every push to `main`**, and on a run started by hand, every test runs. While that run fails, a job keeps one `ci-red-main` issue open, and [`/gaia-release`](/contributors/release/) will not release.
+- The shipped tree is complete, and no contributor-only content leaks.
+- The tree unpacks and installs with only Node and the base system tools.
+- The bundled `gaia` CLI still runs a project's key flows.
+
+**On a pull request**, the check is advisory. The fast tests run when the change touches code, and each slow test only when a path it covers changed.
+
+**On a push to `main`**, or by hand, every test runs. [A failure blocks releases](#when-main-is-red).
 
 ## audit-ci-tests.yml
 
-Runs GAIA's bats tests for the shipped scripts and hooks (`.gaia/scripts/tests/`, `.github/audit/tests/`, `.gaia/tests/`), split across parallel jobs (shards). It runs on pull requests to `main`, on every push to `main`, and on `workflow_dispatch`. On a pull request, each shard runs only the suites the change can affect, plus the tests marked to run on every change; a change to the test machinery itself runs the whole shard. A push to `main` and a run started by hand run every shard in full. A push run runs at most six jobs at a time, so it does not take most of the account's job slots while other branches wait. A pull-request run runs them all at once. The full run on `main` catches whatever the narrower pull-request runs missed: while it fails, a `Report main status` job keeps one `ci-red-main` issue open, and [`/gaia-release`](/contributors/release/) will not merge or tag a release. It also runs the [commitlint](https://commitlint.js.org/) tests and the tests that need Node or Chromium. A final `Audit CI Tests` job passes only when every shard passes, so one required check covers them all. A bot-pushed commit leaves that check missing in the same way as `Vitest (.gaia/cli)`, and the same by-hand run fixes it.
+Runs GAIA's bats tests for the shipped scripts and hooks (`.gaia/scripts/tests/`, `.github/audit/tests/`, and `.gaia/tests/`), split across parallel jobs (shards). It also runs the [commitlint](https://commitlint.js.org/) tests and the tests that need Node or Chromium.
 
-The `protected-tests` shard checks out the full history and fails when a bats test tagged `protected` (a guard's real deny case) was deleted, untagged, or renamed since the merge base with `main`. To remove one on purpose, add a `Protected-Test-Removed: <suite path> :: <test name> -- <reason>` trailer to a commit on the branch.
+A final `Audit CI Tests` job passes only when every shard passes, so one required check covers them all.
 
-Projects get these scripts as code GAIA controls and never edit, so the tests only need to catch changes made on the GAIA repo.
+### Which suites run
+
+- **On a pull request**, each shard runs the suites the change can affect, plus the tests marked to run on every change. A change to the test machinery runs the whole shard.
+- **On a push to `main`**, or by hand, every shard runs in full. A push run uses at most six jobs at a time, to leave job slots for other branches.
+
+### Protected tests
+
+A bats test tagged `protected` covers a case a guard must deny. The `protected-tests` shard fails when one was deleted, untagged, or renamed since the branch left `main`. To remove one on purpose, add this trailer to a commit on the branch:
+
+```text
+Protected-Test-Removed: <suite path> :: <test name> -- <reason>
+```
+
+### When main is red
+
+The full run on `main` catches what narrower pull-request runs missed. While it or the [distribution harness](#distribution-harnessyml) fails there, a job keeps a `ci-red-main` issue open, and [`/gaia-release`](/contributors/release/) will not release.
 
 ## shell-lint.yml
 
-Triggers on pull requests to `main` and on `workflow_dispatch`. Two jobs:
+Runs on pull requests to `main`, and by hand. It has two jobs:
 
-- **Shellcheck** (required): runs shellcheck over every tracked `*.sh` and `*.bats` file through `.gaia/tests/shell-lint.sh`. A bot-pushed commit leaves this check missing, as it does `Vitest (.gaia/cli)`, and the same by-hand run of this workflow fixes it.
-- **Bash 3.2 parse** (advisory): on a Linux runner, checks that every tracked `*.sh` file parses under GNU bash 3.2.57 from a digest-pinned official `bash:3.2` image, the version macOS ships as `/bin/bash`, since GAIA's shell scripts must run there.
+- **Shellcheck** (required) runs shellcheck over every tracked `*.sh` and `*.bats` file, through `.gaia/tests/shell-lint.sh`.
+- **Bash 3.2 parse** (advisory) checks that every tracked `*.sh` file parses under bash 3.2.57, the version macOS ships as `/bin/bash`. It uses a digest-pinned `bash:3.2` image on Linux.
 
 ## forensics-triage.yml
 
-Triggers on issues `opened` or `labeled` with `gaia-forensics`, the label [`/gaia-forensics`](/maintenance/forensics/) files with. Runs Claude Code to triage the report. It skips an issue already labeled `gaia-triaged`, then parses the report, classifies it, and checks whether the fix is in scope. For an in-scope fix it commits the fix on a new branch, runs the [Quality Gate](/reference/gates/#quality-gate) on it, and opens a draft pull request. A final step always adds the `gaia-triaged` label, however the run went.
+Has Claude Code triage each report that [`/gaia-forensics`](/maintenance/forensics/) files. It runs when an issue is opened with, or given, the `gaia-forensics` label, and skips one already labeled `gaia-triaged`.
 
-The run is split into three jobs, so no job that runs the model or a model-edited file can write to GitHub:
+1. Parse the report, classify it, and check whether the fix is in scope.
+2. For an in-scope fix, commit it on a new branch and run the [Quality Gate](/reference/gates/#quality-gate).
+3. When the gate passes, open a draft pull request.
+4. Add the `gaia-triaged` label, however the run went.
 
-- **`triage`** has read-only access. It runs both Claude Code steps (classify, then apply the fix) with project hooks turned off, and hands its outcome, including the fix commit, to the next jobs as an artifact.
-- **`quality-gate`** has read-only access and no secrets. It checks the fix commit's paths again with its own copy of the scope check before checking the fix out, then runs the Quality Gate with `pnpm install --ignore-scripts`, so no install script runs on the edited files.
-- **`publish`** is the only job that can write. It labels and comments on the issue and, when the gate passes, pushes the fix and opens the draft pull request. It never checks out the fix.
+### Three jobs, one with write access
 
-Its helpers live in `.github/forensics/`, all contributor-only. The scope check is a security boundary: it allows a short list of paths and denies everything else, including:
+No job that runs the model or a model-edited file can write to GitHub.
 
-- anything under `.github/workflows/`, so it cannot change its own workflow;
-- files that run on their own once the branch is checked out locally: `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.gaia/statusline/`, `.githooks/`, and the CLI bundles `.gaia/cli/gaia` and `.gaia/cli/gaia-maintainer`;
-- pnpm's install-time files, matched by name at any depth: `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.npmrc`, `.pnpmfile.cjs`, and `.pnpmfile.mjs`.
+| Job | Access | What it does |
+|---|---|---|
+| `triage` | Read-only | Runs both Claude Code steps (classify, then fix) with project hooks off. |
+| `quality-gate` | Read-only, no secrets | Checks the fix's paths again, then runs the gate with `pnpm install --ignore-scripts`. |
+| `publish` | Write | Labels, comments, pushes the fix, and opens the draft. It never checks out the fix. |
 
-These matches ignore letter case, and a path with a `..` segment or a non-ASCII character is rejected outright.
+### The scope check
 
-The pull request stays a draft until you mark it ready. Read its diff before you check the branch out. A local checkout runs the branch's hooks and statusline in your session, and reading first means the scope check is not the only guard on them. Claude can show you the diff without checking anything out:
+The scope check is a security boundary. It allows a short list of paths and denies everything else. Its helpers live in `.github/forensics/`. The denied paths include:
+
+- **The workflows themselves**: anything under `.github/workflows/`.
+- **Files that run on a local checkout**: `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.gaia/statusline/`, `.githooks/`, and both CLI bundles.
+- **pnpm's install-time files**, at any depth: `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.npmrc`, `.pnpmfile.cjs`, and `.pnpmfile.mjs`.
+
+Matches ignore letter case. A path with a `..` segment or a non-ASCII character is always denied.
+
+### Read the diff before checking out
+
+A local checkout runs the branch's hooks and statusline in your session, so read the draft's diff first. Then the scope check is not the only guard. Ask:
 
 ```text
 Show me the diff of draft PR #<N> with gh pr diff, without checking the branch out. Flag any change under .claude/hooks/, .claude/settings*.json, .gaia/statusline/, .githooks/, or to package.json, pnpm files, or .npmrc.

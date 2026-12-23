@@ -5,44 +5,65 @@ sidebar:
   order: 3
 ---
 
-GAIA ships five [sub-agents](https://code.claude.com/docs/en/sub-agents) in `.claude/agents/`. You never start one yourself. A workflow starts each agent it uses when it needs it. Each sub-agent starts with a fresh context, so a reviewer judges the work without the reasoning of the session that wrote it, and its reading stays out of your session's context. Each agent uses a [fixed model](/models-and-context/model-choice/) and runs at your session's [`/effort` level](/models-and-context/model-choice/#effort). Each agent can use only the tools listed in its definition, which keeps what it starts with small.
+GAIA ships five [sub-agents](https://code.claude.com/docs/en/sub-agents) in `.claude/agents/`. You never start one yourself. GAIA starts each one when a workflow needs it.
+
+Each sub-agent starts with a fresh context, so a reviewer judges the work without the reasoning of the session that wrote it. Each can use only the tools its definition lists, and runs on a [fixed model](/models-and-context/model-choice/) at your session's [`/effort` level](/models-and-context/model-choice/#effort).
 
 | Agent | Model | Started by | Edits files? |
 |---|---|---|---|
-| [`audit-refuter`](#audit-refuter) | Sonnet | the audit | No (read-only) |
-| [`security-test-writer`](#security-test-writer) | Sonnet | the audit's fix step | Writes security tests only |
-| [`pr-reviewer`](#pr-reviewer) | Opus | the specialist audit, and the PR review of a pull request that skips the audit | No (read-only) |
-| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | the worthiness step, and the audit | No |
-| [`fitness-judge`](#fitness-judge) | Sonnet | `/gaia-fitness` | No (read-only) |
+| [`audit-refuter`](#audit-refuter) | Sonnet | The audit | No |
+| [`security-test-writer`](#security-test-writer) | Sonnet | The audit's fix step | Security tests only |
+| [`pr-reviewer`](#pr-reviewer) | Opus | The specialist audit, and the PR review of a pull request that skips the audit | No |
+| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | The worthiness step, and the audit | No |
+| [`fitness-judge`](#fitness-judge) | Sonnet | `/gaia-fitness` | No |
 
 ## The audit
 
-The audit before each merge, `gaia audit run`, makes its own review as a read-only `/code-review` session, not as an agent, and starts the agents below for the steps that need one. See [The Audit](/workflow/code-audit-team/) for how it runs.
+[The audit](/workflow/code-audit-team/) is the review GAIA runs before each merge. Its main review is a Claude Code `/code-review` session, not an agent. These agents handle other steps.
 
 ### audit-refuter
 
-Tries to disprove one Critical or Major finding. It reads the flagged line, the code that calls it, and the tests that cover it. It can overturn the finding only with concrete evidence: a guard at a `file:line` that stops the problem, a test that already checks the right behavior, or proof the failing path cannot be reached. A security finding on GAIA's own machinery is overturned too when it does not show how the problem could plausibly happen through a mistake by Claude, a workaround Claude reaches for, or the environment ([The code review](/workflow/code-audit-team/#the-code-review)). Without that, the finding stands. It can also lower the severity of a problem that is real but smaller than claimed. It can also report that every repair of the finding would break one of your stated requirements, quoting both. When the audit's fixer declines a finding, the same agent decides that dispute from your recorded requirements alone. It edits nothing.
+Tries to disprove one Critical or Major finding, so you don't spend time on a false one. It reads the flagged line, the code that calls it, and the tests that cover it. Then it does one of these:
+
+- **Overturns the finding**, only with concrete evidence, such as a guard at a `file:line` that stops the problem or a test that already checks the right behavior.
+- **Lowers the severity** of a problem that is real but smaller than claimed.
+- **Reports a conflict** when every repair would break one of your stated requirements.
+- **Lets it stand.**
+
+It also settles the dispute when the audit's fixer declines a finding, using only your recorded requirements.
 
 ### security-test-writer
 
-Writes the test of each security behavior an audit fix adds or changes, before that fix's checks run (see [Security tests](/workflow/testing/#security-tests)). It writes each test from the stated rule, reading the code only to find where to call it, so the test cannot repeat the code's mistake. When the rule and the code disagree, the rule wins and the test fails. Before it reports a TypeScript or JavaScript test as written, it typechecks and lints that file and fixes what they report there, without loosening what the test asserts. It edits only the test file it writes in, never weakens a test to make it pass, and reports a test it cannot write instead of writing a weaker one. It writes no test for a rule about GAIA machinery input that the audit's threat model leaves out, such as an attacker's crafted input.
+Writes the test for each security behavior an audit fix adds or changes. See [Security tests](/workflow/testing/#security-tests).
+
+It writes the test from the stated rule and reads the code only to find where to call it, so the test cannot repeat the code's mistake. When the rule and the code disagree, the test fails. It reports a test it cannot write instead of writing a weaker one.
 
 ### pr-reviewer
 
-Reads the whole pull request once, the way you would. It checks that the change does what its spec or issue asks, that its tests are worth having, and that its summary and CHANGELOG say what is true. It sees the changed files, the spec, the summary, and the rules for the changed paths, but none of the audit's findings, so it judges the pull request as a whole without being steered by them. A [hook](/reference/hooks/) keeps it out of the audit's state. The only file it writes is its list of findings. The specialist audit runs it as one of its steps, and a pull request that skips the audit gets it before its merge. See [The PR review](/workflow/code-audit-team/#the-pr-review).
+Reads the whole pull request once, the way you would. See [The PR review](/workflow/code-audit-team/#the-pr-review). It checks that:
+
+- The change does what its spec or issue asks.
+- The tests are worth having.
+- The summary and CHANGELOG are true.
+
+It does not see the audit's findings, so they cannot steer it.
 
 ## Tests
 
-How it fits into testing is described in [Testing](/workflow/testing/).
-
 ### worthiness-evaluator
 
-The reviewer for every test the work changed. It always starts in a fresh context, since the session that wrote the tests would share their blind spots. The [worthiness step](/workflow/testing/#the-worthiness-step) starts it before the audit and acts on its verdicts, and the audit starts it once more near its end, where it only records verdicts. It reads only the tests the work changed plus the test files next to them (and, for a test of a shared helper, the tests of the helper's other callers), and reads source code only to judge whether a test goes through the public interface. It edits no test or source file. The only file it writes is its list of verdicts.
+Judges every test the work changed, always in a fresh context, since the session that wrote the tests would share their blind spots. The [worthiness step](/workflow/testing/#the-worthiness-step) starts it before the audit and acts on its verdicts. The audit starts it again near its end to record them.
 
-It judges each test on honesty and worthiness (see [the worthiness review](/workflow/testing/#the-worthiness-review)) and returns one verdict per test: `keep`, `fix`, or `delete`. Every `fix` or `delete` carries evidence: the defect for a fix, and for a delete the reason, such as the redundant assertion and the test that already covers it. A delete whose cited assertion it cannot find in the sibling file is downgraded, never proposed. Each verdict is recorded, keyed to the test's current content, and the [worthiness verdict](/reference/gates/#worthiness-verdict) gate checks that record at merge.
+Each test gets one verdict, `keep`, `fix`, or `delete`. A `fix` names the defect. A `delete` gives the reason, such as the test that already covers the same thing. See [the worthiness review](/workflow/testing/#the-worthiness-review) for how it judges, and the [worthiness verdict gate](/reference/gates/#worthiness-verdict) for the check at merge.
 
 ## Integration health
 
 ### fitness-judge
 
-The part of [`/gaia-fitness`](/maintenance/fitness/) that makes judgment calls instead of fixed checks: whether descriptions say enough, whether two skills would trigger on the same request, whether a rule's `paths:` patterns fit what it covers, whether a skill uses its terms consistently, and whether an option marked `(Recommended)` widens what Claude may do on its own. A large project gets several judges, each given a share of the files. Read-only, and it never changes the grade.
+Makes the judgment calls in [`/gaia-fitness`](/maintenance/fitness/) that fixed checks cannot. It never changes the grade. It looks at whether:
+
+- Descriptions say enough.
+- Two skills would trigger on the same request.
+- A rule's `paths:` patterns fit what it covers.
+- A skill uses its terms consistently.
+- An option marked `(Recommended)` widens what Claude may do on its own.

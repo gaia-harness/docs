@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-This page lists every tool a GAIA project needs on your machine, why it needs it, and how it gets installed. You install three of them before you create a project. GAIA installs the rest, or walks you through it.
+You install three tools before you create a project. GAIA installs the rest, or walks you through it.
 
 ## Before you start
 
@@ -15,19 +15,28 @@ Install these yourself before running `npx create-gaia`. See [Quick Start](/#pre
 
 Node 24.15.0 or later, or Node 26 or later. Check with `node --version`.
 
-[`/setup-gaia`](/getting-started/setup-gaia/) and [`/update-gaia`](/maintenance/update-gaia/) check it too, and `/update-gaia` checks against the new release's Node. When yours is too old, GAIA gives you commands to run in your own terminal, since a new Node only takes effect in a new terminal. The commands install the Node version the release needs, not the newest, make it your default, and reinstall pnpm, which otherwise stays with the old Node. Run this for Node 24 with [fnm](https://github.com/Schniz/fnm).
+[`/setup-gaia`](/getting-started/setup-gaia/) and [`/update-gaia`](/maintenance/update-gaia/) check it too. When yours is too old, GAIA gives you the commands for the version it needs. You run them yourself, because a new Node takes effect only in a new terminal.
 
-```
-fnm install 24 && fnm use 24 && fnm default 24 && npm install -g pnpm@latest
-```
+1. Install Node, make it your default, and reinstall pnpm, which otherwise stays with the old Node. If you have no version manager, install one first, or install Node 24 another way. With [fnm](https://github.com/Schniz/fnm) (use this one on Windows):
 
-With [nvm](https://github.com/nvm-sh/nvm), the first three are `nvm install 24`, `nvm use 24`, and `nvm alias default 24`. On Windows, use fnm. With neither installed, install one first, or install Node 24 another way and make it your default.
+   ```
+   fnm install 24 && fnm use 24 && fnm default 24 && npm install -g pnpm@latest
+   ```
 
-Then open a fresh terminal in the project folder. If your terminal switches Node per folder (fnm `--use-on-cd`, nvm auto-use, asdf, or mise), select Node 24 there first, such as with `fnm use 24`, or it picks the project's old Node again. Then start Claude Code from that terminal.
+   With [nvm](https://github.com/nvm-sh/nvm):
+
+   ```
+   nvm install 24 && nvm use 24 && nvm alias default 24 && npm install -g pnpm@latest
+   ```
+
+2. Open a fresh terminal in the project folder. If your terminal switches Node per folder, select Node 24 there, such as with `fnm use 24`.
+3. Start Claude Code from that terminal.
 
 ### Claude Code
 
-Claude Code 2.1.334 or later, run in a terminal. Run `claude update`, then relaunch Claude Code. GAIA places its [context bands](/models-and-context/token-efficiency/#context-bands) just below the point where 2.1.334 compacts most 1M-token sessions, so on an older version Claude asks you to clear long before it needs to.
+Claude Code 2.1.334 or later, run in a terminal. Run `claude update`, then relaunch Claude Code.
+
+On an older version, GAIA's [context bands](/models-and-context/token-efficiency/#context-bands) don't match the point where Claude Code compacts, so Claude asks you to clear long before it needs to.
 
 ### GitHub CLI
 
@@ -35,16 +44,18 @@ The [GitHub CLI](https://cli.github.com/), `gh`, logged in with `gh auth login`.
 
 ## Checked on every setup and update
 
-`/setup-gaia` checks these, and [Node](#node), at the start of every run. [`/update-gaia`](/maintenance/update-gaia/) checks them against the new release's minimums before it changes anything. When one is missing or too old, the command goes no further until it passes. See the [Tool versions gate](/reference/gates/#tool-versions).
+`/setup-gaia` checks the tools below and [Node](#node) at the start of every run. [`/update-gaia`](/maintenance/update-gaia/) checks them against the new release's minimums before it changes anything. The command goes no further until every tool passes. See the [Tool versions gate](/reference/gates/#tool-versions).
 
-GAIA walks you through the update in the same run, always to the latest release, not just the minimum. Node is the one exception, since it goes to the version the release needs. How it goes depends on the install:
+When one is missing or too old, GAIA helps you install the latest release. Only Node goes to the version the release needs instead.
 
-- **Claude can run it**, for example `brew install git` on macOS with Homebrew. GAIA asks once, then runs it.
-- **It needs `sudo`.** Claude cannot type your password, so GAIA gives you the command as `! <command>` to type in the Claude Code prompt, and waits for you to say it ran.
-- **It is interactive or changes your `PATH`**, such as the Homebrew installer or `winget` on Windows. Run it in a fresh terminal, start Claude Code again from that terminal, and run the command again.
-- **No single command does it.** GAIA shows what to do and waits for you to say it is done.
+| The install | What happens |
+|---|---|
+| Claude can run it, such as `brew install git` | GAIA asks once, then runs it. |
+| It needs `sudo` | GAIA gives you the command as `! <command>` to type in the Claude Code prompt, because Claude cannot type your password. |
+| It is interactive or changes your `PATH`, such as the Homebrew installer | You run it in a fresh terminal, start Claude Code from there, and run the GAIA command again. |
+| No single command does it | GAIA shows what to do and waits for you to say it is done. |
 
-Then GAIA checks again and carries on. If a tool still falls short, or you decline the install, the command stops; run it again once the tool is updated. If an install succeeded but the old version still shows, an older copy comes first on your `PATH`, and GAIA shows its path.
+If the old version still shows after an install, an older copy comes first on your `PATH`. GAIA shows you where it is.
 
 ### git
 
@@ -52,29 +63,37 @@ Then GAIA checks again and carries on. If a tool still falls short, or you decli
 
 ### jq
 
-1.6 or later. GAIA's hooks and scripts read JSON with [jq](https://jqlang.org/). While jq is missing, Claude's guarded tool calls are held, so the guards never switch off quietly. See the [jq not installed gate](/reference/gates/#jq-not-installed).
+1.6 or later. GAIA's hooks and scripts read JSON with [jq](https://jqlang.org/). While it is missing, GAIA [holds Claude's guarded tool calls](/reference/gates/#jq-not-installed), so the guards never switch off quietly.
 
 ### lsof or ss
 
-`lsof` on macOS, `ss` on Linux. GAIA uses it to find your running dev server. macOS ships `lsof` at `/usr/sbin/lsof`, so when it is missing, the fix is adding `/usr/sbin` to your `PATH`. Installing it with Homebrew does not help, because Homebrew never puts its `lsof` on your `PATH`.
+GAIA uses `lsof` on macOS and `ss` on Linux to find your running dev server.
+
+macOS ships `lsof` at `/usr/sbin/lsof`. If it is missing, add `/usr/sbin` to your `PATH`. Installing it with Homebrew does not help, because Homebrew does not put its copy on your `PATH`.
 
 ### pnpm
 
-GAIA installs, tests, and builds with [pnpm](https://pnpm.io/) 12 or later. The exact version is pinned in `package.json`. `npx create-gaia` installs pnpm when it is missing, and `/gaia-init`, `/setup-gaia`, and `/update-gaia` check it again.
+GAIA uses [pnpm](https://pnpm.io/) 12 or later. `package.json` pins the exact version, and pnpm switches itself to it. `npx create-gaia` installs pnpm when it is missing, and `/gaia-init`, `/setup-gaia`, and `/update-gaia` check it again.
 
-- **A missing pnpm** is installed with `npm install -g pnpm@latest`, and Claude tells you it is doing so. pnpm then switches itself to the pinned version.
-- **An older pnpm** is updated only after you confirm. The command stops if you say no.
-- **Corepack is never used.** [Corepack](https://nodejs.org/api/corepack.html), a package-manager launcher that older Node versions came with, never switches pnpm to the pinned version, and stops with `ERR_PNPM_BAD_PM_VERSION` when it runs a different one. When Corepack is installed, only its `pnpm` command is removed.
-- **npm cannot write to its global folder** (an `EACCES` or `EPERM` error). The command stops and shows the fix, which never needs `sudo`: point npm at a folder you own, or install Node with a version manager such as nvm, fnm, or Volta. Then run the command again.
-- **An older pnpm installed another way**, such as Homebrew or the standalone installer, still comes first on your `PATH`. The command stops and shows its path, so you can update or remove it.
+- **pnpm is missing.** Claude tells you, then installs it with `npm install -g pnpm@latest`.
+- **pnpm is too old.** GAIA updates it once you confirm. If you say no, the command stops.
+
+#### When the install stops
+
+- **npm cannot write to its global folder** (`EACCES` or `EPERM`). Point npm at a folder you own, or install Node with a version manager such as nvm, fnm, or Volta. Neither needs `sudo`. Then run the command again.
+- **An older pnpm comes first on your `PATH`**, such as one from Homebrew. GAIA shows where it is, so you can update or remove it.
+
+#### Corepack
+
+GAIA never uses [Corepack](https://nodejs.org/api/corepack.html), a package-manager launcher that came with older Node versions. It does not switch pnpm to the pinned version, and stops with `ERR_PNPM_BAD_PM_VERSION`. When Corepack is installed, GAIA removes only its `pnpm` command.
 
 ## Installed by GAIA
 
 ### Chromium
 
-[Chromium](https://www.chromium.org/) is the browser the story and hook tests run in. `pnpm install` installs no browsers, so `/gaia-init` and `/setup-gaia` install it. They install only Chromium, without the system libraries some Linux machines also need, so the install never asks for your password. It finishes at once when Chromium is already installed. If it fails, the command stops and shows the command to retry.
+[Chromium](https://www.chromium.org/) is the browser the story and hook tests run in. `/gaia-init` and `/setup-gaia` install it. If the install fails, the command stops and shows how to retry.
 
-On Linux, if Chromium then fails to start because system libraries are missing, Claude gives you this to type in the prompt, since it asks for your `sudo` password:
+On Linux, Chromium may not start because system libraries are missing. Claude then gives you this command to type in the prompt, because it asks for your `sudo` password:
 
 ```
 ! pnpm -C apps/web exec playwright install-deps chromium
@@ -82,21 +101,24 @@ On Linux, if Chromium then fails to start because system libraries are missing, 
 
 ### Playwright CLI
 
-The [Playwright CLI](https://github.com/microsoft/playwright-cli) lets Claude drive a browser through GAIA's `playwright-cli` skill. `/setup-gaia` installs it once per machine with `npm install -g @playwright/cli@latest`, and [`/update-deps`](/maintenance/update-deps/) flags it when a newer release exists and offers to upgrade it.
+The [Playwright CLI](https://github.com/microsoft/playwright-cli) lets Claude drive a browser. `/setup-gaia` installs it once per machine, and [`/update-deps`](/maintenance/update-deps/) offers newer releases.
 
 ### React Doctor
 
-GAIA ships its own skill that checks React code with [React Doctor](https://github.com/millionco/react-doctor). `/gaia-init` installs it under `apps/web/.claude/skills/`, so it loads only in sessions that work on the app. `/setup-gaia` installs it if `/gaia-init` has not. It is per machine and not tracked in the repo.
+[React Doctor](https://github.com/millionco/react-doctor) checks React code. GAIA uses it in two places:
 
-Every React Doctor scan, from the skill or the [audit](/workflow/code-audit-team/), uses one fixed version, so a new React Doctor release changes nothing until you move to it. [`/update-deps`](/maintenance/update-deps/) offers to move it once a newer release is past the [release-age window](/maintenance/update-deps/#release-age-window). To move it between runs, ask Claude:
+- **A skill and the [audit](/workflow/code-audit-team/)** run React Doctor scans. `/gaia-init` or `/setup-gaia` installs the skill on each machine.
+- **GAIA's lint config**, `@gaia-harness/lint`, checks 126 React Doctor rules every time ESLint runs, including on each commit.
+
+#### Moving to a newer version
+
+Scans use one fixed version, so a new React Doctor release changes nothing until you move to it. [`/update-deps`](/maintenance/update-deps/) offers the move once a release is past the [release-age window](/maintenance/update-deps/#release-age-window). To move sooner, ask Claude:
 
 ```text
 Update React Doctor to the latest release and keep it fixed there
 ```
 
-Merging an [`/update-gaia`](/maintenance/update-gaia/) pull request through Claude refreshes the skill.
-
-GAIA's lint config, `@gaia-harness/lint`, also checks 126 React Doctor rules every time ESLint runs, including on each commit. Those rules come with the lint config, so `/update-deps` moves them when it updates `@gaia-harness/lint`.
+The lint rules move separately, when `/update-deps` updates `@gaia-harness/lint`.
 
 ### TypeScript language server
 
