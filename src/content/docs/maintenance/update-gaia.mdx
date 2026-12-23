@@ -66,7 +66,7 @@ The base shows who changed what, so the merge never guesses whose edit a differe
 | Only you changed the file, or nobody did | Yours stays as it is. |
 | Only GAIA changed it | GAIA's new version replaces yours. |
 | You both changed it | The changes are [merged and checked](#when-you-both-changed-a-file). |
-| The file is new in the release | It is added. |
+| The file is new in the release, at a path you don't use | It is added. |
 | You deleted the file | It stays deleted. |
 | GAIA removed the file, and you never edited it | It is deleted. |
 | GAIA removed the file, and you edited it | You are asked whether to remove it or keep it. |
@@ -96,7 +96,7 @@ When your change covers something GAIA's misses, Claude suggests opening an issu
 | `shared` | Files you are expected to customize, such as `CLAUDE.md`, `.claude/settings.json`, `package.json`, the theme, and the CI workflows | Yours |
 | `wiki-owned` | Wiki pages GAIA ships | Yours, and sections you added are kept |
 
-- **A new file at a path you already use.** For an `owned` file, yours is backed up and replaced. For a `shared` file, you are asked.
+- **A new file at a path you already use.** If yours differs, you are asked, and **Keep mine** is recommended. An update that starts from 2.4.0 still backs up and replaces yours when GAIA's file is `owned`.
 - **`.claude/settings.json`.** Claude Code may ask you to approve writing it, because [GAIA guards that file](/reference/gates/#claude-settings-file). Approve it if it matches your answer.
 
 ### `package.json` and `pnpm-workspace.yaml`
@@ -111,6 +111,8 @@ These two files merge key by key. Your dependencies, overrides, and build approv
 ### What the merge never touches
 
 - **Files GAIA does not ship.** Anything not listed in `.gaia/manifest.json` is yours.
+- **Your lockfile.** Only pnpm changes `pnpm-lock.yaml`, to match the merged `package.json` and `pnpm-workspace.yaml`.
+- **Your wiki's position**, `wiki/.state.json`, which records the last commit [`/gaia-wiki`](/maintenance/wiki/) covered. An update that starts before 2.4.1 may still ask whether to remove this file or the lockfile. Yours is kept whatever you answer.
 - **Your lists**, `.gaia/packages.json` (your workspace packages) and `.gaia/finding-classes.json` (your [audit finding classes](/maintenance/codify/#your-own-finding-classes)).
 - **Your design system**, once you settle it. That covers the `Design System` wiki page and `apps/web/.claude/rules/design-baseline.md`.
 - **Your service layer**, once [`/gaia-init`](/getting-started/gaia-init/) renames the sample `apps/web/app/services/gaia/`. If a release changes the sample, the summary lists those files so you can bring over what you want.

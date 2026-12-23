@@ -1,6 +1,6 @@
 # GAIA's actual surface
 
-Verified against gaia `dd3300a88` (main, the commit the 2.4.0 release is cut from), 2026-12-23. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
+Verified against gaia `08296f07e` (main, the commit the 2.4.1 release is cut from), 2026-12-24. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
 
 Read by the `docs-audit` agent and the `source-survey` skill at start, and by anyone checking whether something ships.
 

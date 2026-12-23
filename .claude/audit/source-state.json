@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "captured_at": "2026-12-23",
-  "gaia_commit": "dd3300a888cb7c1fe954a50cdd6f7b493d059350",
+  "captured_at": "2026-12-24",
+  "gaia_commit": "08296f07e8371112e51d62f9aa1a3e14eeb4e6c7",
   "items": [
     {
       "kind": "agent",
@@ -1283,7 +1283,7 @@
       "name": "provision-worktree.sh",
       "description": "Provision the linked worktree a session is working in: re-link the shared",
       "audience": "adopter",
-      "content_hash": "984b16564051e8f054dc21b331921170b8db6cbba1688ccbe3a2d3eb934fa2a6",
+      "content_hash": "1cbde99922b331672175d2110c022bb927c8d5ad0861fedd3e08714a71565464",
       "excluded_from_docs": false
     },
     {
@@ -3049,7 +3049,7 @@
       "name": "update-gaia",
       "description": "Pulls the latest GAIA release into this project without clobbering customizations, with a three-way merge per file using .gaia/manifest.json classes. Trigger when the user clicks the statusline `🚀 /update-gaia` indicator or asks \"update GAIA\", \"pull the latest GAIA\", \"apply the new GAIA release\".",
       "audience": "adopter",
-      "content_hash": "052bcb4805924ca1dd53fd6b6ced4deb865d7451f01a012458280df40cc4d7da",
+      "content_hash": "933921c688c435613e5e385c52df4944253b364ee2abc618a44c5c6973226f55",
       "excluded_from_docs": false
     },
     {
@@ -3073,7 +3073,7 @@
       "name": ".claude/skills/update-deps/references/override-audit.md",
       "description": "An `overrides:` key in `pnpm-workspace.yaml` settles a peer-dependency conflict or holds a security floor. A key is obsolete only when removing it brings back neither. Test each key you were given; with no list, test every key.",
       "audience": "adopter",
-      "content_hash": "b919ba987936d90efcee1651471a907f42b542ca227ca65cca565d41f607df9e",
+      "content_hash": "fffbd79ba1df6f539240454f2442a94bf3a5ec4ba5e49801eaa67f374e214766",
       "excluded_from_docs": false
     },
     {
@@ -3173,7 +3173,7 @@
       "name": ".claude/skills/update-gaia/references/conflict-flow.md",
       "description": "update-gaia: conflict flow",
       "audience": "adopter",
-      "content_hash": "dfc82900b4909cc080019a3010fdc55a2d5e4785c29338b39f6588e4f01bb478",
+      "content_hash": "2b8b2aaf14754ac155c29f767aba0b5f34da6de26b9db0d241687eab1e9a56e7",
       "excluded_from_docs": false
     },
     {
@@ -3191,7 +3191,7 @@
       "name": ".claude/skills/update-gaia/references/merge-execution.md",
       "description": "update-gaia: merge execution",
       "audience": "adopter",
-      "content_hash": "b0a02291cbf07c77b042566520c194979513f169298568ccb8bedeb771cfb18e",
+      "content_hash": "04bf69e5389c21faaaebaeb0afcf8d55ee3bfa4014f003d979db69d0f387cf91",
       "excluded_from_docs": false
     },
     {
@@ -3200,7 +3200,7 @@
       "name": ".claude/skills/update-gaia/references/merge-generated.md",
       "description": "update-gaia: declared regions",
       "audience": "adopter",
-      "content_hash": "8e50be18d4b73ebd5f8794de7d2c3399eede3e3b843faa2e8268b0d8d6b03310",
+      "content_hash": "1e2ea518c1be17112bee09b723e423b4fc1208c7d35fcb1fe44375d1256ce570",
       "excluded_from_docs": false
     },
     {
@@ -3209,7 +3209,7 @@
       "name": ".claude/skills/update-gaia/references/merge-report.md",
       "description": "update-gaia: the merge report",
       "audience": "adopter",
-      "content_hash": "1c3137fbf16aba31d7a5e19d3c2e6481aaaf738d04182f9837b0507972ffc9f7",
+      "content_hash": "f709bc79b7650a4faa7939bd291d2c2f26fb0de3d72a8905a4ab81d3525fd39e",
       "excluded_from_docs": false
     },
     {
@@ -3866,7 +3866,7 @@
       "name": "wiki/concepts/Release Workflow.md",
       "description": "Release Workflow",
       "audience": "contributor",
-      "content_hash": "c024a3846439e74a2db8db0393f96db73c39b20e6ccefc8241f72b4b327fab76",
+      "content_hash": "dca5cb8b7a36ceabd0f6b290efa1aade659ee1c7a5aaded5eeba101ce618aa7c",
       "excluded_from_docs": false
     },
     {
@@ -3937,15 +3937,15 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          174,
-          176
+          173,
+          175
         ],
         [
-          236,
-          240
+          235,
+          239
         ]
       ],
-      "content_hash": "a527cfe7eff574ed501b9ec28bb39ffa805f27927f4f6df4ace71516e451aa1b",
+      "content_hash": "3ee063c4caac85284fe236ff20fa9b5ddcd699438bf6c653b84237b36ece8c1d",
       "excluded_from_docs": false
     },
     {
@@ -4267,15 +4267,15 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          37,
-          39
+          38,
+          40
         ],
         [
-          68,
-          76
+          69,
+          77
         ]
       ],
-      "content_hash": "02f65459aaa8f0badf89e0a85a3391ef8b1465dea6f83d9db2f3a9edc36905b5",
+      "content_hash": "3e9feb0df31f3b6ba34a5fb971940398ce19135aab99347271e9add38bd0d9cb",
       "excluded_from_docs": false
     },
     {
@@ -4703,7 +4703,7 @@
       "name": "wiki/dependencies/pnpm-overrides.md",
       "description": "pnpm-overrides",
       "audience": "adopter",
-      "content_hash": "e97ae4da3ad6951d8d05f30b34ee24eb9ce9bedcdcd0a966bbb1d9563a268862",
+      "content_hash": "c30f7bd44ebf81d6ad6e7481237b1f059860ec4cc3b63b5b55a398a35efb9723",
       "excluded_from_docs": false
     },
     {
@@ -4831,18 +4831,18 @@
       "kind": "wiki-page",
       "path": "wiki/meta/consolidate-report.md",
       "name": "wiki/meta/consolidate-report.md",
-      "description": "Consolidate Report, 2026-12-23",
+      "description": "Consolidate Report, 2026-12-24",
       "audience": "contributor",
-      "content_hash": "46e2703402a15b375a98890e21214cfbff04d8c313b3ec237fe15ad2758cb739",
+      "content_hash": "a93a387e81ea5829c0ea086096d22246e09d8a0a45496fc151226918f41dbb66",
       "excluded_from_docs": false
     },
     {
       "kind": "wiki-page",
       "path": "wiki/meta/lint-report.md",
       "name": "wiki/meta/lint-report.md",
-      "description": "Lint Report: 2026-12-23",
+      "description": "Lint Report: 2026-12-24",
       "audience": "contributor",
-      "content_hash": "222f9be879a5b5854cc1d474b806cabd0ce2961f559ac9975d34f5a48fee5344",
+      "content_hash": "ff360cb847eb75229f5f785a39d718b5cc1fa12ef7f2f92b7c072c1d6f3bc7c1",
       "excluded_from_docs": false
     },
     {
