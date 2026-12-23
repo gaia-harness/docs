@@ -7,9 +7,9 @@ sidebar:
 
 A [skill](https://code.claude.com/docs/en/skills) is a folder of instructions that Claude loads when the task matches it. Until then, only its short description sits in Claude's context, so GAIA can ship detailed guidance without filling every session.
 
-GAIA ships skills in two places: the React app's in `apps/web/.claude/skills/`, which load in sessions working on the app, and project skills in `.claude/skills/`, which apply anywhere in the repository.
-
 ## Frontend skills
+
+These live in `apps/web/.claude/skills/` and load in sessions working on the app.
 
 | Skill | What it covers |
 |---|---|
@@ -21,6 +21,8 @@ GAIA ships skills in two places: the React app's in `apps/web/.claude/skills/`, 
 
 ## Project skills
 
+These live in `.claude/skills/` and apply anywhere in the repository.
+
 | Skill | What it covers |
 |---|---|
 | [`file-tech-debt`](/workflow/tech-debt/#how-an-issue-is-filed) | Files an out-of-scope finding as a `tech-debt` issue |
@@ -28,21 +30,25 @@ GAIA ships skills in two places: the React app's in `apps/web/.claude/skills/`, 
 | [`update-deps`](/maintenance/update-deps/) | Dependency and security updates, also `/update-deps` |
 | [`update-gaia`](/maintenance/update-gaia/) | GAIA release updates, also `/update-gaia` |
 
-[React Doctor](https://github.com/millionco/react-doctor) is installed on each machine, at `apps/web/.claude/skills/react-doctor`, and is not committed.
+[React Doctor](https://github.com/millionco/react-doctor) is installed on each machine and is not committed.
 
 GAIA's other commands (`/gaia-debt`, `/gaia-next`, `/setup-gaia`, and the rest) are project skills too, and each runs when you type its name.
 
 ## How triggering works
 
-Each skill's description lists the phrasings and situations that load it. Claude loads a skill when its description fits the task, whether the task comes from you, from work Claude or a sub-agent is already doing, or from another skill or rule that points to it. "Scaffold a card called price-card" loads `new-component`; "why does this list re-render" loads `gaia-react-perf`.
+Claude loads a skill when its description fits the task, whether the task comes from you or from work Claude is already doing. "Scaffold a card called price-card" loads `new-component`. "Why does this list re-render" loads `gaia-react-perf`.
+
+### Commands Claude can start
 
 Asking in plain language also starts `/gaia-cleanse`, `/gaia-debt`, `/gaia-next`, `/gaia-wiki`, `/update-deps`, and `/update-gaia`. The [statusline](/workflow/statusline/#nudges) shows all of them but `/gaia-next` when they have work to do.
 
-Some commands are yours to type: `/gaia-init`, `/setup-gaia`, `/gaia-fitness`, `/gaia-forensics`, `/gaia-codify`, and `/gaia-residue`. Claude never starts them, even when you ask in plain language. The one exception: `/gaia-init` runs `/setup-gaia` as its last step.
+### Commands you type
+
+Claude never starts `/gaia-init`, `/setup-gaia`, `/gaia-fitness`, `/gaia-forensics`, `/gaia-codify`, or `/gaia-residue`, even when you ask in plain language. The one exception is that `/gaia-init` runs `/setup-gaia` as its last step.
 
 ## Questions are menus
 
-When a GAIA skill or command needs you to choose, it shows a menu with the recommended option first. GAIA's `user-questions` rule holds the skills you write to the same standard, and its `fenced-copy-paste-blocks` rule puts anything meant for you to paste in its own code block, so Claude Code shows a copy button.
+When a GAIA skill or command needs you to choose, it shows a menu with the recommended option first. GAIA's rules hold the skills you write to the same standard, and put anything meant for you to paste in its own code block with a copy button.
 
 ## Adding your own
 

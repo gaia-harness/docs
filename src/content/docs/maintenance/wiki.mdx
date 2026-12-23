@@ -7,13 +7,13 @@ sidebar:
 
 import Nudge from '../../../components/Nudge.astro';
 
-The wiki at `wiki/` is for Claude, not for reading. It records the important facts about your project once (services, hook contracts, past decisions), so Claude reads them instead of working them out from the source on every request, which saves tokens. It stays current as commits land.
+The wiki at `wiki/` is for Claude, not for reading. It records the important facts about your project once, such as services, hook contracts, and past decisions. Claude reads them there instead of working them out from the source on every request, which saves tokens.
 
 ## When to use it
 
-Some work updates the wiki as it goes: Claude may update a page when it learns something lasting. Nothing makes every change do so, so the wiki can fall behind. `/gaia-wiki` catches up whatever the rest of your work missed.
+Claude may update a wiki page when it learns something lasting, but nothing makes every change do so. `/gaia-wiki` catches up whatever was missed.
 
-When the wiki is 20 or more commits behind, not counting its own update commits, the statusline shows:
+When the wiki is 20 or more commits behind, the statusline shows:
 
 <Nudge cmd="gaia-wiki" text="🧠 /gaia-wiki (N commits)" block />
 
@@ -25,18 +25,18 @@ Run `/gaia-wiki` then, or ask in plain language, such as "sync the wiki".
 /gaia-wiki
 ```
 
-It takes no arguments. It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on a branch of its own (a worktree by default, per your team's [isolation policy](/workflow/work-lifecycle/#isolation-policy)).
+It takes no arguments. It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on a branch of its own.
 
 ## The flow
 
-1. **Sync** brings the wiki up to date with the commits since its last sync.
-2. **Consolidate** finds redundant or contradicting pages and asks you about each one.
-3. **Lint** checks the wiki's health and fixes what it finds.
-4. **One commit** with all three stages' edits, titled `wiki: <date> <time> UTC`.
-5. **One pull request** with that title, outside the [code audit's](/workflow/code-audit-team/) scope unless it edits a wiki page your `CLAUDE.md`, a rule, or a skill names (`wiki/index.md` and the reports under `wiki/meta/` aside), which needs a clean audit first. It gets the [PR review](/workflow/code-audit-team/#the-pr-review), then is set to merge automatically. A later commit, other than the review's fixes or a catch-up merge from `main`, needs a clean audit before the merge is set.
-6. Claude **waits for the merge**, removes the worktree and branch, pulls `main`, and clears the nudge.
+1. **[Sync](#sync)** brings the wiki up to date with the commits since its last sync.
+2. **[Consolidate](#consolidate)** finds redundant or contradicting pages and asks you about each one.
+3. **[Lint](#lint)** checks the wiki's health and fixes what it finds.
+4. **Publishes** all three stages' edits as one commit and one pull request.
+5. **Merges on its own** after the [PR review](/workflow/code-audit-team/#the-pr-review). A pull request that edits a wiki page your `CLAUDE.md`, a rule, or a skill names goes through the full [audit](/workflow/code-audit-team/) first. `wiki/index.md` and `wiki/meta/` don't count.
+6. **Cleans up** after the merge, pulls `main`, and clears the nudge.
 
-When sync stops partway (a first run, a rewritten history, an interruption), consolidate and lint are skipped, and what sync finished still lands. The next run continues from there. When sync can't record how far it got, the run commits nothing.
+If sync stops partway, consolidate and lint are skipped. What sync finished still lands, and the next run continues from there.
 
 The run ends with a [cost line](/models-and-context/cost/), including the wait for the merge.
 
@@ -44,26 +44,28 @@ The run ends with a [cost line](/models-and-context/cost/), including the wait f
 
 ### Sync
 
-Sync goes through every commit since the wiki last checked, skips those that change nothing the wiki describes, and updates the affected pages. Its summary says how many commits it went through.
+Sync goes through every commit since the last one, skips those that change nothing the wiki describes, and updates the affected pages.
 
-Sync decides which commits matter by their commit type and the files they change. It reads a feature or a fix wherever the code lives. By default your source code is each React app's source folder, `apps/web/app/` in a new project. If Claude warns that it could not place most commits because they change files outside the folders it knows, tell it where the rest of your code lives. Name every folder to keep, since your list replaces the default:
+It decides by commit type and the files a commit changes. By default your source code is each React app's source folder, `apps/web/app/` in a new project. If Claude warns that it could not place most commits, tell it where the rest of your code lives. Name every folder to keep, since your list replaces the default:
 
 ```text
 Make /gaia-wiki treat changes under apps/api/src as source code too, keeping apps/web/app/.
 ```
 
-Claude records this under `gaia.wikiClassify` in the root `package.json`, which `/update-gaia` leaves alone.
-
 ### Consolidate
 
 Consolidate looks for, most important first:
 
-- **Supersession**: two pages cover the same subject, and the newer should take in the older.
-- **Reversed decisions**: a decision page that reverses an older one.
-- **Near-duplicate page names**: names in the same area that differ by at most two characters.
-- **Orphaned subjects**: pages nothing links to, matching no concept or module, unchanged for 90 days.
+- **Supersession**, where a newer page should take in an older one on the same subject.
+- **Reversed decisions**, where one decision page reverses another.
+- **Near-duplicate page names**, which differ by at most two characters.
+- **Orphaned subjects**, pages nothing links to, matching no concept or module, unchanged for 90 days.
 
-For each finding you choose **Apply** (recommended: merge or retire the page and rewrite its links), **Keep both** (it is not raised again), or **Skip** (it comes back next run). For two similar names that cover different subjects, such as Vite and Vitest, **Keep both** is the recommended answer. With nobody there to answer, every finding is skipped.
+For each finding you choose:
+
+- **Apply** (usually recommended) merges or retires the page and rewrites its links.
+- **Keep both** means it is not raised again. It is recommended for similar names with different subjects, such as Vite and Vitest.
+- **Skip** brings it back next run.
 
 ### Lint
 
@@ -71,24 +73,28 @@ For each finding you choose **Apply** (recommended: merge or retire the page and
 |---|---|
 | Wiki drift | How many commits the wiki trails `HEAD`. |
 | Dead paths | Repository paths in wiki text that no longer exist. |
-| Narrative ID drift | SPEC and FLOW numbers in Claude's instruction files, such as skills, rules, and hooks. GAIA files these as `tech-debt` issues. |
+| Narrative ID drift | SPEC and FLOW numbers in Claude's instruction files, such as skills, rules, and hooks. |
 | Orphan pages | Pages no other page links to. |
 | Frontmatter gaps | Pages missing `type` or `status`. |
 | Empty sections | Headings with no content. |
 | Broken wikilinks | Wikilinks that resolve to no page. |
 
-Simple fixes apply without asking. Fixes that need judgment ask you. Every finding is fixed, filed as a `tech-debt` issue, or left for you and listed in the summary. With nobody there to answer, the fixes that need judgment are left.
+Simple fixes apply without asking, and fixes that need judgment ask you. Anything not fixed is filed as a `tech-debt` issue or listed in the summary.
+
+### With nobody there to answer
+
+An unattended run skips every consolidate finding and leaves the lint fixes that need judgment.
 
 ## Cleanup at session start
 
-At every session start, a GAIA hook deletes local wiki branches whose work has merged. When it finds one, it fetches once, with a time limit, and fast-forwards `main` if it is checked out with no uncommitted changes, so a run that ended before its merge landed never leaves `main` behind.
+At every session start, a GAIA hook deletes local wiki branches whose work has merged. When it finds one, it also fetches and brings `main` up to date, if `main` is checked out with no uncommitted changes.
 
-Two environment variables tune that fetch:
+Two settings tune that fetch:
 
-- `GAIA_WIKI_FETCH_TIMEOUT_SECONDS` (default 5, from 1 to 30): its time limit. `0` turns off the fetch and the branch cleanup.
-- `GAIA_WIKI_FETCH_MINIMUM_INTERVAL_MINUTES` (default 60, at least 5): the shortest gap between fetches. `0` removes the gap.
+- `GAIA_WIKI_FETCH_TIMEOUT_SECONDS` (default 5, from 1 to 30) is its time limit. `0` turns off the fetch and the branch cleanup.
+- `GAIA_WIKI_FETCH_MINIMUM_INTERVAL_MINUTES` (default 60, at least 5) is the shortest gap between fetches. `0` removes the gap.
 
-Ask Claude to set one in the `env` block of `.claude/settings.local.json` (your machine only), then restart Claude Code:
+Ask Claude to set one for your machine, then restart Claude Code:
 
 ```text
 Set GAIA_WIKI_FETCH_TIMEOUT_SECONDS to 15 in the env block of .claude/settings.local.json.
@@ -96,6 +102,6 @@ Set GAIA_WIKI_FETCH_TIMEOUT_SECONDS to 15 in the env block of .claude/settings.l
 
 ## What ships in the wiki
 
-GAIA ships wiki pages describing what it installs, written as your project's own conventions. Ask Claude about any GAIA convention and it answers from them. Sections you add to a GAIA page are kept when [`/update-gaia`](/maintenance/update-gaia/) merges a new release.
+GAIA ships wiki pages describing what it installs, so you can ask Claude about any GAIA convention. Sections you add to a GAIA page are kept when [`/update-gaia`](/maintenance/update-gaia/) merges a new release.
 
 [`/gaia-cleanse`](/maintenance/cleanse/) handles memory and auto-loaded files that duplicate or contradict the wiki.

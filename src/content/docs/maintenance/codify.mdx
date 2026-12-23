@@ -1,162 +1,104 @@
 ---
 title: /gaia-codify
-description: Turn a problem the audit keeps finding into a guard (an automated check, a skill, or a rule for matching files), picking the option that adds least to Claude's context, with your approval.
+description: Turn a problem the audit keeps finding into a guard, such as an automated check, a skill, or a rule, with your approval.
 ---
 
-`/gaia-codify` looks at what [the audit](/workflow/code-audit-team/) keeps finding across merged pull requests and proposes a guard so the problem stops coming back. For each repeat problem it recommends the lightest fix that works (the one that adds least to what Claude reads), explains it, and asks you once to accept the plan. Nothing is written or switched on without your answer.
+`/gaia-codify` looks at what [the audit](/workflow/code-audit-team/) keeps finding across merged pull requests and proposes a guard, so the problem stops coming back. For each one it recommends the lightest fix that works, the one that adds least to what Claude reads. Nothing is written until you accept the plan.
 
-It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on a branch of its own, ending in a pull request. Only you start it, by typing it; Claude never runs it on its own.
+It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on a branch of its own, ending in a pull request. Only you start it, by typing it.
 
 ## Why it helps
 
-A mistake that keeps coming back costs review time and tokens each time it is caught, and the fix lives only in that one pull request. `/gaia-codify` turns a recurring mistake into something that stops it before review: a check that fails, a skill Claude loads for that kind of work, or a rule that loads only for the files it covers. The lesson stays with the project for every teammate and session, without making Claude read more on unrelated work.
+A mistake that keeps coming back costs review time and tokens every time it is caught, and each fix lives in only one pull request. A guard stops it before review, for every teammate and session.
 
 ## When to use it
 
 The statusline nudges you with `🔨 /gaia-codify (<reason>)`:
 
-- Before your first completed review, it counts recurring patterns: `/gaia-codify (3 recurring patterns)`.
-- After a completed review, it stays quiet until something changes, then names it: a new recurring pattern, a pattern that has grown noticeably, or a change in how findings are counted.
-
-The count reads the summary comment the audit posts on each pull request. Only comments from the repository's owner, collaborators, and organization members count, so an outside commenter cannot skew it.
+- **Before your first review**, it counts recurring patterns, such as `3 recurring patterns`.
+- **After that**, it stays quiet until there is a new pattern, a pattern has grown noticeably, or a GAIA update changes how findings are counted.
 
 ## What counts as recurring
 
-A kind of finding (its [finding class](#finding-classes)) becomes a candidate once it appears on **3 or more different merged pull requests within the last 90 days**, at any severity, and no rule from an earlier run already covers it. A finding the audit refuted is left out, because it was shown to be wrong. So is a security finding, which the comment shows only as a count. Every other finding counts, whether it was fixed, recorded as a [residual](/maintenance/residue/#what-a-residual-is), or filed.
+A kind of finding becomes a candidate once it appears on **3 or more merged pull requests within 90 days**, at any severity, fixed or not. These are left out:
 
-The count reads your merged pull requests through `gh`. When it cannot, the run says so ("this is not an all-clear") instead of reporting nothing.
+- Problems a rule from an earlier run already covers.
+- Findings the audit showed to be wrong.
+- Security findings, which the audit's pull request comment shows only as a count.
+
+The count comes from the summary comment the audit posts on each pull request. Only comments from the repository's owner, collaborators, and organization members count. If GitHub cannot be read, the run says "this is not an all-clear" instead of reporting nothing.
 
 ## Finding classes
 
-Each finding carries a finding class, a fixed name for the kind of problem. Recurrence is counted per class, so the same kind of problem in different files counts as one pattern. An audit finding's class is `audit/<category>`, the category the review gives it (`audit/defect` when it gives none). The classes below come from the audit GAIA used before `gaia audit run`. They still count for the pull requests it reviewed, and [your own](#your-own-finding-classes) classes join them. A finding that fits no class is recorded as `holistic/unclassified`.
+Each finding carries a finding class, a fixed name for the kind of problem. Findings are counted per class, so the same problem in different files is one pattern.
 
-### Tool findings
-
-A finding a tool reports keeps the tool's own rule id after a prefix, so any rule the tool has is a valid class.
-
-| Class | What it is |
+| Class | Where it comes from |
 | --- | --- |
-| `react-doctor/<rule>` | A React Doctor rule, such as `react-doctor/no-generic-handler-names` |
-| `axe/<rule>` | An accessibility rule from axe, such as `axe/color-contrast` |
-| `knip/<issue type>` | Unused code or dependencies Knip found, such as `knip/exports` |
-| `cve/<advisory id>` | A security advisory against a dependency, such as `cve/GHSA-xxxx-xxxx-xxxx` |
+| `audit/<category>` | The audit, with the category its review gave the finding. `audit/defect` when it gave none. |
+| Your own | [Classes you register](#your-own-finding-classes). |
+| `holistic/unclassified` | A finding that fits no class. |
 
-A tool already catches these, so `/gaia-codify` recommends making that check stop the change, or adding it to the Quality Gate, never a written rule. Knip is the exception: the Quality Gate does not run it, so `/gaia-codify` recommends making a CI check fail on that Knip finding instead of only reporting it.
-
-### Problems a reviewer spots
-
-| Class | What it is |
-| --- | --- |
-| `holistic/missing-auth-check` | An entry point skips the authentication or authorization check its peers apply. |
-| `holistic/secret-exposure` | A secret reaches somewhere it must not, such as a client bundle, a log, or source control. |
-| `holistic/n-plus-one` | A query runs once per item in a list where one query would return them all. |
-| `holistic/unnecessary-rerender` | A component re-renders because an input changes identity on every render. |
-| `holistic/unhandled-promise-rejection` | A failed async call reaches no error handler. |
-| `holistic/swallowed-error` | A failure is caught or ignored, and the code carries on as if it succeeded. |
-| `holistic/over-permissive-zod` | A [Zod](https://zod.dev/) schema accepts values the code that uses it cannot handle. |
-| `holistic/business-logic-in-component` | Domain rules live in a component instead of the layer that owns them. |
-| `holistic/hardcoded-string` | A user-facing string is written inline instead of coming from the translation files. |
-| `holistic/non-null-assertion` | A `!` assertion silences [TypeScript](https://www.typescriptlang.org/) where the value can in fact be missing. |
-| `holistic/hollow-assertion` | A test or check matches more than it names, so it stays green when the thing it tests breaks. |
-| `holistic/uncoupled-restatement` | A comment or doc describes a named function, route, or setting, and the description is wrong. |
-| `holistic/stale-figure` | A count in a name or comment no longer matches what it counts. |
-| `holistic/unarmed-guard` | A check is correct but is switched on for fewer files than it should protect, so it skips the change it exists for. |
-| `holistic/fail-open-discovery` | A test or check never loads some of its input, such as a glob that misses `.tsx`, and still reports clean. |
-| `holistic/partial-cause-reporting` | An error message names one cause of a failure and stays silent on another cause with the same symptom. |
-| `holistic/dangling-reference` | A comment or doc names something that no longer exists. |
-| `holistic/drifting-duplicate` | The same schema, list, or helper exists as separate copies that can drift apart. |
-| `holistic/ambient-context-resolution` | Code reads its subject from its surroundings (the current folder, a default setting) instead of from the input it was given. |
-| `holistic/shared-state-collision` | Runs that can overlap write to the same file, cache key, or fixture. |
-| `holistic/unbounded-invocation` | A request or process has no limit, such as no timeout or no page size. |
-| `holistic/overclaimed-guarantee` | A comment promises more than the code delivers. |
-| `holistic/incomplete-enumeration` | A comment or doc presents a list as complete when it leaves members out. |
-| `holistic/repeated-round-trip` | The same value is fetched or parsed again for every item or caller, where one call would do. |
-
-### Coding rules
-
-These match GAIA's coding conventions for React and TypeScript.
-
-| Class | What it is |
-| --- | --- |
-| `rule/use-effect-derived-state` | A `useEffect` computes state that could be derived during render. |
-| `rule/use-effect-state-reset` | A `useEffect` resets state when a prop changes. |
-| `rule/unnecessary-use-callback` | A `useCallback` the React Compiler makes unnecessary. |
-| `rule/missing-effect-cleanup` | An Effect that starts something (a listener, timer, or fetch) without cleaning it up. |
-| `rule/generic-handler-name` | An event handler named for when it fires (`handleClick`) instead of what it does (`handleClickSave`). |
-| `rule/switch-statement` | A `switch` statement, from when GAIA's lint did not allow one. |
-| `rule/interface-declaration` | An `interface`, where GAIA uses `type`. |
-| `rule/z-enum` | A `z.enum()`, where GAIA uses `z.literal([...])`. |
-| `rule/array-generic-syntax` | `Array<string>`, where GAIA uses `string[]`. |
-| `rule/thin-route-violation` | A route module holding logic that belongs in its page or a service. |
-
-### GitHub workflows
-
-| Class | What it is |
-| --- | --- |
-| `workflow/script-injection` | Untrusted input, such as a pull request title, reaches a workflow's shell script. |
-| `workflow/unsafe-pull-request-target` | A `pull_request_target` workflow runs code from the pull request with the base repository's permissions. |
-| `workflow/unpinned-action` | A third-party action is not pinned to a commit. |
-| `workflow/broad-permissions` | A workflow or job is granted more permissions than it needs. |
+Pull requests reviewed before GAIA 2.4.0 carry older classes, such as `holistic/swallowed-error`, `rule/switch-statement`, or `react-doctor/<rule>`. They still count.
 
 ### Your own finding classes
 
-Your project may need classes of its own, such as for tech-debt issues filed about your own code or findings from a check tool of yours. They go in `.gaia/finding-classes.json`, which ships empty and is yours: `/update-gaia` never overwrites it. It holds two lists:
-
-- **`classes`**: new kinds of problem, each named `<prefix>/<slug>` in lowercase words joined by hyphens, such as `api/missing-rate-limit`.
-- **`oracle_prefixes`**: the prefix of a check tool of your own, such as `ruff`. Any finding id after that prefix is accepted as it is, the way GAIA accepts `axe/<rule>`.
-
-A registered class counts like a built-in one. Register it before a finding uses it, since a class in no list counts as unclassified. Keep each class a real kind of problem, not a label for "somewhere in these files". Ask Claude:
+Your project may need classes of its own, such as for tech-debt issues about your code or findings from a check tool you added. Ask Claude:
 
 ```text
 Register <class> as a finding class in .gaia/finding-classes.json.
 ```
 
+The file ships empty, and `/update-gaia` never overwrites it. It holds two lists:
+
+- **`classes`** holds new kinds of problem, each named `<prefix>/<slug>` in lowercase words joined by hyphens, such as `api/missing-rate-limit`.
+- **`oracle_prefixes`** holds the prefix of a check tool of yours, such as `ruff`. Any finding id after that prefix is accepted.
+
+Register a class before a finding uses it, or the finding counts as unclassified. Name a real kind of problem, not a place in the code.
+
 ### Unclassified findings
 
-An unclassified finding is never a candidate, because there is no single kind of problem to write a guard for. When unclassified findings recur on 3 or more pull requests within 90 days, the run shows them as one extra row. With your yes, it quiets that row the same way as a [decline](#decline-and-defer). If the same kind of problem keeps landing there, the class list may be missing a class: `/gaia-codify` points this out but never adds one itself.
+Unclassified findings are never candidates, because there is no single problem to guard against. When they recur on 3 or more pull requests, the run shows them as one extra row, which you can quiet like a [decline](#decline-and-defer). If the same problem keeps landing there, register a class for it.
 
 ## How it judges the form
 
-For each candidate, it first checks whether an existing rule, skill, hook, or Quality Gate step already covers the territory, and recommends editing that before creating anything new. Then it picks the lightest form that fits:
+If an existing rule, skill, hook, or Quality Gate step already covers the problem, `/gaia-codify` recommends editing that. Otherwise it picks the lightest form that fits:
 
-| Pattern | Recommended form | What `/gaia-codify` does |
+| Pattern | Recommended form | What you get |
 |---|---|---|
-| An existing tool already catches it | Make that check stop the change instead of only warning, or add it to the Quality Gate | Edits the existing setup |
-| It can be caught by a lint rule, hook, or test | An automated check | Shows you an outline of the hook and script. No file is written; ask Claude to finish it and turn it on. |
-| The lesson is a procedure ("do these steps in this order") | A skill | Shows you an outline of the `SKILL.md`. No file is written; ask Claude to finish it. |
-| A judgment call no tool can catch | A written rule that loads only for matching paths | Writes the rule file under `.claude/rules/`, scoped by `paths:` to where the finding recurs |
+| An existing tool already catches it | Make that check stop the change, or add it to the Quality Gate | The existing setup, edited |
+| A lint rule, hook, or test can catch it | An automated check | An outline. Ask Claude to finish it and turn it on. |
+| The lesson is a procedure | A skill | An outline. Ask Claude to finish it. |
+| A judgment call no tool can catch | A written rule | A rule file in `.claude/rules/` that loads only for the paths where the problem recurs |
 
-A written rule is the weakest option: it advises instead of enforcing, and Claude has to read it on every matching task. So before recommending one, it asks what quick evidence would show the rule actually changes behavior. If it can't name any, it recommends defer or decline instead.
+A written rule is the weakest form. It advises instead of enforcing, and Claude reads it on every matching task. `/gaia-codify` recommends one only when it can name evidence that would show the rule works.
 
 ## The flow
 
-1. **Explain each candidate in plain language**: what keeps going wrong, one concrete example (the file and what was wrong there), how often as a share ("on 106 of the last 394 audited pull requests, about 1 in 4"), what the recommendation would actually do, and why.
-2. **Show the whole plan** as one table.
-3. **Ask once**:
+1. **Explains each candidate in plain language**, with one real example, how often it happens ("about 1 in 4 audited pull requests"), and what the recommendation would do.
+2. **Shows the whole plan** as one table.
+3. **Asks once:**
    - **Accept all recommendations** (recommended)
-   - **Change some**: pick rows, then choose **approve**, **decline**, **defer**, or **redirect** (a different form) for each
-   - **Stop without changes**: nothing is authored or recorded
-4. **Apply** your choice for each candidate. Approved rule edits land in the working tree on the run's own branch.
-5. **Publish** the run's changes, declines included, as one pull request. Once it has passed the [audit](/workflow/code-audit-team/) (or the [PR review](/workflow/code-audit-team/#the-pr-review), when it only records declines) and its required checks, the run asks whether to merge it.
+   - **Change some**, to approve, decline, defer, or pick a different form for each row
+   - **Stop without changes**
+4. **Applies** your choices on the run's own branch.
+5. **Publishes** them as one pull request. Once it has passed review and its required checks, the run asks whether to merge it.
+
+The run ends with a [cost line](/models-and-context/cost/).
 
 ### Decline and defer
 
-- **Decline** records, for your whole team, that you are not acting on the pattern. It is a small file in the committed `.gaia/codify-declines/` folder, so once the run's pull request merges, nobody on the team sees the pattern as a candidate again. A decline lapses on its own when:
-  - the pattern keeps growing noticeably: at least 3 more pull requests, and a clearly larger share of audited pull requests than when you declined.
-  - a GAIA update changes how findings are counted, so you can decide again on the new numbers.
-  - the decline is older than 90 days, the window the count covers.
-- **Defer** records nothing of its own. The candidate still appears in the next review; the nudge stays quiet until the pattern grows or the counting changes.
+**Decline** means your team is not acting on the pattern. It is recorded in the committed `.gaia/codify-declines/` folder, so nobody on the team is asked again. A decline lapses when:
 
-Declined patterns are listed in a short **Declined by the team** section and never count toward the statusline nudge. To overturn a decline, pick that row and approve it, under **Change some** (or **Reconsider some** when there are no other candidates).
+- The pattern keeps growing, by at least 3 more pull requests and a clearly larger share of them.
+- A GAIA update changes how findings are counted.
+- It is older than 90 days.
+
+To overturn a decline sooner, choose **Change some** (or **Reconsider some**) and approve its row under **Declined by the team**.
+
+**Defer** records nothing. The candidate appears again in the next review, and the nudge stays quiet until something changes.
 
 ## Promoted rules
 
-A rule `/gaia-codify` writes carries a one-line comment after its frontmatter saying where it came from:
+A rule `/gaia-codify` writes carries a one-line comment that starts with `gaia-harden`, the command's old name. Leave it in place, because removing it makes the pattern count again.
 
-```markdown
-<!-- gaia-harden: promoted from recurring finding_class <class>; pruned by /gaia-cleanse on obsolescence/redundancy/supersession/duplication only, never for non-recurrence -->
-```
-
-`gaia-harden` is the command's old name. Leave the comment in place: removing it makes the pattern count again. [`/gaia-cleanse`](/maintenance/cleanse/) never removes a marked rule because its pattern stopped showing up, since that means the rule is working.
-
-The run ends with a [cost line](/models-and-context/cost/).
+The comment also tells [`/gaia-cleanse`](/maintenance/cleanse/) not to remove the rule just because its problem stopped showing up. That means the rule is working.

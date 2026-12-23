@@ -1,13 +1,17 @@
 ---
 title: Project layout
-description: How a GAIA project is laid out (the shared setup at the root, apps in apps/, libraries in packages/, and the React app in apps/web/), and the frontend stack it ships with.
+description: How a GAIA project is laid out, and the frontend stack it ships with.
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-A GAIA project is a [pnpm](https://pnpm.io/) workspace, one repo holding several packages. The root holds the Claude setup and tooling shared by the whole repo. Apps live under `apps/`, and libraries shared between apps live under `packages/`. A new project has one app, the React app in `apps/web/`, with its own Claude setup.
+A GAIA project is a [pnpm](https://pnpm.io/) workspace, one repo holding several packages:
+
+- **The root** holds the Claude setup and tooling shared by the whole repo.
+- **`apps/`** holds your apps. A new project has one, the React app in `apps/web/`, with its own Claude setup.
+- **`packages/`** holds libraries shared between apps.
 
 ## The root
 
@@ -23,18 +27,24 @@ A GAIA project is a [pnpm](https://pnpm.io/) workspace, one repo holding several
 | `apps/`, `packages/` | Your workspace packages. A new project has `apps/web/` and an empty `packages/`. GAIA's checks cover every [package](/reference/gaia-folder/#packagesjson). |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | The workspace, with one lockfile for the whole repo |
 
-`pnpm typecheck`, `pnpm lint`, and `pnpm test:ci` run in every package that has a script of that name, and keep going after a package fails so you see every error in one run. `pnpm dev`, `pnpm test`, `pnpm pw`, `pnpm build`, and `pnpm storybook` run in the web app. `pnpm test:shell` runs the [bats](https://github.com/bats-core/bats-core) tests for your shell scripts in `tests/shell/` (see [Testing another stack](/workflow/testing/#testing-another-stack)).
+### Root commands
+
+| Command | Where it runs |
+|---|---|
+| `pnpm typecheck`, `pnpm lint`, `pnpm test:ci` | Every package that has a script of that name. A failure does not stop the rest, so you see every error in one run. |
+| `pnpm dev`, `pnpm test`, `pnpm pw`, `pnpm build`, `pnpm storybook` | The web app |
+| `pnpm test:shell` | The [bats](https://github.com/bats-core/bats-core) tests for your [shell scripts](/workflow/testing/#testing-another-stack), in `tests/shell/` |
 
 ### Pinned dependencies
 
-Every dependency is pinned to an exact version, so every install gets the versions you tested ([why](https://docs.renovatebot.com/dependency-pinning/#why-pin-dependencies)). Versions change through [`/update-deps`](/maintenance/update-deps/), which waits until a release is [three days old](/reference/gates/#release-age-window), and through [`/update-gaia`](/maintenance/update-gaia/) when a GAIA release moves them.
+Every dependency is pinned to an exact version, so every install gets the versions you tested ([why](https://docs.renovatebot.com/dependency-pinning/#why-pin-dependencies)). [`/update-deps`](/maintenance/update-deps/) and [`/update-gaia`](/maintenance/update-gaia/) move them.
 
 ## apps/web/
 
 | Path | What it holds |
 |---|---|
 | `apps/web/CLAUDE.md` | How paths in the app's rules and skills resolve |
-| `apps/web/.claude/` | The app's skills, rules, and instructions. Its `settings.json` is generated, so ask Claude to change settings for the app and GAIA regenerates the file. |
+| `apps/web/.claude/` | The app's skills, rules, and instructions. Its `settings.json` is generated, so ask Claude to change it. |
 | `apps/web/app/` | The [React Router](https://reactrouter.com/) app: `routes/`, `pages/`, `components/` (with [shadcn/ui](https://ui.shadcn.com/) in `components/ui/`), `hooks/`, `services/`, `state/`, `languages/`, `styles/` |
 | `apps/web/test/` | Test setup, mocks, and utilities |
 | `apps/web/.storybook/` | [Storybook](https://storybook.js.org/) config |
@@ -47,9 +57,10 @@ File and folder names are kebab-case:
 - **Pages:** `apps/web/app/pages/<route path>/page.tsx`
 - **Hooks:** `apps/web/app/hooks/use-<name>.ts`
 
-Tests and stories are colocated in a `tests/` folder, so a refactor that moves a component's folder never leaves its tests behind, and the code folder stays tidy.
+Tests and stories sit in a `tests/` folder next to the code, so moving a component never leaves its tests behind.
 
 Your main copy of the repo and each worktree get their own dev, Storybook, and Playwright [ports](/workflow/work-lifecycle/#ports-per-worktree).
+
 ## The frontend stack
 
 - **React and React Router**, with routes from file names (`@react-router/fs-routes`) in one flat folder.
@@ -57,7 +68,9 @@ Your main copy of the repo and each worktree get their own dev, Storybook, and P
 - **shadcn/ui** on [Base UI](https://base-ui.com/), with [`lucide-react`](https://lucide.dev/) icons and [Conform](https://conform.guide/) for forms.
 - **[Tailwind](https://tailwindcss.com/) v4 with role tokens.** Every color is a named role (primary, muted) defined once in `apps/web/app/styles/theme.css`.
 - **Services** use [Ky](https://github.com/sindresorhus/ky) for requests and [Zod](https://zod.dev/) to check every response. A route loads data on the server, in the browser, or through [TanStack Query](https://tanstack.com/query/latest).
-- **Testing built in** ([how it works](/workflow/testing/)). Each story is one visual state, with behavior tests attached, run in a real browser under [Vitest](https://vitest.dev/) and checked for accessibility. [MSW](https://mswjs.io/) mocks the API, so tests run without a backend. [Chromatic](https://www.chromatic.com/) screenshots each story in light and dark mode.
+- **Stories as tests** ([how it works](/workflow/testing/)). Each [Storybook](https://storybook.js.org/) story is one visual state, tested in a real browser under [Vitest](https://vitest.dev/) and checked for accessibility.
+- **[MSW](https://mswjs.io/)** mocks the API, so tests run without a backend.
+- **[Chromatic](https://www.chromatic.com/)** screenshots each story in light and dark mode.
 - **Translations (i18n)** with react-i18next (unless you removed them during `/gaia-init`).
 - **`@gaia-harness/lint`** for [ESLint](https://eslint.org/), [Stylelint](https://stylelint.io/), and [commitlint](https://commitlint.js.org/), with [Prettier](https://prettier.io/) and [Knip](https://knip.dev/).
 
@@ -69,16 +82,18 @@ GAIA ships one frontend framework and no backend, on purpose.
 
 ### The frontend is chosen for you
 
-You can build nearly any web app with React Router. It is widely used and well established, it renders on the server or runs entirely in the browser as a single-page app, and it deploys almost anywhere (see [Deployment](/getting-started/deployment/)). Other frameworks rarely decide whether you *can* build your app, so GAIA settles the choice for you. If React Router truly cannot do what you need, Claude can replace it, but GAIA's frontend rules and skills would have to change with it.
+You can build nearly any web app with React Router. It is widely used, renders on the server or entirely in the browser, and [deploys almost anywhere](/getting-started/deployment/). Other frameworks rarely decide whether you *can* build your app, so GAIA settles the choice for you.
+
+If React Router truly cannot do what you need, Claude can replace it, but GAIA's frontend rules and skills would have to change with it.
 
 ### The backend is left to you
 
 Backends depend on your language, hosting, database, and what your company already runs. GAIA works with any of them, from a hosted service such as Supabase to an existing company API.
 
-A backend you add becomes another app, such as `apps/api/`, with its own `CLAUDE.md`, rules, and skills. To add one, ask Claude, and GAIA registers it so its checks know where its source and tests are. Then:
+To add one, ask Claude. It becomes another app, such as `apps/api/`, with its own `CLAUDE.md`, rules, and skills, and GAIA registers it so its checks know where its source and tests are.
 
-- **Quality Gate.** The gate runs each package's own `typecheck`, `lint`, and `test:ci` scripts, so give the backend those scripts. GAIA warns about a package with tests but no `test:ci`, or TypeScript but no `typecheck`.
-- **The audit.** The [audit](/workflow/code-audit-team/) reviews changes to your backend the same way it reviews the web app. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
+- **Quality Gate.** The gate runs each package's own `typecheck`, `lint`, and `test:ci` scripts, so give the backend those scripts. GAIA warns when one looks missing.
+- **The audit.** The [audit](/workflow/code-audit-team/) reviews your backend the same way it reviews the web app. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
 - **CI.** `tests.yml` typechecks and tests every package but lints only the web app. For backend lint or other checks in CI, ask Claude to add a workflow.
 
 <Aside type="note">

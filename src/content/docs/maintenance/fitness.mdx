@@ -3,13 +3,16 @@ title: /gaia-fitness
 description: Check your project's Claude setup against a fixed list of rules and get an F-to-A+ grade, plus advisory notes. Fixes only your own files, one file at a time, each on a yes.
 ---
 
-`/gaia-fitness` checks your project's Claude integration (skills, commands, agents, rules, hooks, settings, `CLAUDE.md` files, and the wiki) and reports an F-to-A+ grade. A linter (a script that gives the same result every time) does the checking and grading. A separate Claude review covers what a script can't judge; it only gives advice and never changes the grade.
+`/gaia-fitness` checks your project's Claude setup (skills, commands, agents, rules, hooks, settings, `CLAUDE.md` files, and the wiki) and grades it F to A+.
 
-It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, with any fixes on a branch of its own, ending in a pull request. Only you start it, by typing it; Claude never runs it on its own.
+- **A linter grades.** It is a script, so the same setup always gets the same grade.
+- **Claude advises.** A separate review covers what a script can't judge, and never changes the grade.
+
+It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, with any fixes on a branch of its own, ending in a pull request. Only you start it, by typing it.
 
 ## Why it helps
 
-Claude picks a skill by its description and reads every always-loaded file before you type anything, so a vague description, an oversized file, or a broken path quietly makes Claude worse at following your guidance. Most of the rules follow Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), such as a third-person description that says what the skill does and when to use it, and a `SKILL.md` under 500 lines.
+Claude picks a skill by its description and reads every always-loaded file before you type anything. A vague description, an oversized file, or a broken path makes it worse at following your guidance. Most of the rules follow Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 
 ## When to use it
 
@@ -17,68 +20,69 @@ Run it after adding or editing skills, rules, commands, or agents, or when Claud
 
 ## The statusline nudge
 
-The [statusline](/workflow/statusline/#nudges) suggests `/gaia-fitness` for the first of these reasons that holds. Harness files are the files this command checks, except wiki pages and third-party files such as an installed skill.
+The [statusline](/workflow/statusline/#nudges) suggests `/gaia-fitness` for the first of these reasons that holds.
 
-| Nudge | Shows when |
-| --- | --- |
-| `💪 /gaia-fitness (grade B+)` | The check finds something in a file your project owns. The reason is the overall grade. |
-| `💪 /gaia-fitness (3 blended files)` | An [`/update-gaia`](/maintenance/update-gaia/) run combined your team's edits with GAIA's changes in harness files, and no `/gaia-fitness` run has reviewed them since the update reached your main checkout. |
-| `💪 /gaia-fitness (15 harness commits)` | Your team has made at least 15 commits that change harness files since the last `/gaia-fitness` run, not counting GAIA's own scaffold and update commits. Before your first run, every commit counts. |
+| Nudge | Shows when | Clears when |
+| --- | --- | --- |
+| `💪 /gaia-fitness (grade B+)` | The check finds something in a file your project owns. | You fix or [suppress](#suppressing-a-finding) the finding. |
+| `💪 /gaia-fitness (3 blended files)` | [`/update-gaia`](/maintenance/update-gaia/) combined your edits with GAIA's in harness files. | You run `/gaia-fitness`. |
+| `💪 /gaia-fitness (15 harness commits)` | Your team has made 15 commits that change harness files since the last run. | You run `/gaia-fitness`. |
 
-The commit count defaults to 15. To change it, ask Claude:
+Harness files are the files this command checks, except wiki pages and third-party files. An oversized `CLAUDE.md` belongs to [`/gaia-cleanse`](/maintenance/cleanse/) and never shows this nudge.
+
+To change the commit count for your team, ask Claude:
 
 ```text
 Change the /gaia-fitness nudge to show after 30 harness commits instead of 15.
 ```
 
-Claude sets `fitness_commit_threshold` in [`.gaia/project.json`](/reference/gaia-folder/#projectjson), your team's shared GAIA settings, so the change lands through a pull request.
-
-A run clears the blended-files and harness-commits reasons. The grade reason clears only when you fix the finding or [suppress it](#suppressing-a-finding). An oversized `CLAUDE.md` belongs to [`/gaia-cleanse`](/maintenance/cleanse/) and never shows this nudge.
-
 ## What it checks
 
-`/gaia-fitness` runs a fixed list of 62 rules over your project's own files. Each rule belongs to one category, and every category except `memory` gets its own grade.
+`/gaia-fitness` runs a fixed list of 62 rules over your project's own files.
 
 | Category | What its rules check |
 | --- | --- |
-| `authoring` | How skills, commands, and agents are written: a description that says what the file does and when to use it, in the third person; files under 500 lines; a table of contents on long files; links that resolve; reference files that something links to; no Windows-style paths. Every question Claude asks you with a choice of options has exactly one `(Recommended)` option, or says it recommends nothing, and a plain free-text question says what an unattended run does instead. |
-| `CLAUDE.md` | Your `CLAUDE.md` files (rule ids start `claudemd.`): a root `CLAUDE.md` exists, each file stays within its size budget, `@` imports and paths resolve, and no path names a folder on one person's machine (such as `/Users/<name>/`). |
-| `frontmatter` | The block at the top of each skill, command, and agent: it parses, has a valid `name` and a non-empty `description` within the length limits, and no two share a name. |
-| `hooks` | Hooks registered in your settings: each uses an event Claude Code knows, and each names a script that exists and can run, by a path that works from any folder. |
-| `memory` | Memory files that name a path in the project that no longer exists. Counted in the inventory, but not graded and not shown on the card. |
-| `prompt` | Wording that tends to make Claude work worse, such as all-caps `MUST` or `NEVER` in a description, "think step by step", "keep updates brief", or unbalanced XML tags. |
-| `rules` | Rule files: valid `paths:` globs, paths that exist, and no rule importing a skill. |
-| `settings` | Settings files: valid JSON, no secrets in `env`, `settings.local.json` kept out of git, no duplicate permissions, and a valid suppression file (see [Suppressing a finding](#suppressing-a-finding)). Every package in your pnpm workspace must also be listed in `.gaia/packages.json`, under a path GAIA accepts. |
+| `authoring` | Skills, commands, and agents have a clear description, stay under 500 lines, and have links that resolve. Questions Claude asks you mark one recommended option. |
+| `CLAUDE.md` | A root `CLAUDE.md` exists, each file stays within its size budget, and paths resolve and work on every machine. |
+| `frontmatter` | The block at the top of each skill, command, and agent parses, with a unique `name` and a `description`. |
+| `hooks` | Each registered hook uses an event Claude Code knows and names a script that exists and can run. |
+| `memory` | Memory files that name a path that no longer exists. Counted, but not graded. |
+| `prompt` | Wording that tends to make Claude work worse, such as all-caps `MUST` or "think step by step". |
+| `rules` | Rule files have valid `paths:` globs and paths that exist. |
+| `settings` | Settings files are valid, with no secrets in `env` and no duplicate permissions. Every workspace package is listed in `.gaia/packages.json`. |
 | `wiki` | Wiki pages that cite a path that no longer exists, or that no other page links to. |
 
-Each finding has a severity, and the category's grade follows from its findings:
+**Only your own files are graded.** A finding in a file GAIA ships is listed separately, and [`/update-gaia`](/maintenance/update-gaia/) is what fixes it.
 
-- A structural problem (such as a file that cannot be parsed) is an F.
-- Errors give a C+ for one, down to D- for six or more.
-- Warnings give a B+ for one, B for two, and B- for three or more.
-- Informational findings give an A for one or two, and A- for three or more. They never lower a grade further than A-.
+### How grades work
 
-The overall grade is the lowest category grade. A category with nothing to check shows `n/a`.
+Each category's grade follows from its findings. The overall grade is the lowest category grade.
 
-**Only your own files are graded.** A finding in a file GAIA ships is listed separately, in an upstream section, and is fixed by [`/update-gaia`](/maintenance/update-gaia/).
-
-The run also reports whether Claude Code's built-in checks (`claude doctor`, `claude plugin validate`) ran. For the diagnostics and prompt review it does not run, use `/doctor` and `/doctor prompt-audit`.
+| Findings in the category | Grade |
+| --- | --- |
+| A structural problem, such as a file that cannot be parsed | F |
+| Errors | C+ for one, down to D- for six or more |
+| Warnings | B+ for one, B for two, B- for three or more |
+| Informational | A for one or two, A- for three or more |
+| Nothing to check | `n/a` |
 
 ### The judgment pass
 
-When there is something to judge, Sonnet agents (`fitness-judge`) answer five questions no script can. They read files but never change them. On a large project GAIA splits the files among several judges that run at the same time, and each judge must show it read every file to the end. A judge that did not runs once more, then Claude judges those files itself, so a judgment pass that missed files is never reported clean.
+Sonnet agents answer five questions no script can. They read files but never change them. Their findings are advice only, so they are not graded or fixed.
 
-- **Description substance**: does a skill's or command's description say when to use it?
-- **Trigger overlap**: do two skills claim the same requests?
-- **Rule scope**: does a rule's content fit the files its `paths:` globs load it for?
-- **Terminology**: does one skill use one term for one thing?
-- **Recommendation authority**: does an option marked `(Recommended)` widen what Claude may do on its own?
+- **Description substance.** Does a description say when to use the skill or command?
+- **Trigger overlap.** Do two skills claim the same requests?
+- **Rule scope.** Does a rule's content fit the files it loads for?
+- **Terminology.** Does one skill use one term for one thing?
+- **Recommendation authority.** Does an option marked `(Recommended)` widen what Claude may do on its own?
 
-Its findings are advice only. They are not graded, and nothing is fixed from them.
+### Claude Code's own checks
+
+The run also reports whether `claude doctor` and `claude plugin validate` ran. For the diagnostics and prompt review it does not run, use `/doctor` and `/doctor prompt-audit`.
 
 ## Reading the report
 
-The report starts with a report card: one row per category, with the count of findings and the grade, and the overall grade at the top. Under it, each finding names its severity, the file and line, the rule, and how to fix it. For a skill whose description reads `I write release notes.`:
+The report card shows each category's findings and grade. Under it, each finding names its severity, the file and line, the rule, and how to fix it. For a skill whose description reads `I write release notes.`:
 
 ```text
 +------------------------------------------------------------------------------+
@@ -111,21 +115,20 @@ The report starts with a report card: one row per category, with the count of fi
 +------------------------------------------------------------------------------+
 ```
 
-One warning sets `authoring` to B+, the lowest category grade, so the overall grade is B+. The two informational findings alone would give an A. The `n/a` categories have nothing to check.
+One warning sets `authoring` to B+, the lowest category grade, so the overall grade is B+.
 
 ## The flow
 
-1. **Check the repository state.** If the repository is in the middle of a rebase, merge, cherry-pick, or bisect, or on a detached HEAD, the run reports and grades but makes no fixes, and tells you how to get out of that state.
-2. **Check and judge.** The linter, the built-ins, and the judgment pass run.
-3. **Report.** The report card prints as a box, followed by the built-in checks, Claude's advisory findings, and how to fix each finding.
-4. **Fix.** For each fixable finding, a Sonnet sub-agent proposes the new file. You see the diff and answer **Apply** or **Skip**, one file at a time. Only your project's own files are written, never a GAIA-shipped file or one that changed since you saw the diff. When a fix would change too much, you get a recommended approach instead of a diff.
-5. **Verify.** The linter runs once more and reports what was fixed and anything new, with a fresh report card. There is no second round of fixes.
-6. **Publish**, asked once when at least one fix was applied:
-   - **Publish** (recommended): commit, push, open a pull request, and merge it through the audit gate.
-   - **Open PR only**: commit, push, and open a draft pull request without merging.
-   - **Keep for review**: leave the changes on the run's branch, uncommitted, with the commands to review or discard them.
+1. **Checks** your setup with the linter, Claude Code's own checks, and the judgment pass.
+2. **Reports** the grade, the advice, and how to fix each finding.
+3. **Fixes your own files, one at a time.** For each, you see the diff and answer **Apply** or **Skip**. When a fix would change too much, you get a recommended approach instead.
+4. **Checks once more** and shows a fresh report card. There is no second round of fixes.
+5. **Asks how to publish**, if you applied any fix:
+   - **Publish** (recommended) opens a pull request and merges it through the audit.
+   - **Open PR only** opens a draft pull request without merging.
+   - **Keep for review** leaves the changes uncommitted on the run's branch, with the commands to review or discard them.
 
-A clean run makes no branch. An unattended run reports and stops without fixing anything.
+A clean run makes no branch. The run only reports, with no fixes, when nobody is there to answer or when the repository is in the middle of a rebase, merge, cherry-pick, or bisect, or on a detached HEAD.
 
 The run ends with a [cost line](/models-and-context/cost/).
 
@@ -139,7 +142,7 @@ Suppress the authoring.playbook.max-lines fitness finding for
 splitting it would break the generator.
 ```
 
-Claude records it in `.claude/gaia-fitness.json` with your reason. An entry without a reason is not applied, and one that names a rule or path that no longer exists is itself a finding.
+Claude records it in `.claude/gaia-fitness.json`. An entry without a reason is not applied, and one that names a rule or path that no longer exists is itself a finding.
 
 ## Related
 

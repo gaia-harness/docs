@@ -5,70 +5,102 @@ sidebar:
   order: 2
 ---
 
-[Rules](https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/) are short Markdown files Claude loads into its context. A rule's frontmatter `paths:` field decides when it loads: when Claude reads or edits a file matching one of those file patterns, the rule loads. A rule with no `paths:` field loads at the start of every session.
+[Rules](https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/) are short Markdown files Claude loads into its context. A rule with a `paths:` field loads when Claude works on a matching file. A rule without one loads in every session.
 
-Rules are guidance Claude reads; nothing forces Claude to follow them. Anything that must always hold, whatever Claude decides, is enforced by [hooks](/reference/hooks/), the commit hooks, and the merge audit.
+Rules are guidance, so nothing forces Claude to follow them. Anything that must always hold is enforced by [hooks](/reference/hooks/), the [commit hooks](/workflow/git-conventions/#native-git-hooks), and [the audit](/workflow/code-audit-team/) before a merge.
 
 GAIA ships rules in two places:
 
-- **`.claude/rules/`** at the root: rules for the whole repository. Their file patterns are relative to the repository root.
-- **`apps/web/.claude/rules/`**: rules for the React app. They load when the work is under `apps/web/`, and their file patterns are relative to `apps/web/`.
+- **`.claude/rules/`** holds rules for the whole repository.
+- **`apps/web/.claude/rules/`** holds rules for the React app. Their paths are relative to `apps/web/`.
 
 ## Always loaded (root)
 
-| Rule | What it enforces |
+| Rule | What it asks of Claude |
 |---|---|
-| `coding-guidelines` | Kebab-case files and folders. Keep code simple. Before writing new code, reuse what the project already has, then the standard library or a platform feature, then an installed dependency, then a new dependency only when it earns its weight, and only then the minimum new code. New code favors pure functions. It handles every form its input can really arrive in (missing, empty, an older format) and every way it can fail, with limits. A bug in shared code is fixed once, where it lives, and then every caller is checked. Validation where outside input enters the code, error handling that prevents data loss, security, and accessibility are never cut to make code smaller. Change only what the task needs, plus whatever the change makes wrong, such as a caller, a doc, a test, or a copy of the same code in the same flow. An older defect in the code being changed may be fixed too, when the change needs the fix or it is easy. Any other is filed as tech debt. Test what matters, after the code exists, with a few tests, mostly integration tests. GAIA's testing rules decide which test to write and at which layer ([what gets a test](/workflow/testing/#what-gets-a-test)). Leave formatting and auto-fixable lint to `pnpm lint`. React file layout lives in `coding-guidelines-react`. |
-| `context-discipline` | Keep the main session's context small by handing reading-heavy work to sub-agents. Choose models from GAIA's model table. Research goes in `.notebook/research/<date>-<topic>/`. Long work resumes from one `STATE.md` file. |
-| `fenced-copy-paste-blocks` | Anything meant for you to paste goes, whole, in its own plain three-backtick fence, never in prose or a blockquote, so Claude Code shows it with a copy button. A handoff prompt carries its own context instead of pointing back at the session. |
-| `issue-claim` | Before work that closes a GitHub issue, check for the `in-progress` label and add it. Release it when Claude closes the pull request unmerged or you drop the work. Follow the work lifecycle. A `tech-debt` issue worked outside `/gaia-debt` is claimed the same way. |
-| `issue-writing` | Before writing the body of any GitHub issue, Claude reads the project's issue writing guide. The body has to be complete enough for a fresh Claude session to act on alone, and easy for you to read at a glance: a short opening on what and why, headings once there is more than one part, and lists or tables over long paragraphs. |
-| `no-pattern-kill` | Claude kills only a process it started, by its PID, or one you ask it to stop. A kill by name or pattern also stops the processes of other sessions and worktrees on your machine. The `block-pattern-kill` hook turns back the name and pattern forms. |
-| `pr-merge` | Before the audit, run the checks that cover the change, review the branch the way the audit will, and prove each new guard can fail, since the audit is a merge gate, not a place to find what a local check would. Before any `gh pr merge`, run the audit, `gaia audit run`. The merge hook allows a merge only on the audit's clean verdict for the pull request's current head, or for a pull request it lets skip the audit ([the gate](/reference/gates/#merge-without-the-audit)). |
-| `quality-gate` | Read the Quality Gate page before any commit and run its steps. The [duplicate value set check](/reference/gates/#duplicate-value-sets) runs on every commit. The other steps are skipped when nothing staged can change their result. |
-| `shell-cwd` | No `cd` in Bash calls; use absolute paths. Each hook finds its script from the checkout the shell is in, so a `cd` into another checkout can switch the guards off without any warning. See [Hooks](/reference/hooks/). |
-| `single-source-of-truth` | Every fact has one definition. In code, in any language, a set of values (statuses, roles, locales, route paths) or a shared helper is defined once. Claude searches for one by its values before writing it, and every other shape, test, and mock imports or derives from it. A copy that must stay carries a marker comment. In TypeScript and shell, the [duplicate value set check](/reference/gates/#duplicate-value-sets) fails an unmarked copy. In the Markdown Claude reads (rules, skills, agents, the wiki, `CLAUDE.md` files), each procedure, list, or convention lives in one file, and the others point to it. |
-| `subagent-dispatch` | Claude re-runs a sub-agent that returned nothing once, then does the work itself, instead of reading silence as "found nothing". |
+| `coding-guidelines` | [Simple code, small changes, and reuse first](#coding-guidelines). |
+| `context-discipline` | Keep your session's context small. Hand reading-heavy work to sub-agents, and resume long work from one `STATE.md` file. |
+| `fenced-copy-paste-blocks` | Put anything you need to paste in its own code block, so Claude Code shows a copy button. |
+| `issue-claim` | Add the `in-progress` label before working on a GitHub issue, and remove it if the work is dropped. |
+| `issue-writing` | Write issues a fresh Claude session can act on alone and you can read at a glance. |
+| `no-pattern-kill` | Stop only processes Claude started, or ones you ask it to stop, and never by name or pattern. |
+| `pr-merge` | Run the checks, review the branch, and [run the audit](/reference/gates/#merge-without-the-audit) before a merge. |
+| `quality-gate` | Run the Quality Gate steps before a commit. Steps that nothing staged can affect are skipped, except the duplicate value set check. |
+| `shell-cwd` | Use absolute paths instead of `cd`, because moving into another checkout can switch the guards off. |
+| `single-source-of-truth` | [Define every fact once](#single-source-of-truth). |
+| `subagent-dispatch` | Run a sub-agent once more if it returned nothing, then do the work itself. |
+
+### `coding-guidelines`
+
+- **Reuse first.** Use what the project already has, then the platform, then an installed dependency. Add a dependency or new code only after that.
+- **Handle real input.** New code covers every form its input can arrive in and every way it can fail.
+- **Fix shared bugs once**, where they live, then check every caller.
+- **Never cut safety to save lines.** Input validation, error handling that prevents data loss, security, and accessibility stay.
+- **Change only what the task needs**, plus anything the change makes wrong. An unrelated older defect is filed as [tech debt](/workflow/tech-debt/).
+- **Test what matters**, after the code exists. See [What gets a test](/workflow/testing/#what-gets-a-test).
+
+Files and folders use kebab-case.
+
+### `single-source-of-truth`
+
+A set of values (statuses, roles, locales, route paths) or a shared helper is defined once, and everything else imports it. Claude searches for an existing one before writing a new one. In TypeScript and shell, the [duplicate value set check](/reference/gates/#duplicate-value-sets) fails an unmarked copy.
+
+The same goes for the Markdown Claude reads. Each procedure or convention lives in one file, and the others point to it.
 
 ## Path-scoped (root)
 
-| Rule | What it enforces | Loads on |
+| Rule | What it asks of Claude | Loads on |
 |---|---|---|
-| `ambient-context-resolution` | Applies when Claude writes shell scripts or GitHub workflows: a script gets the repository root, base branch, and commit from its input, not from the current folder or `HEAD`. The last two patterns match files a GAIA project does not ship (TypeScript under `.gaia/` and bats test suites), so they apply only if you add such files. | `.gaia/scripts/**/*.sh`, `.claude/hooks/**/*.sh`, `.github/workflows/**/*.yml`, `.gaia/**/*.ts`, `**/*.bats` |
-| `bats-assertions` | Applies when Claude writes [bats](https://github.com/bats-core/bats-core) tests: every assertion must be able to fail. Run bats under bash 4 or later, because bash 3.2 lets some failing checks pass. A check negated with `!` can fail the test only on its last line, so earlier checks are written another way. A test that claims to cover a whole set checks every member of it. | `**/*.bats` |
-| `code-comments` | No comment by default. One is written only for what the file cannot show, such as why a value is what it is, a platform quirk, or what another file expects. The audit reports a comment that is false, misleading, or against a rule. | code files anywhere in the project: TypeScript and JavaScript, CSS and HTML, shell and [bats](https://github.com/bats-core/bats-core) scripts (and `jq`, `awk`, and `sed` files), YAML, `.tmpl` templates, Dockerfiles, and the git hooks in `.githooks/` |
-| `file-placement` | New hooks go at the root of `.claude/hooks/`, and how to register one so it keeps working. Points Claude to the steps for building one. Project scripts go outside `.gaia/`, never in `.gaia/scripts/`. | `.claude/hooks/**`, `.gaia/scripts/**` |
-| `generated-files` | Names the source to change for a file GAIA or pnpm generates. For `apps/web/.claude/settings.json`: the root `.claude/settings.json` or the frontend overlay, then regenerate. For `pnpm-lock.yaml`: pnpm commands, never a hand edit. | `apps/web/.claude/settings.json`, `pnpm-lock.yaml` |
-| `guards-must-fail` | A guard and its tests must be seen failing before anyone trusts them. | hooks, GAIA's scripts, bats tests, workflows, and Playwright files |
-| `naming` | Descriptive names in every language. Words are spelled out unless the abbreviation is universally known (`url`, `id`, `api`), functions are verb phrases, and a value is named for what it holds and its unit, never for its type. | code files in most languages, YAML, and Dockerfiles |
-| `typescript` | What lint cannot check. Object and schema fields are camelCase, and your own code uses `undefined` for a missing value. A set of values is declared once with `as const`, with its type, schema, and maps derived from it, and a map keyed by a union uses `satisfies Record<Union, ...>`, so a new member is a type error wherever it isn't handled yet. Lint covers the rest of the style, such as no enums, a `switch` that covers every case, `type` rather than `interface`, at most three positional parameters, and no commented-out code or TODO and FIXME comments (unfinished work goes in an issue). | `.ts` and `.tsx` files anywhere in the project |
-| `user-questions` | Ask a choice as an `AskUserQuestion` menu: recommended option first, at most four options, one question per decision. A list of review findings, each with its own recommendation, is one decision: every finding prints as text, then one question asks **Accept all as recommended** or **Revise**. `/gaia-wiki` asks about each finding instead. An option that widens Claude's own authority, such as merging over [residuals](/maintenance/residue/#what-a-residual-is) you have not answered, or getting past a failed gate, is never the recommended one. A merge question recommends merging when the merge is ready, and holding only for a reason it names, such as a residual you have not answered. | skills and commands (root and `apps/web/`), the root agents, plus a few wiki pages about the merge workflow and the Quality Gate |
-| `wiki-style` | Present-tense prose; no historical phrasing or roadmap stated as current; no SPEC, PR, or commit references in body prose. | `wiki/**/*.md`, the Markdown under `.claude/` for skills, commands, agents, rules, and doctrine, and all Markdown under `apps/web/.claude/` |
-| `working-doc-ids` | No SPEC, plan, or audit IDs, no paths to one machine's [notebook](/workflow/notebook/) or `.gaia/local/` entries, and none of your own issue or PR numbers, in code or prose. Hooks also enforce most of this ([gate](/reference/gates/#machine-local-references)). | the same code files as `code-comments`, plus the Markdown under `.claude/`, `apps/web/.claude/`, and `wiki/`, and everything under `.github/` |
+| `ambient-context-resolution` | Have scripts take the repository root, base branch, and commit as input, not from the current folder or `HEAD`. | GAIA's shell scripts, hooks, and GitHub workflows |
+| `bats-assertions` | Write [bats](https://github.com/bats-core/bats-core) tests in which every assertion can fail. | `**/*.bats` |
+| `code-comments` | Write no comment by default, only one for what the file cannot show, such as a platform quirk. | Code files |
+| `file-placement` | Put new hooks at the root of `.claude/hooks/`, and project scripts outside `.gaia/`. | `.claude/hooks/**`, `.gaia/scripts/**` |
+| `generated-files` | Change the source of a generated file, never the file itself. | `apps/web/.claude/settings.json`, `pnpm-lock.yaml` |
+| `guards-must-fail` | See a guard and its tests fail before trusting them. | Hooks, GAIA's scripts, bats tests, workflows, and Playwright files |
+| `naming` | Use descriptive names. Spell words out, make functions verb phrases, and name a value for what it holds. | Code files, YAML, and Dockerfiles |
+| `typescript` | Follow the [TypeScript style](#typescript) lint cannot check. | `.ts` and `.tsx` files |
+| `user-questions` | Ask you choices as a [menu with a recommendation](#user-questions). | Skills, commands, agents, and some wiki pages |
+| `wiki-style` | Write in the present tense, with no history or roadmap in the prose. | The wiki, and Markdown under `.claude/` and `apps/web/.claude/` |
+| `working-doc-ids` | Leave plan IDs, issue numbers, and paths to [one machine's files](/reference/gates/#machine-local-references) out of code and docs. | Code files, `.github/`, the wiki, and Markdown under `.claude/` |
+
+### `typescript`
+
+- Object and schema fields are camelCase.
+- Your own code uses `undefined` for a missing value, not `null`.
+- A set of values is declared once with `as const`, and its type, schema, and maps are derived from it.
+- A map keyed by a union uses `satisfies Record<Union, ...>`, so a new member is a type error until it is handled.
+
+Lint covers the rest, such as no enums, `type` rather than `interface`, and at most three positional parameters.
+
+### `user-questions`
+
+Claude asks one question per decision, with at most four options and the recommended one first. For a list of review findings, you get one question, **Accept all as recommended** or **Revise**. `/gaia-wiki` asks about each finding instead.
+
+Claude never recommends an option that widens its own authority, such as getting past a failed gate.
 
 ## Frontend (`apps/web/.claude/rules/`)
 
-| Rule | What it enforces | Loads on |
+| Rule | What it asks of Claude | Loads on |
 |---|---|---|
-| `accessibility` | Keyboard reachability, alt text, focus management, a visible focus ring, semantic HTML over ARIA roles, color never the only indicator. How to fix a failed accessibility check. Claude asks before it changes a theme color to fix contrast. | `app/components/**`, `app/pages/**` |
-| `api-service` | Points Claude to the API Service Pattern, the `new-service` skill, and the data rules in the [`react-code`](/skills/code/#react-code) skill. | `app/services/**`, `test/mocks/**` |
-| `coding-guidelines-react` | React file and folder layout and naming: kebab-case folders, `index.tsx`, `use-<name>.ts` hooks, `tests/` folders, and where route tests live. The React side of the `typescript` rule too. Form `name`, `id`, and `htmlFor` values are camelCase, and `null` stays where React or React Router requires it. Tests, stories, and mocks build dates with a shared helper, so no result depends on the time of day. | `app/**`, `test/**`, `.playwright/**`, `.storybook/**` |
-| `design-baseline` | GAIA's neutral styling is a placeholder, not a design system; confirm the design direction before extending tokens. | `app/styles/**`, `app/components/**`, `app/pages/**` |
-| `i18n` | Every user-facing string comes from `t()`; namespace and key-file conventions; which steps to follow to add a language or remove i18n. | `app/routes/**`, `app/pages/**`, `app/components/**`, `app/languages/**` |
-| `ports` | Each checkout owns its dev, Storybook, and Playwright ports. Claude reads them from GAIA's ports script and never hardcodes 5173 or 6006. | Test, Playwright, Storybook, and server config files, and `package.json` |
-| `react-router-docs` | Read the [React Router](https://reactrouter.com/) docs in `node_modules/react-router/docs`, which match the installed version, check remix-utils before writing protection from scratch, such as a CSRF check or a honeypot (a hidden field that catches bots), and use GAIA's `resolveLocalRedirect` for a redirect target that comes from a request. | routes, pages, `app/root.tsx`, middleware |
-| `routes` | Points Claude to what it must read before writing a route, covering thin route files with the UI in `app/pages/`, the form instructions, how to choose a data loading method, and which tests a route needs. | `app/routes/**`, `app/pages/**`, `app/route-tests/**` |
-| `shadcn-ui` | The `ui` components copied in from [shadcn/ui](https://ui.shadcn.com/) are not edited; add components with `pnpm shadcn add`. | `app/components/ui/**` |
-| `storybook` | How to write a story and its tests, including location, typing, titles, decorator order, layout, driving input, spying on a callback, accessibility checks, and [Chromatic](https://www.chromatic.com/) light and dark modes. Tests find translated text through the language files, so they pass in a project without English. | `app/**/*.stories.tsx`, `.storybook/**` |
+| `accessibility` | Build in keyboard access, alt text, focus management, and semantic HTML. Ask you before changing a theme color to fix contrast. | `app/components/**`, `app/pages/**` |
+| `api-service` | Follow the API Service Pattern, the `new-service` skill, and the [`react-code`](/skills/code/#react-code) data rules. | `app/services/**`, `test/mocks/**` |
+| `coding-guidelines-react` | Follow the React file layout and naming, such as `index.tsx` in kebab-case folders and `use-<name>.ts` hooks. | `app/**`, `test/**`, `.playwright/**`, `.storybook/**` |
+| `design-baseline` | Treat GAIA's neutral styling as a placeholder, and confirm the design direction with you before extending it. | `app/styles/**`, `app/components/**`, `app/pages/**` |
+| `i18n` | Take every user-facing string from `t()`, and follow the steps to add a language or remove i18n. | `app/routes/**`, `app/pages/**`, `app/components/**`, `app/languages/**` |
+| `ports` | Read this checkout's [ports](/workflow/work-lifecycle/#ports-per-worktree) from GAIA's script, never hardcode them. | Test, Playwright, Storybook, and server config files, and `package.json` |
+| `react-router-docs` | Read the [React Router](https://reactrouter.com/) docs for the installed version, and check remix-utils before writing protection such as a CSRF check. | Routes, pages, `app/root.tsx`, middleware |
+| `routes` | Keep route files thin, with the UI in `app/pages/`. Read the form, data loading, and testing guidance first. | `app/routes/**`, `app/pages/**`, `app/route-tests/**` |
+| `shadcn-ui` | Leave copied-in [shadcn/ui](https://ui.shadcn.com/) components unedited, and add new ones with `pnpm shadcn add`. | `app/components/ui/**` |
+| `storybook` | Follow the conventions for stories and their tests, including accessibility checks and light and dark modes. | `app/**/*.stories.tsx`, `.storybook/**` |
 
 ## Adding your own
 
-Ask Claude to write the rule for you. Say what the rule should make Claude do, and which files it applies to, so Claude can scope it with a `paths:` pattern:
+Ask Claude to write the rule. Say what Claude should do and which files it applies to:
 
 ```text
 Add a Claude Code rule that <what Claude should always do>. It applies when working on <which files, for example apps/web/app/services/**>. Scope it with a paths: pattern, and keep it short.
 ```
 
-A rule for the whole repository goes under `.claude/rules/`. A rule that only applies to the app goes under `apps/web/.claude/rules/`, with patterns relative to `apps/web/`. Leave out `paths:` only when the rule truly needs to load in every session, because an always-loaded rule uses up context in every session.
+A rule for the whole repository goes under `.claude/rules/`, and a rule for the app goes under `apps/web/.claude/rules/`. Leave out `paths:` only when a rule must load in every session, because it then uses context in every session.
 
-[`/gaia-codify`](/maintenance/codify/) writes path-scoped rules from recurring audit findings, and [`/gaia-cleanse`](/maintenance/cleanse/) and [`/gaia-fitness`](/maintenance/fitness/) keep rules lean.
+[`/gaia-codify`](/maintenance/codify/) writes rules from recurring audit findings. [`/gaia-cleanse`](/maintenance/cleanse/) and [`/gaia-fitness`](/maintenance/fitness/) keep rules lean.

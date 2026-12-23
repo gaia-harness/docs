@@ -3,102 +3,160 @@ title: Autonomy switch
 description: Let Claude keep working while you are away. One file you write turns it on, and GAIA parks the run whenever a decision needs you.
 ---
 
-By default Claude stops and asks you whenever a decision is yours. The autonomy switch is for the times you are not there, such as a long [`/loop`](https://code.claude.com/docs/en/scheduled-tasks) run. While it is on, GAIA answers the questions it safely can and parks the run when something needs you. The switch is off until you turn it on.
+By default, Claude stops and asks whenever a decision is yours. The autonomy switch is for when you are away, such as during a long [`/loop`](https://code.claude.com/docs/en/scheduled-tasks) run.
+
+While it is on, GAIA answers the questions it safely can and parks the run when something needs you. It is off until you turn it on.
 
 ## Turn it on and off
 
-The switch is one file, `.gaia/local/protected/autonomy.json` in your main checkout. Only you can write it, from your own terminal. GAIA keeps Claude from writing it, so don't ask Claude, don't type it in the Claude prompt, and don't use `!`. A prompt that a loop or a schedule sends to Claude looks the same as one you typed, so GAIA never reads the switch from one.
+The switch is one file in your main checkout, `.gaia/local/protected/autonomy.json`. Only you can write it. Run these commands in your own terminal, from the root of your main checkout. Asking Claude or using `!` in the Claude prompt does not work, by design.
 
-From the root of your main checkout, this turns it on for 8 hours (change `8` for another length). It keeps any [usage line](#the-fields) already in the file:
+### Turn it on
+
+This turns the switch on for 8 hours. Change `8` for another length.
 
 ```
 f=.gaia/local/protected/autonomy.json && mkdir -p .gaia/local/protected && { [ -f "$f" ] || echo '{}' > "$f"; } && jq --argjson hours 8 '. + {enabled: true, expires_at: (now + $hours * 3600 | todate), may_merge: false}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 ```
 
-To turn it off, keeping any usage line:
+### Turn it off
+
+The switch turns itself off when the time runs out. To turn it off sooner:
 
 ```
 f=.gaia/local/protected/autonomy.json && jq 'del(.enabled, .expires_at, .may_merge)' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 ```
 
-The switch covers the whole checkout. While it is on, every session in your main checkout and in each of its [worktrees](/workflow/work-lifecycle/#isolation-policy) runs unattended, and each new session starts with a notice that says so, until when, and whether it may merge. Nothing counts the time down for you. When `expires_at` passes, the file reads as off. A missing, disabled, or malformed file reads as off too, for example one with an unknown field or a time in another format.
+Both commands keep any [usage limits](#usage-limits-for-a-loop) you set in the file.
+
+### What it covers
+
+The switch covers every session in your main checkout and its [worktrees](/workflow/work-lifecycle/#isolation-policy). Each new session starts with a notice that says when the switch expires and whether the run may merge.
 
 ## The fields
 
 | Field | What it sets |
 |---|---|
 | `enabled` | `true` turns the switch on. |
-| `expires_at` | When the switch stops counting, as a UTC time such as `2026-11-25T18:00:00Z`. |
-| `may_merge` | `true` lets an unattended run merge a pull request once the audit has cleared it. `false` stops it before every merge. |
-| `usage_line_five_hour` | Optional. The 5-hour [usage](/workflow/statusline/#usage-limits) percentage at which [`/gaia-next`](#run-it-in-a-loop) stops taking new jobs, a whole number from 1 to 100. Default `90`. |
-| `usage_line_seven_day` | Optional. The same for the 7-day usage. Default `90`. |
+| `expires_at` | When the switch turns off, as a UTC time such as `2026-11-25T18:00:00Z`. |
+| `may_merge` | `true` lets the run [merge](#merging) a pull request the audit has cleared. |
+| `usage_line_five_hour` | Optional. The 5-hour [usage limit](#usage-limits-for-a-loop) for a loop. Default `90`. |
+| `usage_line_seven_day` | Optional. The same for 7-day usage. Default `90`. |
 
-The usage lines apply whether the switch is on or off, so they bound a loop you are watching too. A file that holds only usage lines reads as off. A line that is not a whole number from 1 to 100 reads as `90`. To set one (change the field name and the number):
+A file with a mistake in it, such as an unknown field or a time in another format, counts as off.
+
+## What an unattended run does
+
+When Claude has a question with exactly one recommended answer, GAIA picks that answer and Claude carries on.
+
+### When it parks
+
+GAIA parks the run instead of guessing when:
+
+- A question has no recommended answer, or more than one.
+- A question is on GAIA's short list of decisions only you can make.
+- The [audit](/workflow/code-audit-team/) does not clear the pull request.
+- A pull request is ready to merge and `may_merge` is `false`.
+- The work would change [GAIA's own rules](#gaias-own-rules-stay-put).
+
+To park, Claude saves its place, pushes the branch, and comments on the pull request, if there is one, with what is waiting and how to resume. On `main`, it only saves its place.
+
+### Pick up a parked run
+
+| Parked on | What you do |
+|---|---|
+| A question | Answer it in an interactive Claude Code session on that branch. |
+| An audit that did not clear | Ask Claude to fix what the pull request comment names and run the audit again. If the finding is by design, [accept it](/workflow/code-audit-team/#accepting-a-parked-finding) first. |
+| A merge | Review the pull request and merge it. GAIA has not checked that the audit cleared it. |
+| Work on `main` | Type `/gaia-next` in an interactive session. It offers the parked run first. |
+
+### GAIA's own rules stay put
+
+An unattended run cannot loosen its own guards. That covers settings, hooks, rules, agents, skills, commands, the audit's prompts and scripts, git hooks, and `CLAUDE.md`.
+
+GAIA stops an edit to one of these files before it happens. If a shell command changes one, GAIA restores the file and tells Claude where git keeps the changed version.
+
+### `jq` is required
+
+GAIA reads the switch with `jq`. If the switch file exists and `jq` is missing, GAIA allows only reads, so the run stops. Install `jq` before you start a run.
+
+## The decision log
+
+GAIA logs what it did in your place to `.gaia/local/protected/autonomy-log.jsonl`:
+
+- Each answer it took for you
+- Each merge it allowed
+- Each change to its own rules that it stopped or restored
+
+Claude cannot edit the log. GAIA clears a branch's entries once the branch is gone and they are more than a week old.
+
+## Merging
+
+- **`may_merge: false`** parks the run before every merge, so you merge.
+- **`may_merge: true`** lets the run merge once the audit has cleared the pull request's latest commit. This is the same [audit gate](/reference/gates/#merge-without-the-audit) that applies when you are there.
+
+## Run it in a loop
+
+`/gaia-next` runs one GAIA job and ends. In a GAIA project, a bare `/loop` runs `/gaia-next` over and over, so one command works through your open jobs.
+
+### Start a loop
+
+1. [Turn the switch on](#turn-it-on). With it off, the loop waits for you at every question.
+2. Start Claude Code in [auto mode](https://code.claude.com/docs/en/permission-modes), so tests and lint don't stop for permission. You run this yourself because it sets the mode Claude starts in.
+
+   ```
+   claude --permission-mode auto
+   ```
+
+3. Type `/loop`.
+
+Auto mode goes back to asking after repeated blocks. If that happens, the run waits for you.
+
+### What it picks
+
+Each run takes the first of these that exists:
+
+1. A run that [parked on `main`](#pick-up-a-parked-run). Only an interactive terminal session with the switch off takes it.
+2. An open pull request of yours with a local branch. Claude fixes failing checks, acts on review comments, and takes it through the merge workflow.
+3. A [`/gaia-debt` fix](/workflow/debt/#resuming-a-stopped-fix) that stopped before its pull request opened.
+4. The top [tech-debt](/workflow/debt/) issue.
+
+### What it skips
+
+`/gaia-next` skips these jobs in every session, and says so:
+
+- A job another Claude session is working on.
+- A pull request this session gave up on, such as one waiting for a review. New activity on it puts it back.
+
+An unattended run also skips these, and leaves them for an interactive one:
+
+- Parked work.
+- A tech-debt issue or stopped fix that names one of [GAIA's own files](#gaias-own-rules-stay-put).
+- A tech-debt issue labeled `footprint:unknown`, because its [design pass](/workflow/debt/#what-one-run-does) needs your decisions.
+
+An unattended run reads review comments only from people with write access to the repository.
+
+### When it stops
+
+- **No jobs are left** that this run may take.
+- **The context reaches the [red band](/models-and-context/token-efficiency/#context-bands).** Claude saves its place and prints a prompt to paste after `/clear`, which starts the loop again.
+- **A usage limit is reached.** See [below](#usage-limits-for-a-loop).
+- **The next job cannot start**, for example because your main checkout has uncommitted changes on another branch.
+
+### Usage limits for a loop
+
+Before each job, `/gaia-next` checks your 5-hour and 7-day [usage](/workflow/statusline/#usage-limits). At 90% of either, it takes no new job, so the loop stops between jobs instead of in the middle of one. A session with no usage figures of its own, such as `claude -p`, never pauses.
+
+An unattended run pauses on its own. With you there, Claude asks first. A paused `/loop` starts again a couple of minutes after the limit resets, as long as the session stays open.
+
+To change a limit, set its field to a whole number from 1 to 100. It applies whether the switch is on or off.
 
 ```
 f=.gaia/local/protected/autonomy.json && mkdir -p .gaia/local/protected && { [ -f "$f" ] || echo '{}' > "$f"; } && jq '.usage_line_five_hour = 80' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 ```
 
-## What an unattended run does
+### Sessions that are always unattended
 
-- **Takes the recommended answer.** When Claude would ask you a question with exactly one recommended option, GAIA picks that option and Claude carries on.
-- **Parks instead of guessing.** A question with no recommended option or several, and a question on a short list GAIA keeps for humans only both park the run. So does an [audit](/workflow/code-audit-team/) that does not clear the pull request. So does a recommended merge while `may_merge` is `false`.
-- **Leaves GAIA's own rules alone.** A change to a file that governs the harness (settings, hooks, rules, agents, skills, commands, the audit's own prompts and scripts, every file those run, your git hooks in `.githooks/`, `CLAUDE.md`) parks the run, so an unattended run cannot loosen its own guards. GAIA judges what a call changed, not how it was written. An Edit or Write to such a file is turned back before it happens. A change made any other way, such as a shell command, is restored after the call, and the refusal names where git keeps the changed content and the command that reapplies it.
-- **Stops without `jq`.** While the switch file exists and `jq` is missing, GAIA cannot read the switch, so it refuses every call but a read and the run stops. Install `jq`, or remove the switch file, before the next run.
+Outside an interactive terminal session, `/gaia-next` runs unattended even with the switch off. That includes `claude -p`, scheduled runs, the desktop app, and IDE extensions.
 
-To park, Claude saves its place, pushes the branch, and comments on the pull request, if there is one, with what is waiting and how to resume. Then it stops. What you do next depends on why it parked:
-
-| Parked on | What you do |
-|---|---|
-| A question | Answer it in an interactive Claude Code session on that branch. |
-| An audit that did not clear | Ask Claude to fix what the pull request comment says stopped it and run the audit on that pull request again. If it stopped on a finding you judge to be by design, [accept the finding](/workflow/code-audit-team/#accepting-a-parked-finding) yourself, then ask Claude to rerun the audit. |
-| A merge waiting for you | Review the pull request and merge it. GAIA turned the merge back because `may_merge` is `false`, and it did not check the audit. |
-
-On `main`, or with no branch checked out, Claude saves its place without a push or a comment, and your next `/gaia-next` in an interactive session offers that run before any other work, the park on `main` first. While a run is parked in one of those places, a second run there cannot park a question or a change to GAIA's own rules. It leaves that step undone, ends the run, and says what is waiting in its final message.
-
-## The decision log
-
-Every answer GAIA took for you and every merge it allowed goes into a log first, in `.gaia/local/protected/autonomy-log.jsonl`. GAIA also logs each change to its own rules that it restored and each commit of one that it held. Claude cannot edit the log. Each entry has the time, session, branch, and the question header and option taken.
-
-GAIA clears a branch's entries from the log once the branch is gone and the entries are more than a week old.
-
-## Merging
-
-With `may_merge` set to `false`, GAIA turns back every `gh pr merge`, and the run parks so you can merge. With `true`, the usual [audit gate](/reference/gates/#merge-without-the-audit) decides, as it does when you are there. The merge goes through only once the audit has cleared the pull request's latest commit, and GAIA logs it.
-
-## Run it in a loop
-
-`/gaia-next` runs one GAIA job and ends. GAIA ships a `.claude/loop.md` that tells a bare `/loop` (or `/loop` with only an interval) to run it, so one `/loop` drives GAIA from job to job. Each run takes the first of these that exists:
-
-1. A run that [parked on `main`](#what-an-unattended-run-does), which it resumes with you. Only an interactive terminal `claude` session with the switch off takes it.
-2. An open pull request you authored whose branch exists in this clone, which it tends by fixing failing checks and acting on review comments, then drives through the merge workflow.
-3. A [`/gaia-debt`](/workflow/debt/#resuming-a-stopped-fix) fix that stopped before its pull request opened, continued on its branch.
-4. The top [tech-debt](/workflow/debt/) issue, the way `/gaia-debt` would pick it.
-
-When none is left that this run may take, it ends the loop. It also ends the loop once your session's context reaches the [red band](/models-and-context/token-efficiency/#context-bands). It then takes no new job, saves its place, and prints a prompt to paste after `/clear`. The prompt starts the loop again in a fresh session, and each job picks up from where it stopped. You can also type `/gaia-next` yourself to run the next job once.
-
-A `/loop` with no interval sets its own pace. It starts the next job a minute after one ends, or five minutes later while a pull request's required checks are still running. It stops instead of waking into the same failure when `/gaia-next` cannot pick or open a job, or when your main checkout is on a `/gaia-debt` fix branch, on a branch with an open pull request, or on another branch with uncommitted changes.
-
-Before each job, `/gaia-next` also checks your session's 5-hour and 7-day usage against their [lines](#the-fields). When either is at or past its line, it takes no new job, so the loop stops between jobs instead of in the middle of one. An unattended run pauses on its own. With you there, Claude asks first and recommends the pause. A paused `/loop` starts again on its own a couple of minutes after that limit resets, as long as the session stays open. A single `/gaia-next` says when the limit resets and ends. A session with no usage figures of its own, such as a `claude -p` run, never pauses.
-
-With the switch off, a `/loop` still stops at each question and waits for your answer, so turn the switch on before you leave a loop running.
-
-`/gaia-next` runs unattended while the switch is on, and in every session other than an interactive terminal `claude` session even with the switch off (a `claude -p` or scheduled run, the desktop app, or an IDE extension). An unattended run skips a few things and says so, one line each:
-
-- Work that is already parked. An interactive run picks it up with you, and it returns to the queue once you settle its question. A new commit on its branch also puts it back. A run parked on `main` waits for an interactive run.
-- A tech-debt issue, or a stopped fix, whose issue text names a file that governs the harness, since the run may not change that file. An interactive run takes it.
-- A tech-debt issue labeled `footprint:unknown`, since its [design pass](/workflow/debt/#what-one-run-does) needs your calls. An interactive run takes it.
-- A pull request or stopped fix that another Claude session already holds, whether or not the switch is on.
-- A pull request this session gave up on, whether or not the switch is on. A job gives up when it can make no progress, such as a check failing for a reason the run cannot fix or a wait on a review. A new commit or new activity on the pull request, such as a comment or review, puts it back in the queue. Another session takes it.
-
-An unattended run reads review comments only from people with write access to the repository. For everyone else, it sees only how many comments each person left.
-
-Start an unattended session in Claude Code's [auto mode](https://code.claude.com/docs/en/permission-modes), so test and lint commands do not stop to ask for permission with nobody there to answer:
-
-```
-claude --permission-mode auto
-```
-
-You run this one yourself because it sets the mode Claude starts in. Auto mode goes back to asking after repeated blocks, which stops the run, so a run that keeps hitting blocks needs you.
-
-The hooks behind this are listed on [Hooks](/reference/hooks/#questions-and-self-governing-files).
+The hooks behind the switch are listed on [Hooks](/reference/hooks/#questions-and-self-governing-files).

@@ -5,10 +5,10 @@ sidebar:
   order: 5
 ---
 
-GAIA records every model call in a local usage ledger (a log file) and shows what your work cost, always in the same form: tokens, dollars, elapsed time, and active time.
+GAIA records every model call in a local usage ledger (a log file) and shows what your work cost in tokens, dollars, elapsed time, and active time.
 
 :::tip[Your data stays on your machine]
-The ledger stays on your machine and is never sent anywhere. Working out the price does not use the network either. It is yours to read and use however you like.
+The ledger is never sent anywhere, and working out the price does not use the network. It is yours to read and use however you like.
 :::
 
 The ledger is `.gaia/local/telemetry/usage.jsonl` in the main checkout. Every worktree writes to the same file, and GAIA never deletes it.
@@ -34,49 +34,47 @@ auth-redesign Cost
 +------------------------------------------------------------+
 ```
 
-Rows are rounded to 0.1M tokens and to the cent, and the Total adds up the rounded rows.
-
 Each row shows two times:
 
-- **Elapsed time** runs from a run's first model call to its last, including pauses while you read, answer, or step away. The Total's includes gaps between runs, so it can be longer than the rows added together.
-- **Active time**, in parentheses, is the part of that span when Claude was working. The Total counts work two rows share only once, so it can be shorter than the rows added together.
+- **Elapsed time** runs from the first model call to the last, including pauses while you read or step away. The Total also includes gaps between runs, so it can exceed the sum of the rows.
+- **Active time**, in parentheses, is the part when Claude was working. The Total counts overlapping work once, so it can be shorter than the rows added together.
 
 ### How active time is counted
 
-- **Your turns** run from your prompt to Claude's last piece of work before your next one, minus time waiting for you to answer a question or approve a plan.
-- **Sub-agents and headless runs** count as one stretch, first piece of work to last.
-- **Overlap**: sessions and sub-agents running at the same time count once.
+- **Your turns** run from your prompt to Claude's last piece of work before your next one, minus time spent waiting for your answer or plan approval.
+- **Sub-agents and headless runs** count from their first piece of work to their last.
+- **Overlapping work** counts once.
 
-Some idle time still counts: a turn left open with no question pending, a long-running tool, your machine sleeping mid-turn, or a question Claude asks in plain text instead of its question prompt.
-
-Spend recorded without activity data has no active time. A row that mixes both reads as a minimum, such as `(6m39s+ active)`. A row with none leaves the parentheses out.
+Some idle time still counts, such as your machine sleeping mid-turn, a long-running tool, or a question Claude asks in plain text instead of its question prompt.
 
 ### Where it prints
 
-- **Every merge Claude runs** prints the pull request's Cost line.
-- **The cost of a piece of work** prints as a box when you ask for one, with a row per workflow it ran, **Execute** for its branches and pull requests, **Other work**, and **Total** ([What an idea cost](#what-an-idea-cost)).
-- **`/gaia-fitness`, `/gaia-cleanse`, `/gaia-codify`, `/gaia-debt`, `/gaia-residue`, `/gaia-forensics`, `/gaia-wiki`, `/update-deps`, and `/update-gaia`** end with a Cost line. `/gaia-wiki`'s includes the wait for its pull request to merge.
+| Where | What it shows |
+|---|---|
+| Every merge Claude runs | The pull request's Cost line |
+| The [audit](/workflow/code-audit-team/)'s pull request comment | The audit's total cost and time |
+| `## Build cost` in the pull request body | What the work on the branch cost, without the audit |
+| The end of a maintenance command | The run's Cost line |
+| When you [ask what a piece of work cost](#what-an-idea-cost) | A box with a row per workflow, **Execute** (branches and pull requests), **Other work**, and **Total** |
 
-A box with only one row that cost anything prints as a single line.
+These commands end with a Cost line: `/gaia-fitness`, `/gaia-cleanse`, `/gaia-codify`, `/gaia-debt`, `/gaia-residue`, `/gaia-forensics`, `/gaia-wiki`, `/update-deps`, and `/update-gaia`. `/gaia-wiki`'s includes the wait for its pull request to merge.
 
-### Notes under the figures
+### When a figure is incomplete
 
-A `Note:` line under the figures tells you when a figure is not the full picture:
+GAIA never makes a figure up. It marks what it does not know:
 
-- Usage was still being saved when it was read, so the figures may be low (the note names the command that shows the final numbers).
-- A model has no price, so the cost is a minimum, and that row reads `at least $X.XX`.
-- A run recovered after an interruption counts only one session.
-- Some spend has no activity data, so an active time marked `+` is a minimum.
+| You see | Why |
+|---|---|
+| `at least $3.41` | A model has no price, so the cost is a minimum. |
+| `(6m39s+ active)` | Some spend has no activity data, so the active time is a minimum. |
+| No active time | None of the spend has activity data. |
+| `cost unavailable` | The price table cannot be read. |
 
-A merge's Cost line shows these as lines starting with `!` instead.
-
-The [audit](/workflow/code-audit-team/) runs each of its steps as its own session. Its pull request comment closes with the audit's total cost and time. The cost reads `at least` when part of it could not be priced. The pull request body's `## Build cost` line gives what the work on the branch cost without the audit, and opens with "At least" when that figure is known to be low.
-
-A model with no price adds nothing to the dollars, so the figure is marked as a minimum, even at $0.00. When the price table cannot be read, the price reads `cost unavailable`. A figure is never made up.
+A `Note:` line under the figures explains the gap. It also tells you when usage was still being saved, with the command that shows the final numbers, or when a recovered run counts only one session. On a merge's Cost line, these notes start with `!` instead.
 
 ## What an idea cost
 
-Ask Claude what one piece of work cost, from its first research to its merge, across every session, including ones resumed after `/clear`. You can ask about an issue (`#142`), a pull request, or a research topic:
+Ask Claude what one piece of work cost, from its first research to its merge. The answer covers every session, including ones resumed after `/clear`. You can ask about an issue, a pull request, or a research topic:
 
 ```text
 What did issue #142 cost, from first research to merge?
@@ -86,7 +84,7 @@ What did issue #142 cost, from first research to merge?
 Show the total cost of the research on <topic> as a box.
 ```
 
-A branch's cost is counted toward its piece of work automatically when the branch name includes it (`debt/142-...`, `fix/142-...`). Otherwise ask Claude to link it once:
+GAIA counts a branch toward an issue when the number starts the branch name after the type, such as `fix/142-...` or `debt/142-...`. Otherwise, ask Claude to link it once:
 
 ```text
 Count the cost of branch <branch> toward the research on <topic>.
@@ -96,18 +94,25 @@ Costs from before the ledger's first entry are not recorded.
 
 ## Prices
 
-Prices come from the rate table that ships with GAIA, `.gaia/scripts/token-rates.json`, which covers current Claude models. New versions arrive through `/update-gaia`. Prices are applied each time figures are shown, not stored, so a corrected rate changes every past figure the next time you look.
+Prices come from `.gaia/scripts/token-rates.json`, which ships with GAIA and covers current Claude models. `/update-gaia` brings new versions.
 
-To set your own prices, or add a model the table does not have, ask Claude to write a price override for you:
+GAIA applies prices each time it shows figures, so a corrected rate changes every past figure the next time you look.
+
+### Set your own prices
+
+To change a price, or add a model the table does not have, ask:
 
 ```text
 Use my own token prices: <model id> at $<input> per million input tokens and $<output> per million output tokens.
 ```
 
-Claude writes them to `.gaia/local/telemetry/token-rates.override.json` in the main checkout. The file looks like this:
+Claude writes them to `.gaia/local/telemetry/token-rates.override.json` in the main checkout:
 
 ```json
 { "models": { "claude-opus-5-5": [ { "input": 4, "output": 20, "cache_read_multiplier": 0.05 } ] } }
 ```
 
-Prices are dollars per million input and output tokens. Each model you list replaces its whole shipped entry, and the rest keep theirs. `cache_read_multiplier` is the price of a cache read as a share of the input price. Without it, GAIA uses 0.1. An invalid file is ignored, and each cost readout says so. GAIA never deletes it.
+- **`input` and `output`** are dollars per million tokens.
+- **`cache_read_multiplier`** is the price of a cache read as a share of the input price. Without it, GAIA uses 0.1.
+
+Each model you list replaces its whole shipped entry, and the rest keep theirs. GAIA ignores an invalid file, says so at each cost readout, and never deletes it.

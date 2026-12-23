@@ -11,15 +11,15 @@ Files and folders under `app/components`, `app/pages`, and `app/hooks` are kebab
 
 ## New Component
 
-It first checks whether [shadcn/ui](https://ui.shadcn.com/) already offers the component (a dialog, tabs, a popover). If it does, it adds it as `app/components/ui/<name>.tsx`, which GAIA never edits. Otherwise it creates `app/components/<name>/index.tsx` and `tests/index.stories.tsx`, with a starter test attached to a story.
+If [shadcn/ui](https://ui.shadcn.com/) already offers the component, such as a dialog or tabs, the skill adds it as `app/components/ui/<name>.tsx`. That folder holds only shadcn/ui files.
+
+Otherwise it creates `app/components/<name>/index.tsx` and `tests/index.stories.tsx`, with a starter test attached to a story.
 
 **Confirms:** name (kebab-case or PascalCase; the folder uses the kebab-case form), parent folder (default `app/components/`), and props.
 
 **Triggers** when you ask to create a component, scaffold a card, make a button, or add a new component.
 
 **Example phrasing:** "create a price-card component", "scaffold a user-avatar with a name and url prop".
-
-A component cannot be created inside `app/components/ui`, which holds only shadcn/ui files.
 
 ## New Hook
 
@@ -33,17 +33,7 @@ Creates a custom React hook, `app/hooks/use-<name>.ts` (named export `useName`),
 
 ## New Route
 
-Creates a route file, `app/routes/<group>.<name>.tsx`, and its page, `app/pages/<name>/page.tsx`, with `tests/page.stories.tsx`. The story's starter test checks for one top-level heading and one main landmark, plus the loaded data for a connected route and the submitted data for a form. The route file stays small; the UI lives in the page.
-
-When you connect it to a service, it writes everything from loading the data to showing it on the page. Ask for the data to load in one of three ways:
-
-| Ask for the data to load | What it writes |
-|---|---|
-| on the server | a server `loader` the page reads with `useLoaderData` |
-| in the browser | a `clientLoader` and a `HydrateFallback`, the [skeleton](/skills/code/#skeleton-loaders) shown on the first visit until the data arrives |
-| through TanStack Query | a `clientLoader` that loads the data into the [TanStack Query](https://tanstack.com/query/latest) cache, a `HydrateFallback`, and a page that reads it with `useSuspenseQuery` (needs Query installed) |
-
-Ask for a list page (`<group>.<name>.tsx`) or a detail page (`<group>.<name>_.$id.tsx`, which takes an id from the URL). The page story gets its data from [MSW](https://mswjs.io/) mocks. When the route has a skeleton, a story test compares its layout with the page's data, which is the whole field list on a detail page and one row on a list page. To preview the files without writing them, ask Claude to show them first.
+Creates a small route file, `app/routes/<group>.<name>.tsx`, and its page, `app/pages/<name>/page.tsx`, with `tests/page.stories.tsx`. The story's starter test checks for one top-level heading and one main landmark.
 
 **Confirms:** name (kebab-case), group (`_public` or `_session`), how the page loads its data, and whether it needs an action. Translations are added automatically when your project has i18n.
 
@@ -51,11 +41,33 @@ Ask for a list page (`<group>.<name>.tsx`) or a detail page (`<group>.<name>_.$i
 
 **Example phrasing:** "add a /pricing page in _public", "scaffold a projects list page in _session backed by the projects service".
 
-A route not connected to a service can still get a `loader` for the page title and meta tags, and an empty `action`. On a connected route, an action is a create for a list page or an update for a detail page, checked against the service's input schema.
+To preview the files without writing them, ask Claude to show them first.
+
+### Connecting a service
+
+When you connect the route to a service, the skill writes everything from loading the data to showing it on the page. Ask for one of two page types:
+
+- **A list page**, `<group>.<name>.tsx`. Its action creates an item.
+- **A detail page**, `<group>.<name>_.$id.tsx`, which takes an id from the URL. Its action updates the item.
+
+Actions are checked against the service's input schema. The page story gets its data from [MSW](https://mswjs.io/) mocks.
+
+### How the data loads
+
+| Ask for the data to load | What it writes |
+|---|---|
+| on the server | A server `loader` the page reads with `useLoaderData` |
+| in the browser | A `clientLoader` and a [skeleton](/skills/code/#skeleton-loaders) shown on the first visit until the data arrives |
+| through TanStack Query | A `clientLoader` that fills the [TanStack Query](https://tanstack.com/query/latest) cache, a skeleton, and a page that reads it with `useSuspenseQuery` (needs Query installed) |
 
 ## New Service
 
-Creates an API service in your API's folder under `app/services/`, which [`/gaia-init`](/getting-started/gaia-init/) names after your project. It writes [Ky](https://github.com/sindresorhus/ky) request functions that check responses against [Zod](https://zod.dev/) schemas, plus the schemas, URL constants, and types, and optionally MSW mocks under `test/mocks/<name>/`, registered so the mocked endpoint answers right away. With TanStack Query installed and a `get` endpoint, it also writes `queries.ts` with query keys and `queryOptions`.
+Creates an API service in your API's folder under `app/services/`, which [`/gaia-init`](/getting-started/gaia-init/) names after your project. It writes:
+
+- [Ky](https://github.com/sindresorhus/ky) request functions that check responses against [Zod](https://zod.dev/) schemas.
+- The schemas, URL constants, and types.
+- MSW mocks under `test/mocks/<name>/`, if you want them.
+- `queries.ts` with query keys and `queryOptions`, when TanStack Query is installed and there is a `get` endpoint.
 
 **Confirms:** name (kebab-case), endpoints (any of `get`, `post`, `put`, `delete`), the schema as `name:type` pairs, and whether to include mocks.
 
@@ -63,8 +75,10 @@ Creates an API service in your API's folder under `app/services/`, which [`/gaia
 
 **Example phrasing:** "add a projects service with get and post", "wire up CRUD for tasks with mocks".
 
-Fields can be text, numbers, true/false, dates with times, or one of a fixed set of values, and any can be optional: "a tasks service with get and post, where a task has an id, a title, an optional due date, and a status of open or done". To add `queries.ts` to an existing service, ask for its Query options.
+Claude then connects the service to the route and page that use it. For a new page, [New Route](#new-route) writes that part. To add `queries.ts` to an existing service, ask for its Query options.
 
-If your API names its JSON fields in `snake_case`, say so. Claude then sets up the conversion, so your code uses camelCase names.
+### Fields
 
-Claude then connects the service to the route and page that use it. For a new page, [New Route](#new-route) writes that part.
+Fields can be text, numbers, true/false, dates with times, or one of a fixed set of values, and any can be optional. For example, "a tasks service with get and post, where a task has an id, a title, an optional due date, and a status of open or done".
+
+If your API names its JSON fields in `snake_case`, say so. Claude sets up the conversion, so your code uses camelCase names.

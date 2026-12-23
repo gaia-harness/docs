@@ -7,21 +7,21 @@ sidebar:
 
 import { Aside, FileTree } from '@astrojs/starlight/components';
 
-Every task follows one lifecycle, whether a command drives it (`/gaia-debt`, a maintenance command) or you just asked for a fix:
+Every task follows the same steps, whether a command drives it or you just asked for a fix:
 
-1. **Claim** the GitHub issue you're working on, if there is one, so nobody else starts it.
-2. **Name** the branch.
-3. **Isolate** the work in its own git worktree or a feature branch, per your team's policy, so tasks running at the same time never overwrite each other's changes.
-4. **Commit** through the Quality Gate and the commit hooks, and open a **draft** pull request.
-5. **Audit** the pull request with GAIA's [audit](/workflow/code-audit-team/).
-6. **Merge.** Ad-hoc work waits until you ask. [Some commands](#6-merge) merge their own pull request.
-7. **Clean up** the worktree and branch, and pull the latest `main`.
+1. **[Claim](#1-claim)** the GitHub issue, if there is one, so nobody else starts it.
+2. **[Name](#2-name)** the branch.
+3. **[Isolate](#3-isolate)** the work, so tasks running at the same time stay apart.
+4. **[Commit](#4-commit-and-open-the-draft-pull-request)** and open a draft pull request.
+5. **[Audit](#5-audit)** the pull request.
+6. **[Merge](#6-merge)**, when you ask or when the command does it.
+7. **[Clean up](#7-clean-up)** the worktree and branch.
 
 Every task gets a draft pull request, even when you did not ask for one. If you say you will review or commit an edit yourself, GAIA leaves it uncommitted on your current branch and none of these steps apply.
 
 ## Who does what
 
-When a task is big enough to hand off, GAIA splits it across sub-agents: separate Claude instances, each with a fresh context, that report back to your session. Each gets one role:
+When a task is big enough to hand off, GAIA splits it across sub-agents. These are separate Claude instances, each with a fresh context, that report back to your session. Each gets one role:
 
 | Role | Who | What it does |
 |---|---|---|
@@ -30,27 +30,24 @@ When a task is big enough to hand off, GAIA splits it across sub-agents: separat
 | Executor | A sub-agent | Edits files, and nothing else. |
 | Verifier | A check after the executors | Compares the changes with the plan before anything is committed. |
 
-Sub-agents that share your working tree never commit, push, or create branches, and GAIA [turns back their git that changes state](/reference/gates/#sub-agents-running-git-that-changes-state). A sub-agent in its own isolated worktree may commit and push there. Otherwise your session does that, and runs the [Quality Gate](/workflow/code-audit-team/#quality-gate) once per commit, after the verifier passes.
-
 **Why:**
 
-- Wide reading happens in the advisors, so your session's context holds the decision instead of the search.
-- Executors share one working copy, so one executor's git command could discard another's unsaved edits.
-- One gate per commit avoids paying for a slow check several times on half-finished work.
+- Advisors do the wide reading, so your session's context holds the decision instead of the search.
+- Executors share one working copy, so one executor's git command could discard another's edits. GAIA [turns back git that changes state](/reference/gates/#sub-agents-running-git-that-changes-state) from a sub-agent there, and your session commits.
+- One [Quality Gate](/workflow/code-audit-team/#quality-gate) per commit avoids repeating slow checks on half-finished work.
 
-Some work never leaves your session at all. See [How GAIA picks a model](/models-and-context/model-choice/#how-gaia-picks-a-model). A command with its own steps follows them where they differ: the [audit](/workflow/code-audit-team/) commits its own fixes.
+Smaller work stays in your session. See [How GAIA picks a model](/models-and-context/model-choice/#how-gaia-picks-a-model).
 
 ## 1. Claim
 
-Work with no issue behind it, such as a quick fix you asked for, skips this step.
+If the work has a GitHub issue, GAIA checks its labels first.
 
-GAIA reads the issue's labels first. If it is labeled `in-progress`, it's already being worked on, so GAIA tells you and doesn't start. Otherwise it adds the `in-progress` label.
+- **Already labeled `in-progress`:** GAIA tells you and doesn't start.
+- **Free:** GAIA adds the `in-progress` label, and removes it when the pull request merges or the work is dropped.
 
-GAIA removes the `in-progress` label when it merges the pull request, or when the work is dropped.
+This keeps two people or agents from doing the same work twice. See the [gate reference](/reference/gates/#issue-claim).
 
-**Why:** two agents or people starting the same issue do the work twice, and the two versions conflict at merge. See the [gate reference](/reference/gates/#issue-claim).
-
-For a `tech-debt` issue, GAIA suggests [`/gaia-debt <n>`](/workflow/debt/) instead, because it also re-checks the issue against your code, sets aside security issues, and settles the design first. If you go ahead here anyway, GAIA claims it like any other issue.
+For a `tech-debt` issue, GAIA suggests [`/gaia-debt <n>`](/workflow/debt/) instead, because it also re-checks the issue against your code and settles the design first.
 
 ## 2. Name
 
@@ -64,19 +61,17 @@ GAIA generates every branch name, in the form `<kind>/<rest>`:
 
 `<type>` is the [Conventional Commits](https://www.conventionalcommits.org/) type (`feat`, `fix`, `chore`, and the rest), the same one the pull request title uses. See [Git hooks and conventions](/workflow/git-conventions/).
 
-**Why:** GAIA reads branch names back to find its own work, so a resumed task or `/gaia-debt` knows which issue a branch belongs to.
+GAIA reads branch names back to find its own work, so a resumed task knows which issue its branch belongs to.
 
 ## 3. Isolate
 
 ### Why GAIA works in worktrees
 
-A [git worktree](https://git-scm.com/docs/git-worktree) is a second working copy of the same repository, in its own folder and on its own branch. By default, GAIA gives every task its own worktree (see [Isolation policy](#isolation-policy)), so:
+A [git worktree](https://git-scm.com/docs/git-worktree) is a second working copy of the same repository, in its own folder and on its own branch. By default, GAIA gives every task its own, so:
 
-- **Tasks run side by side.** A feature, a bug fix, and a dependency update can each run in their own session at once, without overwriting each other's changes.
-- **No stashing or branch switching.** Starting a task in the main checkout means stashing changes or switching branches, which is how work gets lost or lands on the wrong branch. A worktree needs neither.
-- **Each worktree sets itself up**, installing dependencies and taking its own ports, so Claude can run the app and tests there right away. See [Worktrees provision themselves](#worktrees-provision-themselves).
-
-[Maintenance commands](/maintenance/#how-maintenance-commands-run) start from the main checkout and isolate their own work.
+- **Tasks run side by side.** A feature, a bug fix, and a dependency update can each run in their own session at once.
+- **No stashing or branch switching**, which is how work gets lost or lands on the wrong branch.
+- **Claude can run the app and tests right away**, because each worktree [sets itself up](#worktrees-provision-themselves).
 
 ### Isolation policy
 
@@ -88,25 +83,22 @@ Your team's policy is `isolation_policy` in `.gaia/project.json`:
 | `prefer-worktree` | GAIA suggests a worktree, and you can choose a branch instead. |
 | `prefer-branch` | GAIA suggests a feature branch in your checkout, and you can choose a worktree instead. |
 
-A repo admin changes it with `/setup-gaia --reconfigure`. Saying "in a worktree" or "on a branch" in your request answers the question up front, though under `always-worktree` a request for a branch still gets a worktree.
+A repo admin changes it with `/setup-gaia --reconfigure`. To skip the question, say "in a worktree" or "on a branch" in your request. Under `always-worktree`, you get a worktree either way.
 
-<Aside type="note" title="Already on a feature branch? New work gets a worktree">
-GAIA offers the worktree-or-branch choice only when the main checkout is on `main`. If it is on another branch, that branch already holds other work, so a new task always gets its own worktree to keep the two apart.
-</Aside>
-
-<Aside type="caution">
-If the main checkout already has uncommitted changes for the task, GAIA copies them into the new worktree so the task starts with them. The main checkout keeps its copy too.
+<Aside type="note" title="When the main checkout is busy">
+- If it is on another branch, a new task always gets its own worktree, to keep the two apart.
+- If it has uncommitted changes for the task, GAIA copies them into the new worktree. The main checkout keeps its copy too.
 </Aside>
 
 ### Worktrees provision themselves
 
-GAIA uses Claude Code's built-in worktrees under `.claude/worktrees/`. When a session enters one, GAIA names its branch and sets it up:
+Worktrees live under `.claude/worktrees/`. When a session enters one, GAIA names its branch and sets it up:
 
-- **Shared state is linked, not copied.** GAIA's machine-local state (`.gaia/local`), the [Notebook](/workflow/notebook/), and your `.env` files are linked from the main checkout. Nothing is lost when the worktree is removed, and your secrets stay in one file.
-- **No permission prompts on GAIA's own state.** When git ignores your main checkout's `.claude/settings.local.json`, GAIA adds permission rules there for the linked `.gaia/local` and Notebook folders, keeping whatever rules the file already has, so Claude works with them in a worktree without asking you. GAIA's [guards on protected files](/reference/gates/#secrets-and-protected-files) still apply.
-- **Dependencies install in the background**, along with React Router's [route types](https://reactrouter.com/explanation/type-safety), so the session does not wait.
+- **Shared state is linked, not copied.** GAIA's local state, the [Notebook](/workflow/notebook/), and your `.env` files stay in the main checkout, so nothing is lost when the worktree is removed.
+- **No permission prompts for GAIA's own state.** When git ignores your `.claude/settings.local.json`, GAIA adds the permission rules there and keeps yours.
+- **Dependencies install in the background**, so the session does not wait.
 - **Each checkout has its own ports.** See [Ports per worktree](#ports-per-worktree).
-- **Edits stay in the right copy.** If Claude aims an edit at the main checkout from inside a worktree, GAIA sends it back and Claude redoes it in the worktree ([why](/reference/gates/#worktree-path-mismatch)).
+- **Edits stay in the right copy.** If Claude aims an edit at the main checkout by mistake, GAIA sends it back and Claude [redoes it in the worktree](/reference/gates/#worktree-path-mismatch).
 
 In the rare case a worktree's links break, ask Claude:
 
@@ -140,27 +132,38 @@ What a worktree holds, next to the main checkout:
 
 ### Ports per worktree
 
-Every worktree gets its own ports for the app's dev server, [Storybook](https://storybook.js.org/), and [Playwright](https://playwright.dev/), so the app can run in several worktrees at once.
+Every worktree gets its own ports for the dev server, [Storybook](https://storybook.js.org/), and [Playwright](https://playwright.dev/), so the app can run in several at once.
 
-- **The main checkout keeps the defaults:** 5173 (dev server) and 6006 (Storybook).
-- **Each worktree gets a numbered slot**, the lowest one free, and keeps it. Its ports are the defaults plus the slot number: slot 1 is 5174 and 6007. Slots cover the web app only, and are shared across all your GAIA projects on this machine.
-- **`pnpm dev`, `pnpm storybook`, and `pnpm pw` use the worktree's ports automatically.** To see them, ask Claude: `Which ports does this worktree use?`
-- **A taken port stops the server instead of switching it**, so you never test another checkout's server by mistake. Start Storybook with `pnpm storybook`, not `storybook dev`, which skips this check.
-- **Orphaned servers are stopped for you.** At session start, GAIA stops any server whose Claude session has ended or whose worktree was removed. A server you started yourself is never stopped automatically.
+| Checkout | Dev server | Storybook |
+|---|---|---|
+| Main | 5173 | 6006 |
+| First worktree | 5174 | 6007 |
+| Second worktree | 5175 | 6008 |
+
+A worktree takes the lowest free number and keeps it. Numbers are shared across all your GAIA projects on this machine, and cover the web app only.
+
+- **`pnpm dev`, `pnpm storybook`, and `pnpm pw` use the right ports.** To see them, ask Claude `Which ports does this worktree use?`
+- **A taken port stops the server instead of switching it**, so you never test another checkout by mistake. `storybook dev` skips this check, so use `pnpm storybook`.
+- **Leftover servers are stopped for you** at session start. GAIA never stops a server you started yourself.
 
 ## 4. Commit and open the draft pull request
 
-Every commit passes the commit hooks, and one that touches source or build configuration also passes the [Quality Gate](/workflow/code-audit-team/#quality-gate). The pull request opens as a draft with a Conventional Commits title. `Closes #<n>` goes at the end of the pull request body's `## Summary`, one line per issue, never in a commit message, because a squash merge copies commit messages into the final commit and GitHub would close the issue from there.
+Every commit passes the [commit hooks](/workflow/git-conventions/#native-git-hooks). One that touches source or build configuration also passes the [Quality Gate](/workflow/code-audit-team/#quality-gate).
 
-<Aside type="note" title="Why draft?">
-A draft tells reviewers the pull request is still in progress. GAIA marks it ready for review once the audit passes. See the [gate reference](/reference/gates/#draft-pull-requests).
-</Aside>
+The pull request opens as a [draft](/reference/gates/#draft-pull-requests), which tells reviewers it is still in progress. GAIA marks it ready for review once the audit passes.
+
+`Closes #<n>` goes in the pull request body, at the end of `## Summary`, and never in a commit message.
 
 ## 5. Audit
 
-GAIA audits every pull request before merge, including small one-off changes. First it runs the [worthiness step](/workflow/testing/#the-worthiness-step) on tests that need it. GAIA then has Claude review its own branch the way the audit will and fix what it finds. Then one audit reviews the pull request, fixes the Critical and Major findings the review raises and the Minor ones on lines the pull request wrote, runs the gates, waits for CI, and either clears the pull request or parks it with the reason. A clean audit marks the draft ready for review. When the change touches paths flagged for a closer look, the review left a serious finding unfixed, or it raised a security finding, GAIA offers a specialist audit, which adds the [PR review](/workflow/code-audit-team/#the-pr-review) of the whole pull request unless it takes the [light review](/workflow/code-audit-team/#light-review). See [the audit](/workflow/code-audit-team/).
+GAIA audits every pull request before merge, including small ones:
 
-For ad-hoc work you did not ask to merge, GAIA stops here and reports the pull request as ready to merge, unless it has [findings to offer you first](#fix-these-first) or [findings that wait for you](#findings-that-wait-for-you).
+1. The [worthiness step](/workflow/testing/#the-worthiness-step) judges the tests that need it.
+2. Claude reviews its own branch and fixes what it finds.
+3. The [audit](/workflow/code-audit-team/) reviews the pull request, fixes what it can, and either clears it or parks it with the reason.
+4. For a riskier change, GAIA offers a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit).
+
+If you did not ask to merge, GAIA stops here and reports the pull request as ready, unless it has [findings to offer you first](#fix-these-first) or [findings that wait for you](#findings-that-wait-for-you).
 
 ## 6. Merge
 
@@ -173,41 +176,48 @@ Who decides when to merge depends on what started the work:
 | [`/gaia-residue`](/maintenance/residue/), [`/gaia-codify`](/maintenance/codify/), [`/gaia-fitness`](/maintenance/fitness/) | The command asks first, and you can leave the pull request open. |
 | [`/update-gaia`](/maintenance/update-gaia/) | It opens a draft pull request and stops. You merge it when you are ready. |
 
-GAIA squash-merges through GitHub's auto-merge, which completes once the required checks pass. With auto-merge off (see [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only)), GAIA waits for the required checks itself, then merges. Either way it stops as soon as a check fails or the pull request has a conflict, and cleans up only after the merge lands.
+GAIA squash-merges once the required checks pass. It stops if a check fails or the pull request has a conflict.
 
 ### Fix these first
 
-When a clean audit leaves findings that only another audit run would settle, GAIA asks before merging, even if you did not ask to merge:
+Sometimes a clean audit leaves findings that only another audit run would settle. GAIA then asks before merging, even if you did not ask to merge:
 
-- **Merge it** merges now and leaves those findings to [`/gaia-residue`](/maintenance/residue/). It is recommended when nothing waits for your decision and none of them is Critical or Major.
-- **Hold** leaves the pull request open. It is recommended while a finding waits for [your decision](#findings-that-wait-for-you), unless **Fix these first** is.
-- **Fix these first** fixes them on this pull request and runs the audit once more. It is recommended when one of them is Critical or Major. The option shows what the last audit cost and how long it took, as an estimate.
+| Option | What it does | Recommended when |
+|---|---|---|
+| **Merge it** | Merges now and leaves the findings to [`/gaia-residue`](/maintenance/residue/). | Nothing waits for you, and no finding is Critical or Major. |
+| **Hold** | Leaves the pull request open. | A finding waits for [your decision](#findings-that-wait-for-you), and none is Critical or Major. |
+| **Fix these first** | Fixes them here and runs the audit once more. It shows the last audit's cost and time as an estimate. | A finding is Critical or Major. |
 
-A test verdict the audit recorded does not bring up this question. It goes to `/gaia-residue`.
-
-`/gaia-codify` and `/gaia-residue` add **Fix these first** to their own merge question. `/gaia-debt`, `/update-deps`, `/gaia-cleanse`, `/gaia-fitness`, and [unattended runs](/workflow/autonomy/) never offer it.
+`/gaia-codify` and `/gaia-residue` add **Fix these first** to their own merge question. The other commands and [unattended runs](/workflow/autonomy/) don't offer it.
 
 ### Findings that wait for you
 
-Some findings need your decision before the merge, such as a [fix or delete verdict](/workflow/testing/#the-worthiness-step) on a test the audit had not judged, or a finding with no usable file or line, which `/gaia-residue` cannot offer later. In an interactive session, GAIA names each one and does not merge the pull request or report it as ready until you answer. The merge questions of `/gaia-codify` and `/gaia-residue` recommend **Leave open** until then, unless **Fix these first** is recommended. With nobody there to answer, a finding with no usable file or line parks the pull request.
+GAIA names these findings and does not merge until you answer:
+
+- A [fix or delete verdict](/workflow/testing/#the-worthiness-step) on a test the audit had not judged.
+- A finding with no usable file or line, which `/gaia-residue` could not offer you later. In an unattended run, this parks the pull request.
 
 ## 7. Clean up
 
-After the merge, GAIA removes the worktree (or switches off the feature branch), deletes the local branch and its stash entries, and pulls `main`. It reinstalls dependencies when the lockfile is newer than your last install. If your main checkout is on another branch, GAIA skips the pull and the install and gives you the steps for later.
+After GitHub confirms the merge, GAIA removes the worktree or switches off the feature branch, deletes the local branch and its stash entries, and pulls `main`. It reinstalls dependencies when the lockfile changed. If your main checkout is on another branch, GAIA skips the pull and gives you the steps for later.
 
-GAIA first confirms on GitHub that the pull request merged. It then stops, and leaves the branch and worktree in place, if the branch holds a commit the pull request did not merge, the worktree holds uncommitted or untracked files, or your main checkout is on that branch with uncommitted changes to tracked files. Claude tells you what is left and how to keep or discard it. Cleanup never forces a pull and never stashes.
+### When something is left
 
-At every session start, GAIA lists the kept worktrees that no Claude session is using, each with its next step. Claude removes one only when you name it.
+GAIA leaves the branch and worktree in place when removing them would lose work:
+
+- The branch has a commit the pull request did not merge.
+- The worktree has uncommitted or untracked files.
+- Your main checkout is on that branch with uncommitted changes.
+
+Claude tells you what is left and how to keep or discard it. Each new session lists worktrees that nobody is using, and Claude removes one only when you name it.
 
 ## Resuming long work
 
-Work that spans sessions resumes from a small saved state, a `STATE.md` under `.gaia/local/runs/`. A resumed session reads that state and the files it lists, and nothing else.
-
 When the context reaches GAIA's [red band](/models-and-context/token-efficiency/#context-bands), GAIA finishes the current step, saves your place, and asks:
 
-- **Continue here**: keep working until the next band.
-- **Clear and resume**: GAIA prints a continuation prompt. Run `/clear` and paste it.
+- **Continue here** keeps working until the next band.
+- **Clear and resume** prints a continuation prompt. Run `/clear` and paste it.
 
-In a [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) loop, **Continue here** finishes the current job and then hands off instead of taking a new one, and **Clear and resume** ends the loop and prints a prompt that starts it again.
+The new session reads only the saved state and the files it lists. You can also ask for a continuation prompt at any time.
 
-You can also ask for a continuation prompt at any time.
+In a [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) loop, **Continue here** finishes the current job and then hands off, and **Clear and resume** prints a prompt that starts the loop again.

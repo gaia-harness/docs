@@ -7,27 +7,27 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-`/gaia-init` runs automatically during `npx create-gaia`. It asks a few questions about your project, sets it up to match, and checks that it compiles, lints, and tests cleanly. Then it continues straight into [`/setup-gaia`](/getting-started/setup-gaia/) in the same Claude session, which connects the project to GitHub and finishes onboarding.
+`/gaia-init` runs automatically during `npx create-gaia`. It asks a few questions about your project, sets it up to match, and checks that everything passes. Then it continues straight into [`/setup-gaia`](/getting-started/setup-gaia/), which connects the project to GitHub.
 
-`/gaia-init` runs only at the root of a project created by `npx create-gaia`, and stops with a message anywhere else.
+It runs only at the root of a project created by `npx create-gaia`.
 
 ## The flow
 
 First, init asks how you want to answer:
 
 - **Interactive** (recommended): GAIA asks each question and waits for your answer.
-- **Automatic**: GAIA picks the recommended answer for every one of init's questions, shows you what it chose, and carries on. `/setup-gaia` still asks its own, such as how to connect GitHub. You can change any setting afterward.
+- **Automatic**: GAIA picks the recommended answers and shows you what it chose. `/setup-gaia` still asks its own questions. You can change any setting afterward.
 
 ### 1. Dependencies
 
-1. Installs [pnpm](https://pnpm.io/) if it is missing, or updates it after you confirm if it is older than GAIA needs. If the install hits a problem, init shows the fix. See [pnpm](/reference/tools/#pnpm) for the details.
+1. Installs [pnpm](/reference/tools/#pnpm) if it is missing. If yours is too old, init asks before updating it.
 2. Runs `pnpm install`.
 3. Installs [Chromium](https://www.chromium.org/), the browser GAIA's tests run in.
-4. Installs the [React Doctor](https://github.com/millionco/react-doctor) skill. If this fails, init carries on and `/setup-gaia` tries again.
+4. Installs the [React Doctor](https://github.com/millionco/react-doctor) skill.
 
-If the package or Chromium install fails, init stops and shows the error. See [Resuming after a failure](#resuming-after-a-failure). On Linux, if Chromium fails to start because system libraries are missing, Claude gives you `! pnpm -C apps/web exec playwright install-deps chromium` to type in the prompt, since it asks for your `sudo` password.
+If the package or Chromium install fails, init stops and shows the error. See [Resuming after a failure](#resuming-after-a-failure). On Linux, Chromium may need system libraries. Claude then gives you a command to type in the prompt, since it asks for your `sudo` password.
 
-Init does not update your dependencies. The project starts on the exact versions GAIA's own tests ran against. When packages fall behind, the statusline suggests [`/update-deps`](/maintenance/update-deps/).
+The project starts on the exact versions GAIA's own tests ran against. When packages fall behind, the statusline suggests [`/update-deps`](/maintenance/update-deps/).
 
 ### 2. Questions about your project
 
@@ -40,12 +40,14 @@ Most questions are menus with the recommended option first. You type the list of
 - **[TanStack Query](https://tanstack.com/query/latest).** Off by default, since route loaders handle data. Choose **Yes** to install and set it up.
 
 <Aside type="caution">
-Choosing to remove i18n now is hard to undo. Choose it only if you are certain the app will only ever use one language. Keeping it set up lets you add languages later with no rework.
+Choosing to remove i18n now is hard to undo. Choose it only if the app will only ever use one language.
 </Aside>
 
 Init then sets up the project to match your answers, renames the sample service folder to `apps/web/app/services/<your-project>/`, and adds the [statusline](/workflow/statusline/).
 
-You can change your answers later by asking Claude:
+#### Changing your answers later
+
+Ask Claude:
 
 ```text
 Add <language> to the app.
@@ -68,13 +70,18 @@ Init runs the typecheck, lint, unit tests, and build, and Claude fixes anything 
 Init applies GAIA's two team defaults to `.gaia/project.json`:
 
 - **Git isolation policy**: always use worktrees, so tasks run side by side without touching each other. See [Work lifecycle](/workflow/work-lifecycle/).
-- **Sandbox**: opt-in. Claude Code's sandbox limits what shell commands can reach, but it blocks `gh` and git over HTTPS until you allow each one. Turn it on if you want the extra safety. See [Sandbox decision](/getting-started/setup-gaia/#sandbox-decision).
+- **Sandbox**: opt-in. See [Sandbox decision](/getting-started/setup-gaia/#sandbox-decision).
 
 You can change either later with `/setup-gaia --reconfigure`.
 
 ### 5. Continue into /setup-gaia
 
-Init creates `apps/web/.env` from `apps/web/.env.example`, then runs the full [Quality Gate](/reference/gates/#quality-gate), end-to-end tests and dev server check included. This is the same check every later change must pass, and it is why init takes a few minutes. If a step fails, init stops before committing and says what blocks it. Once the gate passes, init commits its changes. Then Claude automatically runs [`/setup-gaia`](/getting-started/setup-gaia/).
+1. Creates `apps/web/.env` from `apps/web/.env.example`.
+2. Runs the full [Quality Gate](/reference/gates/#quality-gate), the same check every later change must pass. This is why init takes a few minutes.
+3. Commits its changes once the gate passes.
+4. Runs [`/setup-gaia`](/getting-started/setup-gaia/).
+
+If a step fails, init stops before committing and says what blocks it.
 
 ## Resuming after a failure
 

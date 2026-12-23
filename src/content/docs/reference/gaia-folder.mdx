@@ -1,217 +1,170 @@
 ---
 title: .gaia folder
-description: What each file and folder in your project's .gaia/ folder is for, whether it is committed, who writes it, and what /update-gaia does with it.
+description: What each file and folder in your project's .gaia/ folder is for, and what /update-gaia does with it.
 sidebar:
   order: 9
 ---
 
-The `.gaia/` folder at the root of your project holds GAIA's own machinery: the `gaia` CLI, the scripts that hooks and commands run, the statusline, and the settings and records your project builds up over time. Its files fall into three groups:
+The `.gaia/` folder at the root of your project holds the scripts, settings, and records GAIA runs on. Its files fall into three groups:
 
-- **Files GAIA ships.** They arrive with each release. [`/update-gaia`](/maintenance/update-gaia/) merges them when you update.
-- **Files your project writes.** Commands create them as you work. They are committed, so the whole team shares them, and `/update-gaia` never merges them.
-- **Machine-local state** under `.gaia/local/`. It is gitignored and stays on your machine.
+| Group | In git | What [`/update-gaia`](/maintenance/update-gaia/) does |
+|---|---|---|
+| [Files GAIA ships](#files-gaia-ships) | Committed | [Merges](/maintenance/update-gaia/#the-three-way-merge) each new version with your changes. |
+| [Files your project writes](#files-your-project-writes) | Committed, so the team shares them | Never merges them. |
+| [Machine-local state](#gaialocal) in `.gaia/local/` | Gitignored | Never touches it. |
 
-You rarely edit anything here by hand. When you want to change a setting, ask Claude, or run the command that owns it.
-
-## At a glance
-
-| Path | What it is | In git | Written by | `/update-gaia` |
-|---|---|---|---|---|
-| `VERSION` | The GAIA version your project is on | Committed | The release, then `/update-gaia` | Rewritten at the end of an update |
-| `VERSION-dev` | The unreleased GAIA build the project was last synced from. Present only after such a sync | Committed | `/update-gaia --local` | Removed by the next release update |
-| `manifest.json` | The list of files GAIA ships, each with its ownership class | Committed | The release, then `/update-gaia` | Replaced with the new release's copy at the end of an update |
-| `LICENSE` | GAIA's license notice for the files it provides | Committed | The release | Merged |
-| `cli/` | The `gaia` CLI and the templates the scaffolders use | Committed | The release | Merged |
-| `scripts/` | Scripts that hooks, commands, and skills run | Committed | The release | Merged |
-| `statusline/` | The statusline scripts | Committed | The release | Merged |
-| `templates/` | Starting files for your README and for the React Doctor skill | Committed | The release | Merged |
-| `migrations/` | Upgrade notes for steps a file merge cannot do | Committed | The release | Merged |
-| `audit/` | The audit's prompts and checklists, and the path classes that decide what it reviews | Committed | The release, then you for the path classes | Merged |
-| `labels.json` | Your repository's GitHub labels | Committed | The release | Merged |
-| `conventional-commits.json` | The allowed commit and pull request title types | Committed | The release | Merged |
-| `setup-features.json` | The list of setup steps `/setup-gaia` owns | Committed | The release | Merged |
-| `toolchain-floors.tsv` | The oldest version of each tool GAIA supports | Committed | The release | Merged |
-| `react-doctor-version` | The [React Doctor](/reference/tools/) version GAIA's scans use | Committed | The release, and `/update-deps` when you accept a newer one | Merged |
-| `autonomy-*.json` | What an [unattended run](/workflow/autonomy/) may not change, which questions it leaves to you, and the reasons it can park | Committed | The release | Merged |
-| `vendor/` | The pinned version of each third-party skill GAIA bundles | Committed | The release | Merged |
-| `state-registry.json` | What each entry in `.gaia/local/` is and when it is cleaned up | Committed | The release | Merged |
-| `packages.json` | The packages in your workspace that GAIA covers | Committed | The release, then you | Never touched |
-| `finding-classes.json` | Your project's own [audit finding classes](/maintenance/codify/#your-own-finding-classes) | Committed | The release (empty), then you | Never touched |
-| `project.json` | Team settings and project setup decisions | Committed | `/gaia-init`, `/setup-gaia`, `/update-gaia` | Never merged |
-| `update-decisions.json` | Your answers to update conflicts | Committed | `/update-gaia` | Written by the update itself |
-| `audit-residual-dismissals.jsonl` | Audit residuals you dismissed or kept | Committed | `/gaia-residue` | Never touched |
-| `codify-declines/` | The recurring audit findings your team [declined](/maintenance/codify/#decline-and-defer) in `/gaia-codify`, one small file per decline | Committed | `/gaia-codify` | Never touched |
-| `init-state.json` | `/gaia-init`'s progress | Exists only while `/gaia-init` runs | `/gaia-init` | Not applicable |
-| `local/` | Machine-local state | Gitignored | Hooks and commands | Never touched |
-
-"Merged" means the three-way merge described in [The three-way merge](/maintenance/update-gaia/#the-three-way-merge). A file you never changed is replaced with GAIA's new version. A file you changed keeps your changes, and a real conflict becomes a question.
+You rarely edit anything here by hand. To change a setting, ask Claude, or run the command that owns it.
 
 ## Files GAIA ships
 
-These come with every release. Each one, except `VERSION` and `manifest.json`, has a class in `.gaia/manifest.json` that decides how `/update-gaia` merges it; the classes are explained in [How GAIA classes its files](/maintenance/update-gaia/#how-gaia-classes-its-files). Nearly every file in `.gaia/` is `owned` (GAIA maintains it). `audit/path-classes.json` is `shared`, meaning GAIA provides the starting version and you customize it.
+| Path under `.gaia/` | What it is |
+|---|---|
+| `VERSION` | The [GAIA version](#version-and-manifestjson) your project is on. |
+| `manifest.json` | The [list of files](#version-and-manifestjson) GAIA ships. |
+| `LICENSE` | GAIA's [license notice](#license). |
+| `audit/` | The [audit's prompts, checklists, and path settings](#audit). |
+| `cli/` | The `gaia` command-line tool GAIA's hooks and commands call, and the [scaffolder](/skills/scaffolders/) templates. |
+| `scripts/` | Scripts that hooks, commands, and skills run. |
+| `statusline/` | The [statusline](/workflow/statusline/) scripts. |
+| `templates/` | The starting README for your project, and the [React Doctor](/reference/tools/#react-doctor) skill. |
+| `migrations/` | [Upgrade notes](/maintenance/update-gaia/#migration-notes) for steps a file merge cannot do. |
+| `vendor/` | The pinned version of each third-party skill GAIA bundles. |
+| `labels.json` | Your repository's [GitHub labels](/reference/labels/). |
+| `conventional-commits.json` | The allowed [commit and pull request types](/workflow/git-conventions/#conventional-commits). |
+| `setup-features.json` | The setup steps [`/setup-gaia`](/getting-started/setup-gaia/) owns. |
+| `toolchain-floors.tsv` | The oldest version of each [tool](/reference/tools/) GAIA supports. |
+| `react-doctor-version` | The [React Doctor](/reference/tools/#react-doctor) version GAIA's scans use. `/update-deps` also changes it, when you accept a newer one. |
+| `autonomy-*.json` | What an [unattended run](/workflow/autonomy/) may not change, which questions it leaves to you, and why it can park. |
+| `state-registry.json` | What each entry in [`.gaia/local/`](#gaialocal) is, and when it is cleaned up. |
 
-### VERSION, VERSION-dev and manifest.json
+GAIA maintains nearly all of these. See [How GAIA classes its files](/maintenance/update-gaia/#how-gaia-classes-its-files).
 
-`.gaia/VERSION` holds the GAIA version your project is on, such as `2.0.0`. `/update-gaia` reads it to find your starting point, and it writes the new version last, after everything else in the update is done. If an update stops partway, the version stays where it was, and re-running `/update-gaia` picks up the same update. See [Stopping and resuming](/maintenance/update-gaia/#stopping-and-resuming).
+### VERSION and manifest.json
 
-`.gaia/VERSION-dev` exists only in a project synced from an unreleased GAIA build with `/update-gaia --local` (see [Test an unreleased build in a project](/contributors/release/#test-an-unreleased-build-in-a-project)). It names that build, and while it exists the next update starts from that build instead of the release in `VERSION`. The next release update removes it.
+`/update-gaia` reads both to work out what to merge, and rewrites both at the end of an update. Don't edit either one. A wrong version makes the next update compare your files against the wrong release.
 
-`.gaia/manifest.json` lists the files the release ships and the class of each one. `/update-gaia` uses the classes to decide how to merge each file. Files that are not in the manifest are yours, and the merge never touches them. `VERSION` and `manifest.json` are not in it either: instead of merging them, `/update-gaia` rewrites both at the end of an update. `VERSION-dev` is not in it, and no release ships it: a local sync writes it, and the next release update removes it.
-
-Don't edit either file by hand. A wrong version makes the next update compare your files against the wrong release.
+A project synced from an unreleased GAIA build also has a `VERSION-dev` file that names the build. The next release update removes it.
 
 ### LICENSE
 
-`.gaia/LICENSE` is GAIA's license notice. It says that every file GAIA provides, wherever it sits in your project, is under the MIT License, and that your project's own license covers everything else. The MIT text follows.
+Every file GAIA provides is under the MIT License. Your project's own license covers everything else.
 
-Keep the file in your project. Put your own license in a `LICENSE` file at the project root. GAIA never writes there.
-
-### cli/
-
-`.gaia/cli/gaia` is the bundled `gaia` CLI, a command-line tool that GAIA's hooks and commands call. You don't need to run it. Ask Claude for what you want instead, for example:
-
-```text
-Sync GAIA's GitHub labels.
-```
-
-`.gaia/cli/templates/` holds the templates `gaia scaffold` fills in for new components, hooks, routes, and services. See [Scaffolders](/skills/scaffolders/).
-
-### scripts/
-
-The shell scripts that GAIA's hooks, commands, and skills run: the work lifecycle, the audit, worktree setup, the usage ledger, and more. You don't call them directly. When a step needs one, Claude runs it.
-
-### statusline/
-
-The scripts that draw GAIA's statusline: the left side, the right side, and the context reading. See [Statusline](/workflow/statusline/).
-
-### templates/
-
-- `templates/README.md` is the starting README for your project. `/gaia-init` replaces GAIA's own README with this template and fills in your project's title.
-- `templates/react-doctor/` is the [React Doctor](https://github.com/millionco/react-doctor) skill GAIA installs into your web app, with the React Doctor version GAIA pins filled in.
-
-### migrations/
-
-Each release can include a `migrations/<version>.md` note for upgrade steps a file merge cannot do, such as moving a folder or rewriting a config. `/update-gaia` follows these notes from the verified release bundle, never from your copy of the folder, so editing your copy changes nothing. See [Migration notes](/maintenance/update-gaia/#migration-notes).
+Keep this file, and put your own license in a `LICENSE` file at the project root. GAIA never writes there.
 
 ### audit/
 
-The audit's own files. `prompts/` and `checklists/` are what `gaia audit run` reviews and fixes with, and each checklist adds the defects to look for in the files its patterns match. `path-classes.json` decides [which files the audit reviews](/workflow/code-audit-team/#what-the-audit-covers), and its `specialist` list names the paths whose change makes GAIA offer a [specialist audit](/workflow/code-audit-team/#the-specialist-audit), a deeper review, after the audit ends clean. The path classes are yours to tune. Ask Claude:
+These files decide what [the audit](/workflow/code-audit-team/) looks for and [which files it reviews](/workflow/code-audit-team/#what-the-audit-covers).
+
+`path-classes.json` is yours to tune. For example, its `specialist` list names the paths where a change makes GAIA offer a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit). To add one, ask Claude:
 
 ```text
 Add <path pattern> to the specialist list in .gaia/audit/path-classes.json so a change there offers a specialist audit.
 ```
 
-The audit reads all of these from the base branch, never from the branch it audits, so a change to them takes effect only for pull requests audited after it merges.
-
-### labels.json
-
-The GitHub labels GAIA creates on your repository. `gaia labels sync` reads it. See [Labels](/reference/labels/).
-
-### conventional-commits.json
-
-The types allowed at the start of a commit message or pull request title, such as `feat` and `fix`. [commitlint](https://commitlint.js.org/) reads it to check commit messages and pull request titles, and GAIA's branch names use the same types. See [Git conventions](/workflow/git-conventions/).
-
-### setup-features.json
-
-The list of setup steps `/setup-gaia` owns. Each step has an id and a decision: `applied`, `declined`, or `not-applicable`. Decisions for project-level steps are committed in `project.json`, and decisions for machine-level steps stay in `.gaia/local/setup-state.json`. When a release adds a step, `/setup-gaia` runs it even on a project whose setup is already complete. See [New setup steps from later releases](/getting-started/setup-gaia/#8-new-setup-steps-from-later-releases).
-
-### toolchain-floors.tsv
-
-The oldest version of each tool GAIA supports, such as git, jq, and pnpm. [`/setup-gaia`](/getting-started/setup-gaia/), [`/gaia-init`](/getting-started/gaia-init/), and [`/update-gaia`](/maintenance/update-gaia/) check your tools against it, and an update checks against the incoming release's copy. See [Tool versions](/reference/gates/#tool-versions).
-
-### vendor/
-
-`vendor/playwright-cli.json` pins the version of the `playwright-cli` skill GAIA bundles from the `@playwright/cli` package, with a checksum for each of its files. GAIA updates it with each release.
-
-### state-registry.json
-
-A list of everything GAIA keeps under `.gaia/local/`: what each entry is, whether a linked worktree shares it, and when it gets cleaned up. It also lists files that features removed in earlier releases left behind, which the [leftover-file cleanup](/maintenance/update-gaia/#leftover-file-cleanup) deletes after an update. See [Cleaning up `.gaia/local/`](#cleaning-up-gaialocal).
+A change to these files applies only to pull requests audited after it merges.
 
 ## Files your project writes
 
-These files belong to your project. Commands create them as you work, and `/update-gaia` never merges them. All but `init-state.json` are committed, so every teammate reads the same copy.
+| Path under `.gaia/` | What it is | Written by |
+|---|---|---|
+| `packages.json` | The [workspace packages](#packagesjson) GAIA covers. | The release, then you |
+| `project.json` | [Team settings](#projectjson) and setup decisions. | `/gaia-init`, `/setup-gaia`, `/update-gaia` |
+| `finding-classes.json` | Your project's own [audit finding classes](/maintenance/codify/#your-own-finding-classes). | The release (empty), then you |
+| `update-decisions.json` | Your answers to [update conflicts](/maintenance/update-gaia/#the-three-way-merge), so a teammate's next update sees them too. | `/update-gaia` |
+| `audit-residual-dismissals.jsonl` | Audit findings you dismissed or kept after their pull request merged. | [`/gaia-residue`](/maintenance/residue/) |
+| `codify-declines/` | Recurring audit findings your team [declined](/maintenance/codify/#decline-and-defer) to turn into rules. | `/gaia-codify` |
+
+While `/gaia-init` runs, `init-state.json` holds its progress, so a failed run can [resume](/getting-started/gaia-init/#resuming-after-a-failure). It is deleted at the end.
 
 ### packages.json
 
-The packages in your workspace that GAIA's harness covers, as a list of `{name, path}` entries. A new project lists one, `web` at `apps/web`. When the file is missing, GAIA assumes that same entry. Each package's own settings live in its `gaia.package.json`, such as `apps/web/gaia.package.json`: where its source and tests are, and, for a React app, `"stack": "web"`, which gives it GAIA's frontend rules, skills, and checks. [`/gaia-fitness`](/maintenance/fitness/) warns about a workspace package missing from this list. To add a package, ask Claude (see [The backend is left to you](/getting-started/project-layout/#the-backend-is-left-to-you)).
+A list of `{name, path}` entries, one for each package GAIA covers. A new project lists `web` at `apps/web`.
+
+Each package's own settings live in its `gaia.package.json`, which says where its source and tests are. For a React app, `"stack": "web"` turns on GAIA's frontend rules, skills, and checks.
+
+To add a package, ask Claude. See [The backend is left to you](/getting-started/project-layout/#the-backend-is-left-to-you). [`/gaia-fitness`](/maintenance/fitness/) warns about a workspace package missing from the list.
 
 ### project.json
 
-Team settings and project setup decisions, shared by everyone on the repository:
+| Setting | What it does | How to change it |
+|---|---|---|
+| `sandbox_recommended`, `isolation_policy` | The two [team settings](/getting-started/setup-gaia/#4-team-settings). | A repo admin runs `/setup-gaia --reconfigure`. |
+| `setup_decisions` | What was decided for each project-level setup step. | Setup and updates record these. |
+| `fitness_commit_threshold` | How many harness commits by your team bring up the [`/gaia-fitness` nudge](/maintenance/fitness/#the-statusline-nudge). Default 15. | Ask Claude. |
+| `shellcheck` | `false` turns off the shell lint in the [Tests workflow](/workflow/git-conventions/#shellcheck-and-bats). On by default. | Ask Claude. |
 
-- `sandbox_recommended` and `isolation_policy`, the two team settings. See [Team settings](/getting-started/setup-gaia/#4-team-settings).
-- `fitness_commit_threshold`, optional: how many of your team's harness commits since the last `/gaia-fitness` run show its statusline nudge. Without it the count is 15. No command sets it, so ask Claude (see [The statusline nudge](/maintenance/fitness/#the-statusline-nudge)):
+To change either of the last two, use one of these prompts:
 
-  ```text
-  Set the /gaia-fitness nudge threshold in .gaia/project.json to <n> commits.
-  ```
-- `shellcheck`, optional: set it to `false` to turn off the shell lint in the Tests workflow's [Shellcheck and bats](/workflow/git-conventions/#github-workflows-that-ship) check. Without it, the lint is on. The workflow reads the value from the pull request itself, so the pull request that sets it is already not linted. The bats run has no setting: it runs only when `tests/shell/` holds a `.bats` suite and the pull request changes shell or that folder. To turn the lint off, ask Claude:
+```text
+Set the /gaia-fitness nudge threshold in .gaia/project.json to <n> commits.
+```
 
-  ```text
-  Turn off shellcheck in the Tests workflow by setting "shellcheck": false in .gaia/project.json.
-  ```
-- `setup_decisions`, the decision recorded for each project-level step in `setup-features.json`.
-
-`/gaia-init` creates the file with GAIA's defaults. `/setup-gaia` adds decisions, and only a repo admin running `/setup-gaia --reconfigure` changes the team settings. `/update-gaia` adds decisions for setup steps a new release brings, and commits them with the update. Its merge never overwrites the file.
-
-### update-decisions.json
-
-Your answers to the conflict questions `/update-gaia` asks, one entry per file (or per key, for a file merged key by key). A **Decide later** answer is recorded too, and asked again at the next update. Because the file is committed, a teammate who runs the next update sees the same answers. See [The three-way merge](/maintenance/update-gaia/#the-three-way-merge).
-
-### audit-residual-dismissals.jsonl
-
-The residuals you dismissed or kept during [`/gaia-residue`](/maintenance/residue/). A residual is an audit finding still in the code after its pull request merged. The file is only ever added to, so every dismissal leaves a record a reviewer can see. `/gaia-residue` creates it the first time you dismiss or keep one.
-
-### init-state.json, while /gaia-init runs
-
-`/gaia-init` records its progress here step by step, so a failed run can pick up where it stopped. It is not a team record: `/gaia-init` deletes it once every step is complete, so a finished project doesn't have it. See [Resuming after a failure](/getting-started/gaia-init/#resuming-after-a-failure).
+```text
+Turn off shellcheck in the Tests workflow by setting "shellcheck": false in .gaia/project.json.
+```
 
 ## .gaia/local/
 
-`.gaia/local/` holds state that belongs to one machine: caches, the usage ledger, audit results, and setup decisions that apply to your machine only. It is gitignored as a whole, so nothing in it is committed, and it is not in the manifest, so `/update-gaia` never touches it. GAIA creates the folders it needs as it goes.
-
-A linked worktree's `.gaia/local` is a link to the main checkout's copy, so every worktree reads and writes one set of state. See [Worktrees provision themselves](/workflow/work-lifecycle/#worktrees-provision-themselves).
+This folder holds state for one machine, such as caches, the usage ledger, and audit results. Every [worktree](/workflow/work-lifecycle/#worktrees-provision-themselves) links to the main checkout's copy, so they all share one set of state.
 
 | Path under `.gaia/local/` | What it holds |
 |---|---|
-| `setup-state.json` | This machine's setup progress and its decisions for machine-level setup steps. Deleting it makes `/setup-gaia` ask those questions again. |
-| `settings.json` | Per-machine choices, such as whether the statusline's left side is GAIA's or your own. `/setup-gaia` writes it. |
-| `telemetry/usage.jsonl` | The usage ledger behind every cost readout. See [Cost and usage ledger](/models-and-context/cost/). |
-| `.install-id` | The random install ID the usage ping sends. See [Telemetry](/reference/telemetry/#what-every-ping-carries). |
-| `telemetry/token-rates.override.json` | Your own token prices, if you set any. See [Prices](/models-and-context/cost/#prices). |
-| `audit/` | Working files from filing [tech debt](/workflow/tech-debt/), and redacted notes on security findings GAIA kept off GitHub. It can also hold leftovers from the audit GAIA used before 2.4.0. `gaia audit run` keeps its own run files under `runs/`. |
-| `runs/` | Per-branch run state, such as the `STATE.md` a long piece of work saves before you resume it, and each audit run's working files. |
-| `worthiness-ledger/` | Records of worthiness verdicts, one set per worktree. See [Testing](/workflow/testing/#the-worthiness-review). |
-| `captures/` | One file per session with your prompts, your answers to Claude's questions, and messages other Claude sessions sent it. A later audit checks the work against this record. Only your user account can read it, since a prompt can hold something you pasted. Kept 30 days. |
+| `setup-state.json` | This machine's setup progress and decisions. If you delete it, `/setup-gaia` asks again. |
+| `settings.json` | Per-machine choices, such as whose [statusline](/workflow/statusline/#using-your-own-statusline) draws the left side. |
+| `telemetry/usage.jsonl` | The [usage ledger](/models-and-context/cost/) behind every cost readout. |
+| `telemetry/token-rates.override.json` | Your own [token prices](/models-and-context/cost/#prices), if you set any. |
+| `.install-id` | The random install ID the [usage ping](/reference/telemetry/#what-every-ping-carries) sends. |
+| `audit/` | Working files from filing [tech debt](/workflow/tech-debt/), and redacted notes on security findings GAIA kept off GitHub. |
+| `runs/` | State for each branch, such as the `STATE.md` that long work [resumes from](/workflow/work-lifecycle/#resuming-long-work), and each audit's working files. |
+| `worthiness-ledger/` | Verdicts from the [worthiness review](/workflow/testing/#the-worthiness-review) of your tests. |
+| `captures/` | A [record of each session's prompts](#session-records). |
 | `forensics/` | [`/gaia-forensics`](/maintenance/forensics/) reports. |
-| `codify/`, `cleanse/`, `debt/` | State for [`/gaia-codify`](/maintenance/codify/), [`/gaia-cleanse`](/maintenance/cleanse/), and [`/gaia-debt`](/workflow/debt/). |
-| `fitness/` | The harness files an `/update-gaia` run blended. A `/gaia-fitness` run stops them counting toward its nudge. See [The statusline nudge](/maintenance/fitness/#the-statusline-nudge). |
-| `declined-updates.json` | Updates you snoozed in [`/update-deps`](/maintenance/update-deps/#snoozing). |
-| `ports/` | Which ports each worktree's dev servers use. See [Ports per worktree](/workflow/work-lifecycle/#ports-per-worktree). |
-| `cache/` | Caches that can be rebuilt, including the verified release bundles `/update-gaia` downloads (`cache/shared/update-gaia/`) and the statusline's update check. |
-| `protected/` | State that only hooks, the audit, or you may write, such as the audit's verdict records the merge gate reads, the [autonomy switch](/workflow/autonomy/) and its decision log, and your context checkpoint override. Claude's own tools cannot write or delete anything here. If a file here is wrong, delete it yourself from a terminal outside Claude Code. See [Audit records and protected state](/reference/gates/#audit-records-and-protected-state). |
+| `codify/`, `cleanse/`, `debt/`, `fitness/` | State for [`/gaia-codify`](/maintenance/codify/), [`/gaia-cleanse`](/maintenance/cleanse/), [`/gaia-debt`](/workflow/debt/), and [`/gaia-fitness`](/maintenance/fitness/). |
+| `declined-updates.json` | Updates you [snoozed](/maintenance/update-deps/#snoozing) in `/update-deps`. |
+| `ports/` | The [ports](/workflow/work-lifecycle/#ports-per-worktree) each worktree's dev servers use. |
+| `cache/` | Caches that can be rebuilt. |
+| `protected/` | [State Claude cannot write](#protected-state). |
 
-`state-registry.json` is the complete list.
+### Session records
+
+Each file in `captures/` holds one session's prompts, your answers to Claude's questions, and messages from other Claude sessions. A later audit checks the work against what you asked for.
+
+A prompt can hold something private you pasted, so only your user account can read these files. GAIA keeps them for 30 days.
+
+### Protected state
+
+Only hooks, the audit, and you can write to `protected/`. Claude's own tools cannot change or delete anything there. It holds:
+
+- The audit verdicts the merge gate reads
+- The [autonomy switch](/workflow/autonomy/) and its decision log
+- Your [red band setting](/models-and-context/token-efficiency/#move-the-red-band)
+
+If a file here is wrong, delete it yourself from a terminal outside Claude Code. See [Audit records and protected state](/reference/gates/#audit-records-and-protected-state).
 
 ### Cleaning up .gaia/local/
 
-Because git ignores this folder, leftovers never show up in a diff, so GAIA cleans it up for you in two ways:
+GAIA cleans this folder up for you:
 
-- **After a merge.** The work lifecycle's cleanup step removes the merged branch's audit, run, and pull request state, and drops its stash entries. See [Clean up](/workflow/work-lifecycle/#7-clean-up).
-- **A daily sweep.** At most once a day, at session start, a background job applies each entry's cleanup rule from `state-registry.json`. Depending on the entry, that happens once its branch has been merged and deleted, once its worktree is gone, or after a set number of days. Some entries are kept for good: the usage ledger, setup state, and settings. The sweep works only from local information (git branches, the worktree list, the notebook catalog) and makes no network calls. It never follows a link and never blocks a session. Outside `.gaia/local/` it touches only git's stash: it drops a stash entry at least a week old whose branch no longer exists locally and has no worktree, and keeps one that a renamed branch still holds.
+- **After a merge**, it removes the merged branch's state. See [Clean up](/workflow/work-lifecycle/#7-clean-up).
+- **Once a day**, a background job removes state whose branch or worktree is gone, or that has passed its age limit. The usage ledger, setup state, and settings are kept for good.
+- **After an update**, Claude offers to delete [files that removed features left behind](/maintenance/update-gaia/#leftover-file-cleanup).
 
-Every worktree shares one stash stack, so a merged branch's entry would otherwise sit where a later session could take it. Each dropped entry's hash is printed after a merge, or logged in `.gaia/local/cache/state-reaper/stash-dropped.log` by the daily sweep, so `git stash apply <hash>` brings it back until git's garbage collection removes it.
+#### Git stashes
 
-Files that a removed feature left behind have no owner to clean them up. The [leftover-file cleanup](/maintenance/update-gaia/#leftover-file-cleanup), which Claude offers once an update merges, deletes them, and only them.
+Both the merge cleanup and the daily job also drop git stash entries left by finished branches. The daily job drops only those at least a week old.
+
+To get one back, find its hash and run `git stash apply <hash>`, or ask Claude to. The merge cleanup prints the hash, and the daily job logs it in `.gaia/local/cache/state-reaper/stash-dropped.log`. This works until git's own cleanup removes the entry.
 
 ## Next to .gaia/
 
-Two more GAIA folders sit at the root of your project, beside `.gaia/`:
+These sit at the root of your project, beside `.gaia/`, and are gitignored:
 
-- **`.notebook/`** holds your research. It is gitignored and lives in the main checkout. See the [Notebook](/workflow/notebook/).
-- **`.gaia-backup/`** holds a copy of every file `/update-gaia` overwrote, in one folder per run. It is gitignored. Once you commit an update, git history is the lasting record, and the next update clears out the old backups.
+- **`.notebook/`** holds your research. See [Notebook](/workflow/notebook/).
+- **`.gaia-backup/`** holds a copy of every file `/update-gaia` overwrote. The next update clears out old backups, since git history has them once you commit.
 
-When GAIA sets up a worktree and finds a real folder where a link should go, it moves that folder aside to `<name>.bak.<timestamp>`, such as `.gaia/local.bak.<timestamp>`, instead of deleting it. These backups are gitignored too. Check one before you delete it, since it can hold state written in the worktree before it was set up. Ask Claude:
+### Worktree backups
+
+When GAIA sets up a worktree and finds a real folder where a link should go, it renames the folder to `<name>.bak.<timestamp>` instead of deleting it. Check a backup before you delete it. Ask Claude:
 
 ```text
 Compare .gaia/local.bak.<timestamp> with .gaia/local and tell me whether anything in the backup is worth keeping before I delete it.

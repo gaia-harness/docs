@@ -1,21 +1,34 @@
 ---
 title: Labels
-description: The GitHub labels GAIA creates on your repository, what each one means, and how gaia labels sync keeps them up to date.
+description: The GitHub labels GAIA creates on your repository, what each one means, and how to keep them up to date.
 sidebar:
   order: 7
 ---
 
 import LabelPill from '../../../components/LabelPill.astro';
 
-GAIA's labels give every issue the same few facts: what kind of work it is, how urgent, how hard, and whether someone has it. [`/gaia-debt`](/workflow/debt/) uses them to decide what to fix first, and anyone on the team can see the state of an issue at a glance. The labels are all defined in one file, `.gaia/labels.json`. `gaia labels sync` creates the labels your repository is missing and renames labels whose names changed, so every issue keeps its label. It also updates a label's description to match GAIA's. When a label's color differs from GAIA's, it tells you instead of overwriting your color. The exception is a label it renames, which also gets GAIA's color.
+GAIA's labels show what kind of work an issue is, how urgent and hard it is, and whether someone has it. [`/gaia-debt`](/workflow/debt/) uses them to decide what to fix first.
 
-[`/setup-gaia`](/getting-started/setup-gaia/) and [`/update-gaia`](/maintenance/update-gaia/) run the sync. To run it at any other time, ask Claude:
+## Keeping labels up to date
+
+[`/setup-gaia`](/getting-started/setup-gaia/) and [`/update-gaia`](/maintenance/update-gaia/) sync the labels from GAIA's list, `.gaia/labels.json`. To sync at any other time, ask Claude:
 
 ```text
 Sync GAIA's GitHub labels. Show me what would change first.
 ```
 
-To replace your own label colors with GAIA's, say so in the same request. A label of your own that GAIA does not define is left in place: the sync reports it and never removes it. To create one, ask Claude. It adds the label on GitHub and leaves `.gaia/labels.json` as GAIA's list, so updates never merge against it. A label GAIA has retired stays on your repository until you ask Claude to prune GAIA's deprecated labels. If your GitHub account is not allowed to edit labels, the sync prints the `gh label` commands instead, for someone who has that permission, such as a repository admin, to run.
+| Label on GitHub | What the sync does |
+|---|---|
+| Missing | Creates it. |
+| Renamed by a GAIA release | Renames it and sets GAIA's color. Issues keep the label. |
+| Different description | Updates it to match GAIA's. |
+| Different color | Keeps your color and tells you. To use GAIA's colors, say so in the request. |
+| Your own label | Leaves it in place. |
+| Retired by GAIA | Leaves it until you ask Claude to prune GAIA's deprecated labels. |
+
+To add a label of your own, ask Claude. It creates the label on GitHub and leaves GAIA's list alone.
+
+If your GitHub account cannot edit labels, the sync prints the commands for a repository admin to run.
 
 ## Tech debt
 
@@ -33,14 +46,21 @@ To replace your own label colors with GAIA's, say so in the same request. A labe
 | <LabelPill name="footprint:wide" /> | Touches several files, changes how other code calls it, or changes the structure |
 | <LabelPill name="footprint:unknown" /> | The fix needs a design pass first. [`/gaia-debt`](/workflow/debt/) settles the approach and asks you only the calls that are yours |
 
-Every tech-debt issue Claude files carries `tech-debt` and a severity. It also gets a footprint, and a difficulty when the filer read the cited code, so an issue without a difficulty is normal. When your repository is missing a label and GAIA cannot create it, a footprint or difficulty is left off, and a missing `tech-debt` or severity label [stops the filing](/workflow/tech-debt/#how-an-issue-is-filed). At most three `severity:investigate` issues can be open at once. When three are open, Claude does not file a fourth as `investigate`: it grades that finding itself from the code, or resolves one of the open ones first by answering its question and re-grading it ([how](/workflow/debt/#labels)).
+### What each issue carries
+
+- **Always** `tech-debt` and a severity. If your repository is missing one and GAIA cannot create it, Claude [does not file the issue](/workflow/tech-debt/#how-an-issue-is-filed).
+- **Usually** a footprint, plus a difficulty when Claude read the code in question. An issue without a difficulty is normal.
+
+At most three `severity:investigate` issues can be open at once. After that, Claude grades the new finding from the code, or [resolves an open one](/workflow/debt/#labels) first.
 
 ## Work in progress
 
 | Label | Meaning |
 |---|---|
-| <LabelPill name="in-progress" /> | Someone is working on this issue right now; do not pick it up. Added when the issue is [claimed](/workflow/work-lifecycle/#1-claim) and removed when the pull request that closes it merges, when Claude closes that pull request unmerged, or when you tell Claude the work is dropped. |
-| <LabelPill name="needs-human" /> | An automated process stopped here; a person needs to review it. |
+| <LabelPill name="in-progress" /> | Someone is working on this issue right now; do not pick it up. GAIA adds it when the issue is [claimed](/workflow/work-lifecycle/#1-claim). |
+| <LabelPill name="needs-human" /> | An automated process stopped here; you need to review it. |
+
+GAIA removes `in-progress` when the pull request that closes the issue merges, when Claude closes that pull request unmerged, or when you tell Claude the work is dropped.
 
 ## Issue types
 
@@ -49,23 +69,21 @@ Every tech-debt issue Claude files carries `tech-debt` and a severity. It also g
 | <LabelPill name="bug" /> | Existing behavior is broken or wrong |
 | <LabelPill name="enhancement" /> | A new feature or request |
 | <LabelPill name="documentation" /> | Improvements or additions to documentation |
-| <LabelPill name="security" /> | A security defect or dependency CVE. Created only when your repository has a Dependabot config (`.github/dependabot.yml` or `.yaml`). |
-| <LabelPill name="wontfix" /> | Deliberately declined; do not file it again. When a finding matches an issue with this label, it is not filed as tech debt again. |
+| <LabelPill name="security" /> | A security defect or dependency CVE. Created only when your repository has a Dependabot config. |
+| <LabelPill name="wontfix" /> | Deliberately declined. A finding that matches an issue with this label is not filed as tech debt again. |
 | <LabelPill name="dependencies" /> <LabelPill name="github_actions" /> | [Dependabot](https://docs.github.com/en/code-security/dependabot)'s own labels |
 
 ## Why these colors
 
-The colors follow one rule: warm colors (red, orange, yellow) mean something needs attention, and every other label uses a cool or neutral color. A glance at an issue list then shows what needs you before you read a single label.
+Warm colors (red, orange, yellow) mean something needs attention. Every other label is cool or neutral, so a glance at an issue list shows what needs you.
 
-- **Severity is one red ramp**, lightest for <LabelPill name="severity:minor" /> and darkest for <LabelPill name="severity:critical" />, so the grades read as a group. <LabelPill name="severity:investigate" /> sits outside the ramp in a muted rose, because its severity is not known yet.
-- **Red belongs to severity and security.** That is why <LabelPill name="bug" /> is magenta, not red.
-- **<LabelPill name="in-progress" /> is bright yellow**, a color no other label uses, so a claimed issue stands out. It is not green, because green reads as "done" when the label means "being worked on right now".
-- **<LabelPill name="needs-human" /> is orange**: a person has to act.
-- **The grading labels are cool ramps that darken as the work grows:** teal for difficulty, from <LabelPill name="difficulty:easy" /> to <LabelPill name="difficulty:hard" />, and purple for footprint, from <LabelPill name="footprint:narrow" /> to <LabelPill name="footprint:unknown" />.
-- **<LabelPill name="tech-debt" /> and <LabelPill name="wontfix" /> are neutral gray.** They say what an issue is, not how urgent it is.
-
-If you recolor a label in your repository, the sync keeps your color and only reports the difference, unless a release renames that label (see the top of this page).
+- **Severity is a red ramp**, from <LabelPill name="severity:minor" /> to <LabelPill name="severity:critical" />. <LabelPill name="severity:investigate" /> is a muted rose, because its severity is not known yet.
+- **Red belongs to severity and security**, so <LabelPill name="bug" /> is magenta.
+- **<LabelPill name="in-progress" /> is bright yellow**, a color no other label uses, so a claimed issue stands out.
+- **<LabelPill name="needs-human" /> is orange**, because you have to act.
+- **Difficulty is teal and footprint is purple.** Both darken as the work grows.
+- **<LabelPill name="tech-debt" /> and <LabelPill name="wontfix" /> are gray.** They say what an issue is, not how urgent it is.
 
 ## Not created
 
-GAIA never creates GitHub's default `good first issue` and `help wanted` labels: they invite one-off contributions from people who do not know the background of the work. If your repository already has them, the sync reports them as `blocked but present` and leaves them in place.
+GAIA never creates GitHub's `good first issue` and `help wanted` labels, because they invite contributions from people who do not know the background of the work. If your repository already has them, the sync tells you and leaves them in place.

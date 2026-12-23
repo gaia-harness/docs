@@ -5,24 +5,36 @@ sidebar:
   order: 4
 ---
 
-The `gaia` binary is the bundled CLI at `.gaia/cli/gaia`, shipped in every project. Projects rarely run it directly; skills, hooks, and slash commands run it for them. `gaia --help` lists the subcommands, and most of them print a help block on `--help`. A few leaf commands do not: `gaia scaffold hook --help`, for example, prints an unknown-flag error. To read one in plain words, ask:
+The `gaia` binary is the bundled CLI at `.gaia/cli/gaia`, shipped in every project. Skills, hooks, and slash commands run it, so projects rarely call it directly. This page maps its subcommands for people working on the CLI. The source lives under `.gaia/cli/src/`, which the release bundle leaves out.
+
+`gaia --help` lists the subcommands, and most print a help block on `--help`. To read one in plain words, ask:
 
 ```text
 Run .gaia/cli/gaia <subcommand> --help and explain each option in plain words.
 ```
 
-If you work on the CLI, this page maps its subcommands. The source lives under `.gaia/cli/src/`, which the release bundle leaves out.
-
 ## Build layout
 
-`.gaia/cli` is a package in the root [pnpm](https://pnpm.io/) workspace. At release, the scrub removes it from the shipped `pnpm-workspace.yaml` and `pnpm-lock.yaml`, and every CLI source file is left out of the bundle. The build (`pnpm -C .gaia/cli bundle`) produces two binaries, and both are committed:
+`.gaia/cli` is a package in the root [pnpm](https://pnpm.io/) workspace. The build (`pnpm -C .gaia/cli bundle`) produces two binaries, and both are committed:
 
-- `.gaia/cli/gaia`: the shipped binary. Entry point `src/index.ts`.
-- `.gaia/cli/gaia-maintainer`: the maintainer binary, carrying `labels docs`, the release commands, and the `truth` commands behind `/gaia-truth`. Entry point `src/index.maintainer.ts`. Excluded from the bundle. `labels docs` rewrites the label tables in `wiki/concepts/GitHub Labels.md` from `.gaia/labels.json`.
+| Binary | Entry point | Ships | Carries |
+|---|---|---|---|
+| `.gaia/cli/gaia` | `src/index.ts` | Yes | Every subcommand below |
+| `.gaia/cli/gaia-maintainer` | `src/index.maintainer.ts` | No | `labels docs`, the release commands, and the `truth` commands behind `/gaia-truth` |
 
-`src/index.ts` imports no maintainer-only code, so esbuild (the bundler) leaves that code out of the shipped binary.
+`src/index.ts` imports no maintainer-only code, so that code never reaches the shipped binary.
 
-The committed binaries must match a fresh build from source, and you never rebuild them by hand. When a commit stages CLI source, `.gaia/cli/package.json`, a `.gaia/cli/tsconfig*.json`, or the root `pnpm-lock.yaml`, the pre-commit hook rebuilds both binaries and adds them to the commit. If CLI source has unstaged or untracked edits, it stops the commit and names them, because the build reads the working files and would bake those edits in. Claude stages the edits or sets them aside, then commits again. The hook needs the CLI's dependencies in `.gaia/cli/node_modules`, which `pnpm install` provides; without them it only warns, and CI's freshness check fails the pull request instead. If that happens, ask:
+### Rebuilding the binaries
+
+You never rebuild them by hand. The pre-commit hook rebuilds both and adds them to the commit when the commit stages any of these:
+
+- CLI source
+- `.gaia/cli/package.json` or a `.gaia/cli/tsconfig*.json`
+- The root `pnpm-lock.yaml`
+
+The build reads the working files, so the hook stops the commit when CLI source has unstaged or untracked edits. Claude stages them or sets them aside, then commits again.
+
+Without the CLI's dependencies (`pnpm install` provides them), the hook only warns, and CI fails the pull request instead. If that happens, ask:
 
 ```text
 CI says the committed CLI binaries are stale. Rebuild them from .gaia/cli/src and commit them in a new commit.
@@ -34,16 +46,68 @@ Source for each lives in its folder under `.gaia/cli/src/`.
 
 ### `gaia audit`
 
-The pre-merge audit every pull request goes through, including a [release](/contributors/release/) that is more than version bookkeeping. Claude runs it from the main checkout's bundle, never the audited branch's, because the branch's copy is the code under review.
+The pre-merge audit. For what it does for a reader, see [The Audit](/workflow/code-audit-team/).
 
 ```
 gaia audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--progress] [--keep-temp]
 gaia audit gate-paths < <changed paths>
 ```
 
-`run` reviews the pull request, fixes the Critical and Major findings the review raises and the Minors on the pull request's own lines within a fixed bound (any other Minor is recorded), runs the gates, and waits for CI. It then publishes one verdict (`clean`, `parked`, or `interrupted`) as a record the merge hook reads, a summary comment on the pull request, and the `GAIA-Audit` status. The last line it prints is `audit <verdict> head <sha>`. Exit 0 is clean, 1 a driver or publish failure, 2 a usage error or a refused preflight, 3 parked, and 4 interrupted. The preflight refuses an unclean tree, a closed or fork pull request, a local head that is not the pull request's head, a bundle other than the main checkout's own, and a required check that is red, cancelled, or still running on the head. `--root` names the checkout that holds the pull request's branch. `--progress` prints each stage to stderr. `--keep-temp` keeps the run's temp folder for debugging. The pull request's pending `GAIA-Audit progress` status shows the stage either way. `--specialist` runs the specialist audit, which adds challengers, fix reviews, a judge and a whole-pull-request review. `--loop` runs every specialist stage and settles every Minor on the pull request's own lines. One it cannot fix is deferred under a named reason or parks the run, never only recorded. It is off by default and used only for evaluation, never yet as a merge gate. The default audit offers it when a changed path matches the `specialist` or `maintainerSpecialist` list in `.gaia/audit/path-classes.json`, an enforcement path (`ENFORCEMENT_PATHS` in `.gaia/scripts/audit-fix-verify-state-lib.sh`), or one of the audit's own files. It also offers it when the review leaves a Critical or Major neither fixed nor refuted, or raises a security finding. The record names the bundle that wrote it, and the merge hook takes a clean record only from the main checkout's own bundle. The audit's prompts, checklists, scripts, and agent definitions are copied from the merge base, so a branch cannot edit what judges it.
+#### `run`
 
-`gate-paths` is the [Quality Gate](/reference/gates/#quality-gate)'s Quick check. It reads changed paths on stdin and exits 0 when one affects the gate and 40 when none does. What the audit does for a reader is on [The Audit](/workflow/code-audit-team/).
+`run` reviews the pull request, fixes what it finds, runs the gates, and waits for CI. It then publishes one verdict in three places:
+
+- A record the merge hook reads
+- A summary comment on the pull request
+- The `GAIA-Audit` status
+
+It fixes Critical and Major findings, and Minors on the pull request's own lines within a fixed bound. Any other Minor is recorded.
+
+| Flag | What it does |
+|---|---|
+| `--root` | Names the checkout that holds the pull request's branch. |
+| `--specialist` | Runs the [specialist audit](#when-the-specialist-audit-is-offered), which adds challengers, fix reviews, a judge, and a whole-pull-request review. |
+| `--loop` | Runs every specialist stage and settles every Minor on the pull request's own lines. Used only for evaluation, never yet as a merge gate. |
+| `--progress` | Prints each stage to stderr. |
+| `--keep-temp` | Keeps the run's temp folder for debugging. |
+
+#### Verdicts and exit codes
+
+The last line printed is `audit <verdict> head <sha>`.
+
+| Exit | Meaning |
+|---|---|
+| 0 | `clean` |
+| 1 | A driver or publish failure |
+| 2 | A usage error or a refused preflight |
+| 3 | `parked` |
+| 4 | `interrupted` |
+
+#### What the preflight refuses
+
+- An unclean tree
+- A closed pull request, or one from a fork
+- A local head that is not the pull request's head
+- A bundle other than the main checkout's own
+- A required check that is red, cancelled, or still running on the head
+
+#### Why a branch cannot change its own audit
+
+The branch's copy of the audit is code under review. So Claude runs the main checkout's bundle, and the merge hook accepts a clean record only from that bundle. The audit's prompts, checklists, scripts, and agent definitions are copied from the merge base.
+
+#### When the specialist audit is offered
+
+The default audit offers it when a changed path is one of these:
+
+- A match for the `specialist` or `maintainerSpecialist` list in `.gaia/audit/path-classes.json`
+- An enforcement path (`ENFORCEMENT_PATHS` in `.gaia/scripts/audit-fix-verify-state-lib.sh`)
+- One of the audit's own files
+
+It also offers it when the review raises a security finding, or leaves a Critical or Major neither fixed nor refuted.
+
+#### `gate-paths`
+
+`gate-paths` is the [Quality Gate](/reference/gates/#quality-gate)'s Quick check. It reads changed paths on stdin, and exits 0 when one affects the gate and 40 when none does.
 
 ### `gaia init`
 
@@ -60,11 +124,18 @@ gaia init finalize
 gaia init resume [--from-step <N>]
 ```
 
-`configure-data-layer` prints one JSON line naming the files it changed and the commands to run next, and can be re-run after init (`--query true` adds [TanStack Query](https://tanstack.com/query/latest) later). `init` stops with a message outside a scaffolded project root, and in the GAIA source itself.
+`configure-data-layer` prints one JSON line naming the files it changed and the commands to run next. You can run it again after init, for example with `--query true` to add [TanStack Query](https://tanstack.com/query/latest). `init` stops with a message outside a scaffolded project root, and in the GAIA source itself.
 
 ### `gaia scaffold`
 
-The engine behind the [scaffolder skills](/skills/scaffolders/): `component`, `hook`, `route` (`--data <server|client|query> --service <name> --shape <list|detail>`, groups `_public` and `_session`, `--dry-run`), and `service` (`--layer`, `--mocks`, `--queries-only`).
+The engine behind the [scaffolder skills](/skills/scaffolders/).
+
+| Command | Options |
+|---|---|
+| `component` | `--parent <dir>`, `--props <name:type,...>` |
+| `hook` | `--params`, `--returns` |
+| `route` | `--data <server\|client\|query> --service <name> --shape <list\|detail>`, `--dry-run`. Groups are `_public` and `_session`. |
+| `service` | `--layer`, `--mocks`, `--queries-only` |
 
 ### `gaia setup`
 
@@ -90,7 +161,7 @@ gaia setup drift [--features <path>]
 
 `gaia labels sync` brings a repository's labels in line with `.gaia/labels.json`. See [Labels](/reference/labels/).
 
-The label tables in `wiki/concepts/GitHub Labels.md` come from the same file, through the maintainer binary's `labels docs`. `labels docs --check` writes nothing and fails when the page no longer matches the file. The pre-commit hook runs it when a commit stages `.gaia/labels.json` or the page, and the required CI check runs it too. Regenerating is still a step Claude takes on request, so after any change to `.gaia/labels.json`, ask:
+The maintainer binary's `labels docs` writes the label tables in `wiki/concepts/GitHub Labels.md` from the same file. `labels docs --check` only fails when the two differ. The pre-commit hook and the required CI check both run it. After any change to `.gaia/labels.json`, ask:
 
 ```text
 I changed .gaia/labels.json. Regenerate the label tables in wiki/concepts/GitHub Labels.md with the maintainer CLI's labels docs command and stage the result.
@@ -102,29 +173,68 @@ I changed .gaia/labels.json. Regenerate the label tables in wiki/concepts/GitHub
 
 ### `gaia value-sets`
 
-`gaia value-sets [--candidates] [--config <path> | --policy-from <dir>]` fails when two value sets in the project's TypeScript or shell hold the same three or more values, or one hand-narrows another, unless a `sanctioned copy of` or `subset of` marker declares it. Exit 0 is clean, 1 is findings, and 2 means the check cannot run. `--candidates` prints the weaker matches (two-value sets, same-file subsets) as JSON and exits 0. `--config` reads exclusions from another file than `.gaia/value-sets.json`, and `--policy-from` reads that file and `.gaia/manifest.json` from a folder, which the CI job points at the pull request's base commit. The Quality Gate and the `Value sets` CI job run it. What it checks and how Claude fixes a finding is on [Duplicate value sets](/reference/gates/#duplicate-value-sets).
+Fails when two value sets in the project's TypeScript or shell hold the same three or more values, or one hand-narrows another. A `sanctioned copy of` or `subset of` marker declares an intended one. The Quality Gate and the `Value sets` CI job run it. For how Claude fixes a finding, see [Duplicate value sets](/reference/gates/#duplicate-value-sets).
+
+```
+gaia value-sets [--candidates] [--config <path> | --policy-from <dir>]
+```
+
+- **`--candidates`** prints the weaker matches (two-value sets and same-file subsets) as JSON, and exits 0.
+- **`--config`** reads exclusions from another file than `.gaia/value-sets.json`.
+- **`--policy-from`** reads that file and `.gaia/manifest.json` from a folder. CI points it at the pull request's base commit.
+
+Exit 0 is clean, 1 is findings, and 2 means the check cannot run.
 
 ### `gaia update`
 
-The merge steps behind [`/update-gaia`](/maintenance/update-gaia/): `merge-package` and `merge-workspace` (each merges its file field by field and reports what it applied and what conflicted), `merge-region` and `regen-regions` (for generated regions, below), `lockfile-command`, and `crossing` (its `preflight`, `move`, and `rekey` steps move the app to `apps/web` during the update that requires it).
+The merge steps behind [`/update-gaia`](/maintenance/update-gaia/):
+
+- **`merge-package` and `merge-workspace`** merge their file field by field, and report what they applied and what conflicted.
+- **`merge-region` and `regen-regions`** handle [generated regions](#generated-regions).
+- **`lockfile-command`** prints how to bring the lockfile up to date after the merge (`dedupe`, `install`, or `none`).
+- **`crossing`** moves the app to `apps/web` during the update that requires it, in the steps `preflight`, `move`, and `rekey`.
 
 #### Generated regions
 
-A generated region is a block inside a shipped file, between a pair of marker comments, that a GAIA script writes rather than a person. GAIA ships none today. The mechanism stays in place for the next one. `/update-gaia` regenerates a region by running its script instead of merging the text line by line.
+A generated region is a block between marker comments in a shipped file that a GAIA script writes. `/update-gaia` runs the script again instead of merging the text. GAIA ships none today.
 
-Every region must be registered in `.gaia/cli/src/release/region-registry.ts`. Nothing else in the build detects one, so an unregistered region gets merged like hand-written text.
+Register every new region in `.gaia/cli/src/release/region-registry.ts`. Nothing else detects one, so an unregistered region gets merged like hand-written text.
 
 ### `gaia update-deps`
 
-The steps behind [`/update-deps`](/maintenance/update-deps/): `run` (finds what is outdated and sorts it into update waves), `decline` (snoozes an update), `global-tools`, `advisories`, `advisory-landed`, `dismiss-alert`, `write-security-cache`, and `check-security-override`.
+The steps behind [`/update-deps`](/maintenance/update-deps/). `run` finds what is outdated and sorts it into update waves, and `decline` snoozes an update.
+
+The rest are `global-tools`, `advisories`, `advisory-landed`, `dismiss-alert`, `write-security-cache`, and `check-security-override`.
 
 ### `gaia migrate-csf4`
 
-Converts a project's Storybook stories from CSF3 to CSF Next (2.3.0). It runs Storybook's own converter at the installed version, repairs what that misses (the preview, `.storybook/main.ts`, `package.json`, and story exports built by a factory function, which it inlines into direct `meta.story({...})` calls), then typechecks, lints, and runs the stories. It prints a per-file report ending with a command that undoes the conversion. `--update-merge` runs it on the uncommitted tree an `/update-gaia` merge leaves behind, and `--json` prints the report as one object. Exit 0 means converted and verified, 1 a failed verification, 2 a usage error, and 3 a refusal before anything was written (a CSF2 file or a story file it cannot classify, uncommitted changes anywhere in the tree or, with `--update-merge`, only in the paths it writes, a Storybook version outside 10.6 and 11.0, a TypeScript it cannot resolve, or a converter it cannot fetch).
+Converts a project's Storybook stories from CSF3 to CSF Next (2.3.0). It runs Storybook's own converter, repairs what that misses, then typechecks, lints, and runs the stories. It prints a per-file report ending with a command that undoes the conversion.
+
+- **`--update-merge`** runs it on the uncommitted tree an `/update-gaia` merge leaves behind.
+- **`--json`** prints the report as one object.
+
+| Exit | Meaning |
+|---|---|
+| 0 | Converted and verified |
+| 1 | Verification failed |
+| 2 | Usage error |
+| 3 | Refused before writing anything |
+
+It refuses on:
+
+- A CSF2 file, or a story file it cannot classify
+- Uncommitted changes (with `--update-merge`, only in the paths it writes)
+- A Storybook version outside 10.6 and 11.0
+- A TypeScript it cannot resolve, or a converter it cannot fetch
 
 ### `gaia fitness`
 
-The [`/gaia-fitness`](/maintenance/fitness/) linter: `check` (the rule catalog and grade), `rules`, `inventory` (also used by `/gaia-cleanse`), `builtins`, `apply` (the only subcommand that writes a fix, and only to a file you own that has not changed since the check), and `render-card`.
+The [`/gaia-fitness`](/maintenance/fitness/) linter.
+
+- **`check`** runs the rules and gives the grade.
+- **`apply`** is the only subcommand that writes a fix, and only to a file you own that has not changed since the check.
+- **`inventory`** is also used by `/gaia-cleanse`.
+- **`rules`, `builtins`, and `render-card`** support the rest.
 
 ### `gaia codify-tally`, `gaia codify-ledger`
 
@@ -132,11 +242,15 @@ For [`/gaia-codify`](/maintenance/codify/): `codify-tally` counts how often each
 
 ### `gaia residue-tally`, `gaia residue-cursor`, `gaia residue-record`
 
-For [`/gaia-residue`](/maintenance/residue/): `residue-tally` counts the residuals to triage, `residue-cursor` remembers where a run stopped so the next one resumes there, and `residue-record` records what you decided for each residual (dismissed, kept, or suppressed). `GAIA_RESIDUE_CAP` sets one batch's size.
+For [`/gaia-residue`](/maintenance/residue/):
+
+- **`residue-tally`** counts the residuals to triage. `GAIA_RESIDUE_CAP` sets one batch's size.
+- **`residue-cursor`** remembers where a run stopped, so the next one resumes there.
+- **`residue-record`** records what you decided for each one (dismissed, kept, or suppressed).
 
 ### `gaia finding-class`
 
-`gaia finding-class [--filing] <class>` exits 0 when the class is a valid finding class, one of the built-in ones or one from `.gaia/finding-classes.json`, and 1 when it is not. The tech-debt filer calls it. `--filing` also accepts a well-formed class that is not on either list yet.
+`gaia finding-class [--filing] <class>` exits 0 when the class is built in or listed in `.gaia/finding-classes.json`, and 1 when it is not. `--filing` also accepts a well-formed class on neither list. The tech-debt filer calls it.
 
 ### `gaia react-perf`
 
@@ -144,7 +258,7 @@ For [`/gaia-residue`](/maintenance/residue/): `residue-tally` counts the residua
 
 ### `gaia wiki`
 
-The steps behind [`/gaia-wiki`](/maintenance/wiki/), including `chain`, which runs the whole `/gaia-wiki` chain on one branch with one pull request. The full subcommand table and the `chain` steps are in [Contributor wiki content](/contributors/wiki/#gaia-wiki-cli-primitives).
+The steps behind [`/gaia-wiki`](/maintenance/wiki/). See [the subcommand table](/contributors/wiki/#gaia-wiki-cli-primitives).
 
 ### `gaia ping`
 
@@ -152,15 +266,18 @@ The fire-and-forget usage ping sent by `/gaia-init`, `/setup-gaia`, and `/update
 
 ## Tests
 
-Test files sit beside their source under `.gaia/cli/src/`, run by [Vitest](https://vitest.dev/). Fixtures live under `.gaia/cli/test-fixtures/`. GAIA's shell layer is tested by [bats](https://github.com/bats-core/bats-core) suites under `.gaia/scripts/tests/` and `.gaia/tests/`.
+| Tests | Where they live | What runs them |
+|---|---|---|
+| CLI ([Vitest](https://vitest.dev/)) | Beside the source under `.gaia/cli/src/`, with fixtures in `.gaia/cli/test-fixtures/` | The required [CLI check](/contributors/ci/#cli-testsyml) |
+| Shell ([bats](https://github.com/bats-core/bats-core)) | `.gaia/scripts/tests/` and `.gaia/tests/` | The required [`Audit CI Tests`](/contributors/ci/#audit-ci-testsyml) check |
 
-When a commit touches `.gaia/cli/`, the [Quality Gate](/reference/gates/#quality-gate) adds the CLI's typecheck and lint. The required CI check also runs the CLI's Vitest tests (see [CI workflows](/contributors/ci/#cli-testsyml)). The required `Audit CI Tests` check runs the bats suites that cover the files you changed (see [audit-ci-tests.yml](/contributors/ci/#audit-ci-testsyml)); the verification runner runs no bats. To run any of them on demand, ask:
+When a commit touches `.gaia/cli/`, the [Quality Gate](/reference/gates/#quality-gate) adds the CLI's typecheck and lint, but no tests. To run the tests yourself, ask:
 
 ```text
 Run the CLI's typecheck, lint, and Vitest tests, then the bats suites that cover the files I changed, under bash 5. Fix anything that fails.
 ```
 
-The prompt asks for bash 5 because CI uses it. macOS ships bash 3.2, where some failing assertions pass silently, so a local pass there is weaker than CI's.
+Bash 5 matters because CI uses it. Under macOS's bash 3.2, some failing assertions pass silently.
 
 ## Surfaces excluded from this reference
 

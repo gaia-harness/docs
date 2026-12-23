@@ -9,7 +9,7 @@ tableOfContents:
 
 import Nudge from '../../../components/Nudge.astro';
 
-`/setup-gaia` sets up a GAIA project on your machine and connects it to GitHub. On a new project, `/gaia-init` runs it for you. You can run it again any time. It checks what is still needed and runs only those steps.
+`/setup-gaia` sets up a GAIA project on your machine and connects it to GitHub. On a new project, `/gaia-init` runs it for you. You can run it again any time, and it runs only the steps still needed.
 
 It covers three things:
 
@@ -17,7 +17,7 @@ It covers three things:
 - **The GitHub repository**: creating or connecting it, and, if you are a repo admin, applying GAIA's recommended repo settings.
 - **Team settings**: shared defaults your whole team uses.
 
-Type `/setup-gaia` yourself; Claude does not start it when you ask in plain language. Run it from your main checkout, not a worktree.
+Type `/setup-gaia` yourself. Claude does not start it when you ask in plain language. Run it from your main checkout, not a worktree.
 
 ## When to use this
 
@@ -26,18 +26,18 @@ Type `/setup-gaia` yourself; Claude does not start it when you ask in plain lang
 - To connect GitHub to a project that skipped it.
 - On a new project, only if `/gaia-init` stopped before setup finished.
 
-On a project that is fully set up, it only repairs GAIA's GitHub labels and, when a repo admin runs it, restores a missing `GAIA-Audit` required check.
-
 ## The flow
 
 ### 1. Prerequisites
 
 Setup checks these every time:
 
-- **Tool versions.** [Node](/reference/tools/#node), [git](https://git-scm.com/), [jq](https://jqlang.org/), and `lsof` on macOS or `ss` on Linux. If one is missing or too old, GAIA walks you through the update before setup goes on. A step that needs your password comes to you as `! <command>` to type in the prompt. See [Tools](/reference/tools/#checked-on-every-setup-and-update).
-- **pnpm and Chromium.** Setup installs [pnpm](https://pnpm.io/) and [Chromium](https://www.chromium.org/), the browser GAIA's tests run in, if they are missing. It asks before updating an older pnpm. See [pnpm](/reference/tools/#pnpm) and [Chromium](/reference/tools/#chromium).
+- **Tool versions.** [Node](/reference/tools/#node), [git](https://git-scm.com/), [jq](https://jqlang.org/), and `lsof` on macOS or `ss` on Linux. If one is missing or too old, GAIA walks you through the update first. See [Tools](/reference/tools/#checked-on-every-setup-and-update).
+- **pnpm and Chromium.** Setup installs [pnpm](/reference/tools/#pnpm) and [Chromium](/reference/tools/#chromium), the browser GAIA's tests run in, if they are missing. It asks before updating an older pnpm.
 - **Git hooks.** If GAIA's [git hooks](/workflow/git-conventions/#native-git-hooks) are off, setup asks to turn them on.
-- **GitHub CLI.** If `gh` is missing or not logged in, setup warns, skips the GitHub settings, and finishes everything else. GAIA's pull request workflow needs it, so install it from [cli.github.com](https://cli.github.com/), run `gh auth login`, then run `/setup-gaia` again.
+- **GitHub CLI.** If `gh` is missing or not logged in, setup skips the GitHub settings and finishes everything else.
+
+GAIA's pull request workflow needs `gh`. To add it later, install it from [cli.github.com](https://cli.github.com/), run `gh auth login`, then run `/setup-gaia` again.
 
 ### 2. Per-machine setup
 
@@ -50,17 +50,21 @@ Runs once per clone:
 
 #### Sandbox decision
 
-Claude Code's [sandbox](https://code.claude.com/docs/en/sandboxing) limits what shell commands can reach. GAIA works inside it, but it blocks `gh` and git over HTTPS until you allow each one, so it is opt-in. If you use `docker`, setup lets it run outside the sandbox.
+Claude Code's [sandbox](https://code.claude.com/docs/en/sandboxing) limits what shell commands can reach. GAIA works inside it, but it blocks `gh` and git over HTTPS until you allow each one, so it is opt-in.
 
-Setup asks about it only when your team recommends it. If your machine can't run the sandbox, setup tells you what it needs: WSL2 on Windows, or bubblewrap and socat on Linux. Your answer applies to this machine only. If you say yes, setup turns the sandbox on as its last step, and it takes effect in the same session.
+- Setup asks about it only when your team recommends it. Your answer applies to this machine only.
+- It needs WSL2 on Windows, or bubblewrap and socat on Linux. Setup tells you if something is missing.
+- If you say yes, setup turns it on as its last step. If you use `docker`, setup lets it run outside the sandbox.
 
 ### 3. GitHub repository
 
 On a new project, this is the first question:
 
-- **Create the repo on GitHub** (recommended). You choose your personal account or one of your organizations. The repo is private unless you confirm otherwise. Setup pushes `main` and turns on GitHub's secret-scanning push protection where GitHub offers it. It then waits up to about 90 seconds for CI to start on that push. GitHub sometimes leaves Actions off on a new repo, so if no run starts, setup asks you to click **Enable Actions** in the repo's Actions tab and, once you confirm, starts the first run itself. If you skip, or no run starts, it gives you the command to start it later.
+- **Create the repo on GitHub** (recommended). You choose your personal account or an organization. The repo is private unless you confirm otherwise. Setup pushes `main` and turns on GitHub's secret-scanning push protection where GitHub offers it.
 - **Use an existing repo.** Nothing is created.
 - **Set one up manually.** Setup prints the commands. Run `/setup-gaia` again once you have pushed.
+
+After creating a repo, setup waits up to about 90 seconds for CI to start. GitHub sometimes leaves Actions off on a new repo. If no run starts, setup asks you to click **Enable Actions** in the repo's Actions tab, then starts the first run itself.
 
 If `.github/CODEOWNERS` still has the placeholder owner from `/gaia-init`, setup offers to fill in your GitHub handle.
 
@@ -68,15 +72,30 @@ If `.github/CODEOWNERS` still has the placeholder owner from `/gaia-init`, setup
 
 If you are a repo admin, setup applies GAIA's recommended repo settings:
 
-- **Branch protection** on `main`, if it has none. Approvals are not required, so you can merge your own pull requests.
-- **Required checks.** A pull request can merge only after it passes GAIA's [code review](/workflow/code-audit-team/) and its tests, shell checks, and [duplicate value set check](/reference/gates/#duplicate-value-sets), even when someone merges it on github.com. Repo admins can still override this on github.com. The required checks are `GAIA-Audit`, `Vitest and Playwright`, `Shellcheck and bats`, and `Value sets`. If your project set up its required checks before GAIA 2.4.0, setup does not add `Value sets`. A repo admin adds it in the repository settings.
-- **Delete branches on merge.**
-- **Auto-merge**, so GitHub merges a pull request once its checks pass.
-- **Security fixes.** GAIA's [`/update-deps`](/maintenance/update-deps/#why-not-dependabot-pull-requests) fixes vulnerable packages and tests every fix before it merges. [Dependabot](https://docs.github.com/en/code-security/dependabot) alerts stay on, but Dependabot's fix pull requests are turned off to let GAIA handle them.
+| Setting | What it does |
+|---|---|
+| Branch protection | Protects `main`, if nothing does yet. Approvals are not required, so you can merge your own pull requests. |
+| [Required checks](#required-checks) | A pull request can merge only after GAIA's checks pass. |
+| Delete branches on merge | GitHub removes a branch once it merges. |
+| Auto-merge | GitHub merges a pull request once its checks pass. |
+| Security fixes | GAIA's [`/update-deps`](/maintenance/update-deps/#why-not-dependabot-pull-requests) fixes vulnerable packages. [Dependabot](https://docs.github.com/en/code-security/dependabot) alerts stay on, but its fix pull requests are turned off. |
 
 On a repo setup just created, it applies them all without asking. On an existing repo, it asks before turning on branch deletion and auto-merge.
 
-If you are not an admin, setup skips these and tells you what an admin needs to do. The rest of setup still finishes.
+If you are not an admin, setup skips these, tells you what an admin needs to do, and finishes the rest.
+
+#### Required checks
+
+These apply even when someone merges on github.com, though repo admins can still override them there.
+
+| Check | What it covers |
+|---|---|
+| `GAIA-Audit` | GAIA's [code review](/workflow/code-audit-team/) |
+| `Vitest and Playwright` | The app's tests |
+| `Shellcheck and bats` | Shell script checks and tests |
+| `Value sets` | [Duplicate value sets](/reference/gates/#duplicate-value-sets) |
+
+If your project set up its required checks before GAIA 2.4.0, setup does not add `Value sets`. A repo admin adds it in the repository settings.
 
 ### 4. Team settings
 
@@ -89,11 +108,11 @@ Two settings are shared with your team through `.gaia/project.json`:
 
 ### 5. Squash-only merges
 
-Claude always squash-merges, so each pull request lands as one commit titled with the pull request's title. GAIA makes merges on github.com work the same way. If you are a repo admin, setup turns on squash-only merges. On a repo it just created, it does so without asking. On an existing repo, it asks, and you can keep your current merge settings.
+Claude always squash-merges, so each pull request lands as one commit titled with the pull request's title. If you are a repo admin, setup makes merges on github.com work the same way. On an existing repo, it asks first, and you can keep your current merge settings.
 
 ### 6. Labels
 
-Setup adds GAIA's [labels](/reference/labels/) to your GitHub repo, leaving your label colors alone except on a label it renames. If you can't edit labels, it prints the commands for someone who can, and carries on.
+Setup adds GAIA's [labels](/reference/labels/) to your GitHub repo. If you can't edit labels, it prints the commands for someone who can, and carries on.
 
 ### 7. Statusline
 
@@ -101,11 +120,13 @@ If you already use your own Claude Code statusline, setup asks how to combine it
 
 ### 8. New setup steps from later releases
 
-A GAIA release can add a setup step. `/setup-gaia` runs any new step you haven't done yet, so you never set up again from scratch. Some steps need a repo admin. If you are not one, setup says the step is waiting for an admin.
+A GAIA release can add a setup step. `/setup-gaia` runs any you haven't done yet, so you never set up again from scratch. If a step needs a repo admin and you are not one, setup says so.
 
 ### 9. Finish
 
-Setup ends by telling you whether anything is left, such as a setting that needs a repo admin. When a repo admin runs it on `main`, the team's answers are committed and pushed so the whole team gets them. Setup tells you at the start that it may commit and push to `main`, and does not ask again.
+Setup ends by telling you whether anything is left, such as a setting that needs a repo admin.
+
+When a repo admin runs it on `main`, it commits and pushes the team's answers so the whole team gets them. Setup tells you at the start that it may push to `main`, and does not ask again.
 
 Type `/clear` to start your first feature with a fresh context. See [Onboarding, as you build](/getting-started/onboarding/) for what happens next.
 

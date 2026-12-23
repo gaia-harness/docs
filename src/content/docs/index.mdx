@@ -18,7 +18,7 @@ Open a terminal to run `npx create-gaia` and `claude`. Many of the Claude Code f
 - The [GitHub CLI](https://cli.github.com/), `gh`, authenticated with `gh auth login`. GAIA's pull request and merge workflow runs on it.
 - git 2.40 or later, jq 1.6 or later, and `lsof` on macOS or `ss` on Linux. See [Tools](/reference/tools/#checked-on-every-setup-and-update).
 
-`pnpm` is not required up front. If `pnpm install` runs (the default) and [pnpm](https://pnpm.io/) is missing, `create-gaia` installs it for you. With `--no-install`, it installs nothing. GAIA uses pnpm 12, pinned in `package.json`.
+You don't need [pnpm](https://pnpm.io/) up front. `create-gaia` installs it if it is missing. GAIA uses pnpm 12, pinned in `package.json`.
 
 ## New GAIA project
 
@@ -28,20 +28,22 @@ To start a new project, run this in the terminal:
 npx create-gaia@latest my-app
 ```
 
-`my-app` becomes the project directory. It must be empty or not exist yet. `create-gaia` won't write into a folder that already has files in it.
+`my-app` becomes the project directory. It must be empty or not exist yet. `create-gaia` then:
 
 1. Downloads the latest GAIA release bundle and extracts it
 2. Runs `git init` and creates a single `chore: scaffold from GAIA <version>` commit
 3. Installs the packages
 4. Launches Claude Code in the project directory and runs `/gaia-init` automatically
 
-Follow along with the `/gaia-init` [walkthrough](/getting-started/gaia-init/). Once setup is done, the [Workflow overview](/workflow/) shows how a normal session works, and [Onboarding, as you build](/getting-started/onboarding/) shows what GAIA does as your first commits and pull requests land.
+Follow along with the `/gaia-init` [walkthrough](/getting-started/gaia-init/). Once setup is done:
 
-The project is a pnpm workspace: the shared Claude setup at the root, and the React app in `apps/web/`. See [Project layout](/getting-started/project-layout/).
+- [Workflow overview](/workflow/) shows how a normal session works.
+- [Onboarding, as you build](/getting-started/onboarding/) shows what GAIA does as your first commits and pull requests land.
+- [Project layout](/getting-started/project-layout/) shows what is where.
 
 ### Permissions on the first run
 
-`npx create-gaia` starts Claude Code in [auto mode](https://code.claude.com/docs/en/permission-modes), which skips routine permission prompts. Setup rewrites files, installs tools, and connects GitHub, so in the default mode it would stop to ask your permission many times. If auto mode is not available to you, setup still runs and asks more often.
+`npx create-gaia` starts Claude Code in [auto mode](https://code.claude.com/docs/en/permission-modes), so setup doesn't stop many times to ask your permission. If auto mode is not available to you, setup still runs and asks more often.
 
 The session stays in auto mode after setup ends. Press Shift+Tab to leave it. A new session starts in your usual mode.
 
@@ -79,6 +81,16 @@ To install a specific version of GAIA instead of the latest:
 npx create-gaia@latest my-app --version v2.0.0
 ```
 
-Other flags: `--no-install` skips the dependency install, `--no-git` skips `git init` and the first commit, and `--no-claude` skips launching Claude Code. It prints the next steps instead: `cd` into the project, run `claude --permission-mode auto`, then run `/gaia-init` in Claude Code. You get the same steps when the `claude` command is not installed.
+### Other flags
 
+| Flag | What it skips |
+|---|---|
+| `--no-install` | Installing pnpm and the packages |
+| `--no-git` | `git init` and the first commit |
+| `--no-claude` | Launching Claude Code |
 
+With `--no-claude`, or when the `claude` command is not installed, `create-gaia` prints the next steps instead:
+
+1. `cd` into the project
+2. Run `claude --permission-mode auto`
+3. Run `/gaia-init` in Claude Code
