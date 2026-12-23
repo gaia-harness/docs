@@ -9,11 +9,11 @@ import BandScale from '../../../components/BandScale.astro';
 
 Everything GAIA adds to a session takes up part of Claude's context window, the fixed amount of text Claude can hold at once. GAIA keeps that part small. Each instruction lives in one place, and most load only when a task needs them.
 
-Figures were measured on Opus 5.6 in a new GAIA 2.4.0 project. Percentages are of a 1M-token context window.
+Figures were measured on Opus 5.6 in a new GAIA 2.4.0 project. Percentages are of Claude Code's 400K-token auto-compact window, the default on a 1M-token model.
 
 ## At session start
 
-GAIA adds 6,751 tokens to a session before you type anything: 0.68% of the window.
+GAIA adds 6,751 tokens to a session before you type anything: 1.69% of the auto-compact window.
 
 | What loads in every session | Tokens |
 | --- | --- |
@@ -22,13 +22,13 @@ GAIA adds 6,751 tokens to a session before you type anything: 0.68% of the windo
 | The root `CLAUDE.md` | 739 |
 | [Skill](/skills/) descriptions, including the commands Claude can start itself (7) | 548 |
 | [Agent](/reference/agents/) descriptions (5) | 479 |
-| **Total** | **6,751 (0.68%)** |
+| **Total** | **6,751 (1.69%)** |
 
 On `main` the total is lower, because the instructions for working on a branch are left out.
 
 ### From `apps/web/`
 
-A session started from `apps/web/` begins at 7,878 tokens (0.79%). It adds `apps/web/CLAUDE.md` (280) and the descriptions of the 8 frontend skills (847).
+A session started from `apps/web/` begins at 7,878 tokens (1.97%). It adds `apps/web/CLAUDE.md` (280) and the descriptions of the 8 frontend skills (847).
 
 ### Your own setup
 
@@ -44,9 +44,9 @@ Most rules load only when Claude works on a file they cover. A task on one compo
 | Frontend rules (6 of 10) | 4,349 |
 | Frontend skill descriptions (8) | 1,063 |
 | `apps/web/CLAUDE.md` | 237 |
-| **Added by the task** | **7,348 (0.73%)** |
+| **Added by the task** | **7,348 (1.84%)** |
 
-With the startup load, the session held 14,099 tokens of GAIA (1.41%).
+With the startup load, the session held 14,099 tokens of GAIA (3.52%).
 
 ## Skills
 
@@ -54,9 +54,9 @@ Until a skill is used, it costs only its description. Then Claude reads its `SKI
 
 | Skill | Description | `SKILL.md` | Extra files | Most when used |
 | --- | --- | --- | --- | --- |
-| `new-component` | 169 | 1,413 | none | 1,413 (0.14%) |
-| `react-code` | 114 | 1,018 | 535 (2 files) | 1,553 (0.16%) |
-| `gaia-next` | 83 | 3,551 | none | 3,551 (0.36%) |
+| `new-component` | 169 | 1,413 | none | 1,413 (0.35%) |
+| `react-code` | 114 | 1,018 | 535 (2 files) | 1,553 (0.39%) |
+| `gaia-next` | 83 | 3,551 | none | 3,551 (0.89%) |
 
 ## Hooks
 
