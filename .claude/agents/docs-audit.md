@@ -45,7 +45,7 @@ Verify claims against the right region of `~/Development/gaia-react/gaia/`:
 | Hooks and their behavior | `gaia/.claude/hooks/*.sh` and `gaia/.claude/settings.json` matchers |
 | Subagents | `gaia/.claude/agents/*.md` |
 | Rules files | `gaia/.claude/rules/*.md` (top level) for adopter; `gaia/.claude/rules/maintainers/*.md` is contributor-only |
-| Project structure / scaffolding | `gaia/app/`, `gaia/.claude/`, `gaia/wiki/modules/` |
+| Project structure / scaffolding | `gaia/apps/web/app/`, `gaia/apps/web/.claude/`, `gaia/.claude/`, `gaia/wiki/modules/` |
 | Architecture / feature catalog | `gaia/wiki/index.md` for index; specific pages for context |
 | Release / distribution mechanics | `gaia/.gaia/release-exclude`, `gaia/.gaia/release-scrub.yml`, `gaia/.github/workflows/release.yml`, `gaia/wiki/concepts/Release Workflow.md`, `gaia/wiki/decisions/Bundle-time Scrub.md` (all contributor-only) |
 | Versioning / changelog | `gaia/CHANGELOG.md` (contributor-only), `gaia/package.json` `version`, `gaia/.gaia/VERSION` |

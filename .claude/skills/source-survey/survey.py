@@ -32,21 +32,22 @@ CONTRIBUTOR_PAGES = 'contributors' + os.sep
 
 CLI_SRC = '.gaia/cli/src'
 MAX_CLI_DEPTH = 3
+# The web app's folder: apps/web from 2.4.0, frontend/ from 2.0.0 to 2.3.1.
+WEB_ROOTS = ('apps/web/', 'frontend/')
 # Dirs whose files are surface records. A docs path under one of these that is
 # missing from source is a DOC-ORPHAN; any other missing path (runtime files such
 # as .gaia/local/* or settings.local.json) is created in the adopter's project.
 SURFACE_DIRS = (
     '.claude/commands/', '.claude/skills/', '.claude/hooks/', '.claude/rules/', '.claude/agents/',
-    '.claude/doctrine/', 'frontend/.claude/skills/', 'frontend/.claude/rules/', 'frontend/.claude/agents/',
-    'frontend/.claude/instructions/', '.github/workflows/', '.githooks/', 'wiki/',
-    '.gaia/scripts/', '.gaia/statusline/', '.gaia/audit-ci.yml',
-)
+    '.claude/doctrine/', '.github/workflows/', '.githooks/', 'wiki/',
+    '.gaia/scripts/', '.gaia/statusline/', '.gaia/audit-ci.yml', '.gaia/audit/',
+) + tuple(root + '.claude/' + kind for root in WEB_ROOTS for kind in ('skills/', 'rules/', 'agents/', 'instructions/'))
 # The router tables CLI modules hand to lookupOwn(...) or handlers:. lookupOwn is
 # a generic own-property lookup, so any other table it reads is a value table.
 ROUTER_TABLES = ('SUBCOMMAND_HANDLERS', 'ACTIONS')
 ROUTER_SIGNAL = re.compile(r"lookupOwn\((?:%s)\b|handlers:|\b(?:sub|subcommand|action) === '" % '|'.join(ROUTER_TABLES))
 # Installed per machine and gitignored, so never in the committed tree.
-PER_MACHINE = ('frontend/.claude/skills/react-doctor',)
+PER_MACHINE = tuple(root + '.claude/skills/react-doctor' for root in WEB_ROOTS)
 ANY_MARKER = re.compile(r'^\s*(?:<!--|#)\s*gaia:maintainer-only:(start|end)\b')
 AUDIENCES = ('adopter', 'contributor', 'mixed')
 
@@ -352,6 +353,9 @@ class Survey:
         self.items.sort(key=lambda r: (r['kind'], r['name'], r['path']))
         return self.items
 
+    def web_files(self, pattern):
+        return [path for root in WEB_ROOTS for path in self.files(root + pattern)]
+
     def walk_commands(self):
         for path in self.files('.claude/commands/*.md'):
             text = self.read(path)
@@ -360,7 +364,7 @@ class Survey:
             self.add('command', path, name, frontmatter_field(frontmatter, 'description'), text)
 
     def walk_skills(self):
-        for skills_dir in ('.claude/skills', 'frontend/.claude/skills'):
+        for skills_dir in ('.claude/skills',) + tuple(root + '.claude/skills' for root in WEB_ROOTS):
             for path in self.files(skills_dir + '/**/*'):
                 if path.startswith(PER_MACHINE) or path.startswith('.claude/skills/gaia/references/'):
                     continue
@@ -485,13 +489,13 @@ class Survey:
         for path in self.files('.githooks/*'):
             self.add('githook', path, os.path.basename(path), comment_description(self.read(path)), self.read(path))
         rules = self.files('.claude/rules/*.md') + self.files('.claude/rules/maintainers/*.md')
-        for path in rules + self.files('frontend/.claude/rules/*.md'):
+        for path in rules + self.web_files('.claude/rules/*.md'):
             text = self.read(path)
             frontmatter, body = split_frontmatter(text)
             base = os.path.basename(path)[:-3]
             if '/maintainers/' in path:
                 name = 'maintainers/' + base
-            elif path.startswith('frontend/'):
+            elif path.startswith(WEB_ROOTS):
                 name = 'frontend:' + base
             else:
                 name = base
@@ -501,13 +505,14 @@ class Survey:
             frontmatter, _ = split_frontmatter(text)
             name = frontmatter_field(frontmatter, 'name') or os.path.basename(path)[:-3]
             self.add('agent', path, name, frontmatter_field(frontmatter, 'description'), text)
-        for path in self.files('frontend/.claude/agents/code-audit-frontend/*.md'):
+        for path in self.web_files('.claude/agents/code-audit-frontend/*.md'):
             text = self.read(path)
             frontmatter, body = split_frontmatter(text)
             name = 'code-audit-frontend/' + os.path.basename(path)[:-3]
             self.add('agent', path, name, frontmatter_field(frontmatter, 'description') or first_h1(body), text)
-        for kind, pattern in (('doctrine', '.claude/doctrine/*.md'), ('instruction', 'frontend/.claude/instructions/*.md')):
-            for path in self.files(pattern):
+        for kind, paths in (('doctrine', self.files('.claude/doctrine/*.md')),
+                            ('instruction', self.web_files('.claude/instructions/*.md'))):
+            for path in paths:
                 text = self.read(path)
                 frontmatter, body = split_frontmatter(text)
                 description = frontmatter_field(frontmatter, 'description') or first_h1(body)
@@ -515,6 +520,9 @@ class Survey:
         if self.exists('.gaia/audit-ci.yml'):
             text = self.read('.gaia/audit-ci.yml')
             self.add('audit-config', '.gaia/audit-ci.yml', 'audit-ci.yml', comment_description(text, shebang=False), text)
+        path_classes = '.gaia/audit/path-classes.json'
+        if self.exists(path_classes):
+            self.add('audit-config', path_classes, 'path-classes.json', None, self.read(path_classes))
         for path in self.files('.github/workflows/*.yml'):
             text = self.read(path)
             match = re.search(r'^name:\s*(.+)$', text, re.M)

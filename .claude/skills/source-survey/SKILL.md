@@ -59,6 +59,8 @@ The steps below are the contract the script implements. When you change one, cha
 
 ### Step 2: Walk the surface layers
 
+The web app is `apps/web/` from 2.4.0 and was `frontend/` from 2.0.0 to 2.3.1. The script walks both, so a survey of an older ref still works; the paths below name the current folder.
+
 Walk the layers below, sorted by path. For each item, capture a record:
 
 ```
@@ -96,7 +98,7 @@ Set `excluded_from_docs` when the item matches `DO_NOT_DOCUMENT`.
 
 #### Layer 2: skills
 
-`.claude/skills/**` and `frontend/.claude/skills/**`, except `.claude/skills/gaia/references/` (Layer 3) and the per-machine, gitignored `frontend/.claude/skills/react-doctor`.
+`.claude/skills/**` and `apps/web/.claude/skills/**`, except `.claude/skills/gaia/references/` (Layer 3) and the per-machine, gitignored `apps/web/.claude/skills/react-doctor`.
 
 - Each `SKILL.md` → `kind = "skill"`, `name` = frontmatter `name`, `description` = frontmatter `description` (it holds the trigger phrases).
 - Every other file (references, templates, scripts) → `kind = "skill-file"`, `name` = path, `description` = frontmatter `description`, else H1, else the first prose line. Some carry maintainer-only blocks, so they are surveyed like any shipped file.
@@ -131,11 +133,11 @@ Per record:
 - **Hooks:** `.claude/hooks/**/*.sh` outside `lib/` → `kind = "hook"`, `name` = filename, `description` = first comment line after the shebang that is not a `shellcheck` directive.
 - **Hook libraries:** `.claude/hooks/lib/*` → `kind = "hook-lib"`, `name` = filename, `description` = frontmatter `description` or H1 for `.md`, first comment line otherwise.
 - **Git hooks:** `.githooks/*` → `kind = "githook"`, `name` = filename, `description` = first comment line. `pre-push` is contributor-only.
-- **Rules:** `.claude/rules/*.md`, `.claude/rules/maintainers/*.md` (contributor-only) and `frontend/.claude/rules/*.md` → `kind = "rule"`, `name` = basename for root rules, `maintainers/<basename>`, or `frontend:<basename>` (`frontend:i18n`); `description` = frontmatter `description` or H1.
-- **Agents:** `.claude/agents/*.md` → `kind = "agent"`, `name` = frontmatter `name`, `description` = frontmatter `description`. Plus the frontend auditor's extension files, `frontend/.claude/agents/code-audit-frontend/*.md`, as `code-audit-frontend/<basename>`.
+- **Rules:** `.claude/rules/*.md`, `.claude/rules/maintainers/*.md` (contributor-only) and `apps/web/.claude/rules/*.md` → `kind = "rule"`, `name` = basename for root rules, `maintainers/<basename>`, or `frontend:<basename>` (`frontend:i18n`); `description` = frontmatter `description` or H1.
+- **Agents:** `.claude/agents/*.md` → `kind = "agent"`, `name` = frontmatter `name`, `description` = frontmatter `description`. Up to 2.3.1, plus the frontend auditor's extension files, `apps/web/.claude/agents/code-audit-frontend/*.md`, as `code-audit-frontend/<basename>`.
 - **Doctrine:** `.claude/doctrine/*.md` (injected by hooks) → `kind = "doctrine"`, `name` = basename.
-- **Instructions:** `frontend/.claude/instructions/*.md` (runbooks Claude follows on request) → `kind = "instruction"`, `name` = basename.
-- **Audit config:** `.gaia/audit-ci.yml` (the Code Audit Team roster, cited by adopter pages) → `kind = "audit-config"`, `name` = `audit-ci.yml`, `description` = first comment line.
+- **Instructions:** `apps/web/.claude/instructions/*.md` (runbooks Claude follows on request) → `kind = "instruction"`, `name` = basename.
+- **Audit config:** `.gaia/audit/path-classes.json` (which paths the audit checks, and how) → `kind = "audit-config"`, `name` = `path-classes.json`, no description. Up to 2.3.1 it was `.gaia/audit-ci.yml` (`name` = `audit-ci.yml`, `description` = first comment line).
 - **CI workflows:** `.github/workflows/*.yml` → `kind = "workflow"`, `name` = filename, `description` = top-level `name:`.
 - **Wiki pages:** `wiki/**/*.md` minus `wiki/.obsidian/` → `kind = "wiki-page"`, `name` = the full `wiki/...` path (the snapshot keys on it, so any other form turns every page into a false NEW + REMOVED pair), `description` = frontmatter `description`, else H1.
 
@@ -150,7 +152,7 @@ Read every `.md` and `.mdx` under `src/content/docs/`. Pages under `contributors
 - **Slash commands:** a span whose first token is `/<name>`. It is an orphan when it is not a current command or skill but was one in the previous snapshot, or carries a GAIA prefix (`/gaia-`, `/setup-`, `/update-`, `/speckit.`). Claude Code built-ins (`/clear`) never match.
 - **Skills:** a span that is exactly a skill name from the previous snapshot that no longer exists.
 - **CLI:** a span starting `gaia <ns> [<sub>]` whose namespace, or subcommand under a routed namespace, does not exist.
-- **Source paths:** a span under a surface folder (`.claude/{commands,skills,hooks,rules,agents,doctrine}/`, the matching `frontend/.claude/` folders, `.github/workflows/`, `.githooks/`, `wiki/`, `.gaia/scripts/`, `.gaia/statusline/`, `.gaia/audit-ci.yml`) that is missing from the tree. Any other missing path is a file the adopter's project creates at run time (`.gaia/local/*`, `settings.local.json`), and the per-machine `react-doctor` skill is skipped.
+- **Source paths:** a span under a surface folder (`.claude/{commands,skills,hooks,rules,agents,doctrine}/`, the matching `apps/web/.claude/` folders, `.github/workflows/`, `.githooks/`, `wiki/`, `.gaia/scripts/`, `.gaia/statusline/`, `.gaia/audit/`, `.gaia/audit-ci.yml`) that is missing from the tree. Any other missing path is a file the adopter's project creates at run time (`.gaia/local/*`, `settings.local.json`), and the per-machine `react-doctor` skill is skipped.
 
 ### Step 5: Load the previous snapshot
 
