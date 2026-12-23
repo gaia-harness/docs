@@ -74,7 +74,9 @@ Before the main session hands work to agents, GAIA checks that session's own rea
 
 - **When you are at the session**, a 5-hour limit at its warning level makes Claude ask how to go on. Claude offers to split the work when it divides at the next step, to wait when the limit would run out before the reset, and always to push through, which draws on paid usage. When pushing through is the only option, Claude goes on without asking.
 - **When you are away**, Claude splits the work at the warning level. At the critical level Claude saves its place and stops, leaving a prompt you can paste to resume after the reset.
-- **The 7-day limit** never holds up the work at hand. At its warning level or higher, Claude puts off optional heavy work, such as a [`/gaia-fitness`](/maintenance/fitness/) run or a batch of [`/gaia-debt`](/workflow/debt/) fixes.
+- **The 7-day limit** does not stop work already under way. At its warning level or higher, Claude puts off optional heavy work, such as a [`/gaia-fitness`](/maintenance/fitness/) run or a batch of [`/gaia-debt`](/workflow/debt/) fixes.
+
+[`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) also takes no new job once either limit reaches its [line](/workflow/autonomy/#the-fields), 90% by default.
 
 GAIA also checks the limits before each large hand-off to agents, such as each time it starts [the audit](/workflow/code-audit-team/), not only the first time a limit reaches a level.
 
@@ -118,7 +120,7 @@ Until this machine has run its setup, the right side shows one nudge and nothing
 
 <Row><S c="#f0abfc">⚙️ /setup-gaia (Required)</S></Row>
 
-While [`/gaia-init`](/getting-started/gaia-init/) or [`/setup-gaia`](/getting-started/setup-gaia/) is running, the right side stays empty. If a session ends partway through setup, the nudge comes back within two hours.
+While [`/gaia-init`](/getting-started/gaia-init/) or [`/setup-gaia`](/getting-started/setup-gaia/) is running, the right side stays empty. If `/setup-gaia` ends partway, the nudge comes back within two hours. If `/gaia-init` ends partway, the right side stays empty until you run `/gaia-init` again and it finishes.
 
 ### In a linked worktree
 

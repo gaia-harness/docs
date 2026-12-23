@@ -37,12 +37,15 @@ A step not listed here runs on your session's model. That covers `/gaia-debt`, `
 | Workflow | Step | Model |
 |---|---|---|
 | [The audit](/workflow/code-audit-team/) | [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), for every test the pull request changed before the audit, and in the audit for the tests its fixes touched | Opus |
+| | Fixing the tests the evaluator sends back, before the audit | Sonnet |
 | | Reading your requirements from the record of your prompts | Sonnet |
 | | The [code review](/workflow/code-audit-team/#the-code-review), Claude Code's `/code-review`, for each review the audit makes | Opus, at the `high` review level |
 | | [`audit-refuter`](/reference/agents/#audit-refuter), which challenges a Critical or Major finding and settles a finding the fixer disputes | Sonnet |
 | | The fixer | Sonnet |
 | | [`security-test-writer`](/reference/agents/#security-test-writer), for each security behavior a fix adds or changes | Sonnet |
-| | The specialist audit's judge, for a Critical or Major finding still standing after its fixes | Opus |
+| | The judge, for a Critical or Major finding still standing after the specialist audit's fixes, or one whose repair conflicts with a requirement you stated | Opus |
+| | Checking the repair the judge chose, before the fixer makes it | Opus |
+| | The prose check, on wording the audit's fixes wrote and on a repeat audit of wording-only changes | Opus |
 | | [`pr-reviewer`](/reference/agents/#pr-reviewer), in the specialist audit and on a pull request the audit skips | Opus |
 | [`/gaia-fitness`](/maintenance/fitness/) | [`fitness-judge`](/reference/agents/#fitness-judge), and the agent that proposes fixes | Sonnet |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | Writing the report, then applying it | Sonnet, one agent each |

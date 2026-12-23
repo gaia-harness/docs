@@ -17,7 +17,8 @@ Two commands work through the debt:
 
 | Source | What it files |
 | --- | --- |
-| The [PR review](/workflow/code-audit-team/#the-pr-review) on a pull request the audit skips | A finding you choose to file instead of fixing |
+| Claude, during any change | A real problem outside the change that it does not fix there, including one it finds when it reviews its own branch before the audit |
+| The [PR review](/workflow/code-audit-team/#the-pr-review) on a pull request the audit skips | A finding Claude files, with its reason, instead of fixing |
 | The [worthiness step](/workflow/testing/#the-worthiness-step) | A test that needs work but is not one the branch wrote |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | Problems outside what it may change, such as an instruction file that contradicts the wiki |
 | [`/gaia-wiki`](/maintenance/wiki/) | Lint findings in files outside the wiki, which a wiki branch cannot change |

@@ -60,7 +60,7 @@ GAIA generates every branch name, in the form `<kind>/<rest>`:
 |---|---|
 | Ad-hoc work | `<type>/[<issue>-]<slug>`, for example `fix/142-login-redirect` |
 | A tech-debt fix (`/gaia-debt`) | `debt/<n>-<slug>`, or `debt/<a>-<b>-batch` for a batch |
-| Maintenance commands | `deps/`, `update/`, `wiki/`, `cleanse/`, `codify/`, `fitness/`, or `residue/` plus a timestamp |
+| Maintenance commands | `deps/`, `wiki/`, `cleanse/`, `codify/`, `fitness/`, or `residue/` plus a timestamp, and `update/v<version>-<timestamp>` for `/update-gaia` |
 
 `<type>` is the [Conventional Commits](https://www.conventionalcommits.org/) type (`feat`, `fix`, `chore`, and the rest), the same one the pull request title uses. See [Git hooks and conventions](/workflow/git-conventions/).
 
@@ -158,7 +158,7 @@ A draft tells reviewers the pull request is still in progress. GAIA marks it rea
 
 ## 5. Audit
 
-GAIA audits every pull request before merge, including small one-off changes. First it runs the [worthiness step](/workflow/testing/#the-worthiness-step) on tests that need it. GAIA then has Claude review its own branch the way the audit will and fix what it finds. Then one audit reviews the pull request, fixes the Critical and Major findings the review raises and the Minor ones on lines the pull request wrote, runs the gates, waits for CI, and either clears the pull request or parks it with the reason. A clean audit marks the draft ready for review. When the change touches paths flagged for a closer look, the review left a serious finding unfixed, or it raised a security finding, GAIA offers a specialist audit, which can take a [light review](/workflow/code-audit-team/#light-review) and adds the [PR review](/workflow/code-audit-team/#the-pr-review) of the whole pull request. See [the audit](/workflow/code-audit-team/).
+GAIA audits every pull request before merge, including small one-off changes. First it runs the [worthiness step](/workflow/testing/#the-worthiness-step) on tests that need it. GAIA then has Claude review its own branch the way the audit will and fix what it finds. Then one audit reviews the pull request, fixes the Critical and Major findings the review raises and the Minor ones on lines the pull request wrote, runs the gates, waits for CI, and either clears the pull request or parks it with the reason. A clean audit marks the draft ready for review. When the change touches paths flagged for a closer look, the review left a serious finding unfixed, or it raised a security finding, GAIA offers a specialist audit, which adds the [PR review](/workflow/code-audit-team/#the-pr-review) of the whole pull request unless it takes the [light review](/workflow/code-audit-team/#light-review). See [the audit](/workflow/code-audit-team/).
 
 For ad-hoc work you did not ask to merge, GAIA stops here and reports the pull request as ready to merge, unless it has [findings to offer you first](#fix-these-first) or [findings that wait for you](#findings-that-wait-for-you).
 

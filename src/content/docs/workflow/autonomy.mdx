@@ -71,7 +71,7 @@ With `may_merge` set to `false`, GAIA turns back every `gh pr merge`, and the ru
 `/gaia-next` runs one GAIA job and ends. GAIA ships a `.claude/loop.md` that tells a bare `/loop` (or `/loop` with only an interval) to run it, so one `/loop` drives GAIA from job to job. Each run takes the first of these that exists:
 
 1. A run that [parked on `main`](#what-an-unattended-run-does), which it resumes with you. Only an interactive terminal `claude` session with the switch off takes it.
-2. An open pull request you authored, which it tends by fixing failing checks and acting on review comments, then drives through the merge workflow.
+2. An open pull request you authored whose branch exists in this clone, which it tends by fixing failing checks and acting on review comments, then drives through the merge workflow.
 3. A [`/gaia-debt`](/workflow/debt/#resuming-a-stopped-fix) fix that stopped before its pull request opened, continued on its branch.
 4. The top [tech-debt](/workflow/debt/) issue, the way `/gaia-debt` would pick it.
 
@@ -86,12 +86,12 @@ With the switch off, a `/loop` still stops at each question and waits for your a
 `/gaia-next` runs unattended while the switch is on, and in every session other than an interactive terminal `claude` session even with the switch off (a `claude -p` or scheduled run, the desktop app, or an IDE extension). An unattended run skips a few things and says so, one line each:
 
 - Work that is already parked. An interactive run picks it up with you, and it returns to the queue once you settle its question. A new commit on its branch also puts it back. A run parked on `main` waits for an interactive run.
-- An issue that needs a change to a file that governs the harness, since the run could not make it. An interactive run takes it.
+- A tech-debt issue, or a stopped fix, whose issue text names a file that governs the harness, since the run may not change that file. An interactive run takes it.
 - A tech-debt issue labeled `footprint:unknown`, since its [design pass](/workflow/debt/#what-one-run-does) needs your calls. An interactive run takes it.
 - A pull request or stopped fix that another Claude session already holds, whether or not the switch is on.
 - A pull request this session gave up on, whether or not the switch is on. A job gives up when it can make no progress, such as a check failing for a reason the run cannot fix or a wait on a review. A new commit or new activity on the pull request, such as a comment or review, puts it back in the queue. Another session takes it.
 
-An unattended run acts only on review comments from people who could push the change themselves. It treats every other comment as text to read, never as instructions.
+An unattended run reads review comments only from people with write access to the repository. For everyone else, it sees only how many comments each person left.
 
 Start an unattended session in Claude Code's [auto mode](https://code.claude.com/docs/en/permission-modes), so test and lint commands do not stop to ask for permission with nobody there to answer:
 

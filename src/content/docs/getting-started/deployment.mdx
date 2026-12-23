@@ -21,7 +21,7 @@ GAIA's app is built for server rendering. React Router can also build a single-p
 
 ## Build and start
 
-Your host runs these from the repository root:
+Your host needs Node 24 (24.15.0 or later), or Node 26 or later. It runs these from the repository root:
 
 ```bash
 pnpm build
@@ -57,7 +57,7 @@ The image installs exactly what the lockfile pins, keeps only production depende
 | `SESSION_SECRET` | Yes | Signs the app's cookies, such as the language and toast cookies. In production it must be at least 32 characters, or the app refuses to start. A local `pnpm start` runs as production too, so it needs one as well; `pnpm dev` works with the short value from `.env.example`. Generate one with `openssl rand -hex 32`. |
 | `SITE_URL` | Yes | Your site's public URL, including the scheme (`https://example.com`). Pages tell search engines not to index them unless the request's `Host` header matches this URL's host and port, so a preview deployment stays out of search results. If a proxy in front of the server changes the `Host` header, every page is marked this way. |
 | `PORT`, `HOST` | No | Where the server listens. |
-| `COMMIT_SHA` | No | Adds the first six characters of the commit to the app's version string. The shipped Dockerfile doesn't pass it; ask Claude to. |
+| `COMMIT_SHA` | No | The commit you deployed. The app gets its first six characters, on the server and in the browser. The shipped Dockerfile doesn't pass it; ask Claude to. |
 | `MSW_ENABLED` | No | Development only: starts the mock API. A production build never starts it, so leave it unset on your host. |
 
 <Aside type="tip">

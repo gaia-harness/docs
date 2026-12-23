@@ -103,7 +103,7 @@ audit-accept <pr> <n>: <reason>
 
 You type it yourself because the decision is yours. Claude cannot record an accept, and GAIA turns back the line when Claude schedules it or sends it to another session. Any finding can be accepted, Critical and security ones included. A park on red CI or a failed Quality Gate cannot. On a pull request that changes how GAIA records your accepts, none of them count, and Claude says so when it asks.
 
-Then ask Claude to run the audit again. On the same commit, with every stopping finding accepted, it does not repeat the code review, unless a finding conflicted with a stated requirement. It publishes clean, or first runs any steps the park cut short, and the summary comment lists each accepted finding as **Kept by decision**, or only counts it when it is security-related. After a new commit, your accepts join the requirements the audit judges against.
+Then ask Claude to run the audit again. On the same commit, with every stopping finding accepted, it does not repeat the code review, unless a finding conflicted with a stated requirement. It publishes clean, or first runs any steps the park cut short, and the summary comment lists each accepted finding as **Kept by decision**, or only counts it when it is security-related. After a new commit, your accepts join the requirements the audit judges against, except accepts of security-related findings. If the audit raises one of those again, accept it again.
 
 ## The specialist audit
 
@@ -156,7 +156,7 @@ It runs in two places:
 
 ## What the audit covers
 
-`.gaia/audit/path-classes.json` decides which files the audit covers. A pull request whose every file is outside its scope (wiki pages, `docs/`, root Markdown, and GAIA's `.claude/` and `.gaia/` files) skips the audit. So does a `chore(deps)` pull request from [`/update-deps`](/maintenance/update-deps/) that changes only dependency manifests. Both get the [PR review](#the-pr-review) instead, and the merge hook posts `GAIA-Audit` as `skipped`. A wiki page that your `CLAUDE.md`, a rule, or a skill names by its path (`wiki/index.md` and pages under `wiki/meta/` aside) still gets the audit, since Claude follows it as instructions.
+`.gaia/audit/path-classes.json` decides which files the audit covers. A pull request whose every file is outside its scope (wiki pages, `docs/`, root Markdown, and GAIA's `.claude/` and `.gaia/` files) skips the audit. So does any pull request titled `chore(deps):` or `chore(deps-dev):` that changes only dependency manifests, such as one [`/update-deps`](/maintenance/update-deps/) opens. Both get the [PR review](#the-pr-review) instead, and the merge hook posts `GAIA-Audit` as `skipped`. A wiki page that your `CLAUDE.md`, a rule, or a skill names by its path (`wiki/index.md` and pages under `wiki/meta/` aside) still gets the audit, since Claude follows it as instructions.
 
 Some files in those folders still get the audit. These are every shell script, Claude's instructions and settings (`CLAUDE.md`, `.claude/settings.json`, and the rules, skills, agents, commands, and hooks under `.claude/`), and the audit's own files. A pull request that changes only Claude's instructions is audited like any other.
 

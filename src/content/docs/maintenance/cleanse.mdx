@@ -5,7 +5,7 @@ description: Clean up Claude's memory and the files it loads at every session st
 
 import { Aside } from '@astrojs/starlight/components';
 
-`/gaia-cleanse` checks what Claude remembers and what it loads at every session start (machine-local memory, `CLAUDE.md` files, and rules) against the wiki, the project's source of truth. It finds entries that repeat the wiki, disagree with it, or point at things that no longer exist, and files that make the always-loaded context too large. Then it asks you one question before changing anything.
+`/gaia-cleanse` checks what Claude remembers and what it loads at every session start (machine-local memory, `CLAUDE.md` files, and rules) against the wiki, the project's source of truth. It finds entries that repeat the wiki, disagree with it, or point at things that no longer exist, and files that make the always-loaded context too large. Then it asks you before changing anything.
 
 It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on a branch of its own (a worktree by default, per your team's isolation policy), ending in a pull request.
 
@@ -94,7 +94,7 @@ The rest of the run is the same [flow](#the-flow), except that a cross-file repo
    - **Discuss / refine**: talk it through. Claude updates the report and asks again.
    - **Decline**: delete the report. Nothing is applied, filed, or published.
 
-When the report proposes no changes, the run finishes on its own once a check confirms the report covered every memory, rules, and `CLAUDE.md` file. If it did not, Claude says what was missed and asks the usual question. A `--cross-file` report always asks.
+When the report proposes no changes, the run finishes on its own once a check confirms the report covered every memory, rules, and `CLAUDE.md` file. A problem the run may not fix itself is still filed as a `tech-debt` issue, without asking. If the report missed a file, Claude says which and asks the usual question. A `--cross-file` report always asks.
 
 <Aside type="tip" title="Safe by default">
 Running `/gaia-cleanse` researches and reports. Nothing in memory, rules, or the wiki changes until you choose Apply.
@@ -111,5 +111,7 @@ If a file changed after the report was written, its change is skipped and noted,
 A report that was only partly applied can be finished with `--apply`. A report older than 24 hours applies with a warning; one older than 72 hours needs a fresh run.
 
 Memory lives under `~/.claude/`, outside the repository, so memory edits are never committed. A run that only changed memory opens no pull request.
+
+Before it ends, the run checks your [research notes](/workflow/notebook/#how-entries-are-cleared). If a folder is past its retention window, it asks whether to delete it, snooze it, or keep it for now.
 
 The run ends with a [cost line](/models-and-context/cost/).

@@ -45,7 +45,7 @@ When you connect it to a service, it writes everything from loading the data to 
 
 Ask for a list page (`<group>.<name>.tsx`) or a detail page (`<group>.<name>_.$id.tsx`, which takes an id from the URL). The page story gets its data from [MSW](https://mswjs.io/) mocks. When the route has a skeleton, a story test compares its layout with the page's data, which is the whole field list on a detail page and one row on a list page. To preview the files without writing them, ask Claude to show them first.
 
-**Confirms:** name (kebab-case), group (`_public` or `_session`), and the data, action, and i18n options.
+**Confirms:** name (kebab-case), group (`_public` or `_session`), how the page loads its data, and whether it needs an action. Translations are added automatically when your project has i18n.
 
 **Triggers** when you ask to create a route, add a page, scaffold a path like `/dashboard`, or wire up a route under `_public` or `_session`.
 
@@ -67,4 +67,4 @@ Fields can be text, numbers, true/false, dates with times, or one of a fixed set
 
 If your API names its JSON fields in `snake_case`, say so. Claude then sets up the conversion, so your code uses camelCase names.
 
-The skill does not connect the service to a page; [New Route](#new-route) does that for a route.
+Claude then connects the service to the route and page that use it. For a new page, [New Route](#new-route) writes that part.

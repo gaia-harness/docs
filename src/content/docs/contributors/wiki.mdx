@@ -10,7 +10,7 @@ Two directories under `wiki/` are excluded from the release bundle by `.gaia/rel
 - `wiki/entities/`: named systems, products, and people tracked across the codebase.
 - `wiki/meta/`: process and convention pages about the wiki itself.
 
-Individual concept and decision pages are excluded too, each because its subject is maintainer-only: `wiki/concepts/Release Workflow.md`, `wiki/concepts/Release-Notes.md`, `wiki/decisions/Bundle-time Scrub.md`, `wiki/decisions/CLI-Binary-Split.md`, `wiki/decisions/Folding Shell Scripts into the CLI Binary.md`, `wiki/decisions/Forensics Triage Workflow.md`, `wiki/decisions/Sharded CI Test Matrix.md`, `wiki/decisions/Shell Guard Fixture Discrimination.md`, `wiki/decisions/Local Test Runtime.md`, and `wiki/decisions/Dependabot as a Data Source.md`. `.gaia/release-exclude` is the authoritative list.
+Individual concept and decision pages are excluded too, each because its subject is maintainer-only: `wiki/concepts/Release Workflow.md`, `wiki/concepts/Release-Notes.md`, `wiki/concepts/Audit Reliability Floor.md`, `wiki/concepts/Maintainer-only Debt Source Record.md`, `wiki/decisions/Bundle-time Scrub.md`, `wiki/decisions/CLI-Binary-Split.md`, `wiki/decisions/Folding Shell Scripts into the CLI Binary.md`, `wiki/decisions/Forensics Triage Workflow.md`, `wiki/decisions/Sharded CI Test Matrix.md`, `wiki/decisions/Shell Guard Fixture Discrimination.md`, `wiki/decisions/Local Test Runtime.md`, and `wiki/decisions/Dependabot as a Data Source.md`. `.gaia/release-exclude` is the authoritative list.
 
 The wiki workflow every project runs, [`/gaia-wiki`](/maintenance/wiki/), is in the main docs. This page covers content contributors maintain on the GAIA repo's own wiki.
 
@@ -42,7 +42,7 @@ A new meta page belongs here only when it documents how the wiki itself works, s
 
 ## wiki/.state.json
 
-The sync and consolidate stages of `/gaia-wiki` share one state file, `wiki/.state.json`. Each stage writes its own fields and keeps the other's. Only `gaia wiki` subcommands write it, and each write replaces the file in one step. Never edit it by hand. If it looks wrong, ask:
+The sync and consolidate stages of `/gaia-wiki` share one state file, `wiki/.state.json`. Each stage writes its own fields and keeps the other's. Only the `gaia wiki` subcommands and the maintainer's release commit step write it. Never edit it by hand. If it looks wrong, ask:
 
 ```text
 wiki/.state.json looks wrong. Run gaia wiki state --json, explain what it shows, and fix the state through the gaia wiki CLI rather than editing the file.
@@ -85,7 +85,7 @@ Use the gaia wiki CLI to tell me why /gaia-wiki reports drift: run gaia wiki sta
 
 - `begin` runs on the branch `/gaia-wiki` already created (a `wiki/<YYYY-MM-DD-HHMM>` branch, in a worktree by default) and refuses `main` and `master`.
 - `commit` commits every stage's `wiki/` edits as one commit titled `wiki: <date> <time> UTC`; a no-op when nothing changed; refuses when non-wiki changes are present.
-- `finish` pushes the branch and opens one pull request as a draft (or ready, on a private repository that refuses drafts). It then stops with a non-zero exit until the pull request's [PR review](/workflow/code-audit-team/#the-pr-review) is complete. `/gaia-wiki` runs the review and calls `finish` again. Once the review is complete, if the branch rules require the `GAIA-Audit` check (the status [the audit](/workflow/code-audit-team/) posts when it passes), it posts that check itself, marking the wiki-only change as outside the audit's scope. It then marks the pull request ready and queues auto-merge. If marking it ready fails, the pull request stays an open draft and auto-merge is not queued.
+- `finish` pushes the branch and opens one pull request as a draft (or ready, on a private repository that refuses drafts). It then stops with a non-zero exit until the pull request's [PR review](/workflow/code-audit-team/#the-pr-review) is complete. `/gaia-wiki` runs the review and calls `finish` again. Once the review is complete, it posts the `GAIA-Audit` check (the status [the audit](/workflow/code-audit-team/) posts when it passes) on a head that has none, marking the wiki-only change as outside the audit's scope. It then marks the pull request ready and queues auto-merge. If marking it ready fails, the pull request stays an open draft and auto-merge is not queued.
 - When nothing changed, `finish` opens no pull request. In a normal checkout it deletes the empty branch. In a linked worktree it leaves the branch for the caller to remove, and with uncommitted changes it leaves everything in place for review.
 - `refresh-nudge` updates the statusline's wiki nudge after the merge, from the main checkout's new drift.
 

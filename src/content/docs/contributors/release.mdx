@@ -16,7 +16,7 @@ If you change CLI source, hooks, rules, or shipped wiki content, a release will 
   - `shared`: GAIA provides a starting version that the project is expected to change.
   - `wiki-owned`: handled exactly like `shared`, for the wiki pages GAIA seeds.
 
-  A file that is not in the manifest belongs to the project, and `/update-gaia` leaves it alone. Before the manifest is regenerated, every file that would ship for the first time needs a decision: ship it, or withhold it. The maintainer makes that call. If your pull request adds a file that would ship to projects, say so in the pull request description, along with whether you think it should ship.
+  A file that is not in the manifest belongs to the project, and `/update-gaia` leaves it alone. Every file that would ship for the first time needs a decision, ship it or withhold it. The maintainer makes that call in the pull request that adds the file. If your pull request adds a file that would ship to projects, say so in the pull request description, along with whether you think it should ship.
 - **Bundle-time scrub.** The release workflow builds a tree from `git ls-files`, removes the paths in `.gaia/release-exclude`, then removes `gaia:maintainer-only` blocks and checks for leaks. Any leak fails the build.
 - **Distribution test gate.** The release workflow runs the distribution tests against that tree before anything publishes.
 

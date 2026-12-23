@@ -48,7 +48,7 @@ A run clears the blended-files and harness-commits reasons. The grade reason cle
 | `memory` | Memory files that name a path in the project that no longer exists. Counted in the inventory, but not graded and not shown on the card. |
 | `prompt` | Wording that tends to make Claude work worse, such as all-caps `MUST` or `NEVER` in a description, "think step by step", "keep updates brief", or unbalanced XML tags. |
 | `rules` | Rule files: valid `paths:` globs, paths that exist, and no rule importing a skill. |
-| `settings` | Settings files: valid JSON, no secrets in `env`, `settings.local.json` kept out of git, no duplicate permissions, and a valid suppression file (see [Suppressing a finding](#suppressing-a-finding)). |
+| `settings` | Settings files: valid JSON, no secrets in `env`, `settings.local.json` kept out of git, no duplicate permissions, and a valid suppression file (see [Suppressing a finding](#suppressing-a-finding)). Every package in your pnpm workspace must also be listed in `.gaia/packages.json`, under a path GAIA accepts. |
 | `wiki` | Wiki pages that cite a path that no longer exists, or that no other page links to. |
 
 Each finding has a severity, and the category's grade follows from its findings:

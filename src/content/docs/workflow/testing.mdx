@@ -3,7 +3,7 @@ title: Testing
 description: What GAIA has Claude test once the code exists, where each kind of test goes, and how GAIA judges every test.
 ---
 
-GAIA's rule is to test what matters, after the code exists. GAIA's testing rules decide which test to write and at which layer, and every session and sub-agent follows them, so you don't need to ask for tests. Every test a change adds or changes then gets an independent [worthiness review](#the-worthiness-review). A [merge gate](/reference/gates/#worthiness-verdict) checks that every changed test was judged.
+GAIA's rule is to test what matters, after the code exists. GAIA's testing rules decide which test to write and at which layer, and every session and sub-agent follows them, so you don't need to ask for tests. Every test a change adds or changes in the React app then gets an independent [worthiness review](#the-worthiness-review). A [merge gate](/reference/gates/#worthiness-verdict) checks that every changed test was judged.
 
 ## What gets a test
 
@@ -61,15 +61,15 @@ This is Storybook's newer story format, CSF Next. A story file still in the old 
 
 In both themes, the accessibility check waits up to 10 seconds for a slow page to render and for any region marked `aria-busy="true"` to finish loading. A story that shows a loading state on purpose says so with `storyScan: {rendersBusy: true}` in its `parameters`. If one of your own stories needs it, ask Claude to add it.
 
-Stories and hook tests need Chromium. [`/gaia-init`](/getting-started/gaia-init/) and [`/setup-gaia`](/getting-started/setup-gaia/) install it. On another machine, ask Claude to install the test browsers. The install adds system libraries and can ask for your password, so Claude hands you the command to type:
+Stories and hook tests need Chromium. [`/gaia-init`](/getting-started/gaia-init/) and [`/setup-gaia`](/getting-started/setup-gaia/) install it. On another machine, run `/setup-gaia` there. On Linux, Chromium can still fail to start when system libraries are missing. Claude then gives you this command to type yourself, since the command asks for your `sudo` password:
 
 ```
-! pnpm install:browsers
+! pnpm -C apps/web exec playwright install-deps chromium
 ```
 
 ## How GAIA judges tests
 
-A test that passes may still check nothing. The [worthiness review](#the-worthiness-review) judges every test a change adds or changes. A security test for an audit fix is written apart from the code it tests.
+A test that passes may still check nothing. The [worthiness review](#the-worthiness-review) judges every test a change adds or changes in the React app. A security test for an audit fix is written apart from the code it tests.
 
 ### Security tests
 

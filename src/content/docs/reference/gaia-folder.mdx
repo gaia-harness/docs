@@ -31,6 +31,8 @@ You rarely edit anything here by hand. When you want to change a setting, ask Cl
 | `conventional-commits.json` | The allowed commit and pull request title types | Committed | The release | Merged |
 | `setup-features.json` | The list of setup steps `/setup-gaia` owns | Committed | The release | Merged |
 | `toolchain-floors.tsv` | The oldest version of each tool GAIA supports | Committed | The release | Merged |
+| `react-doctor-version` | The [React Doctor](/reference/tools/) version GAIA's scans use | Committed | The release, and `/update-deps` when you accept a newer one | Merged |
+| `autonomy-*.json` | What an [unattended run](/workflow/autonomy/) may not change, which questions it leaves to you, and the reasons it can park | Committed | The release | Merged |
 | `vendor/` | The pinned version of each third-party skill GAIA bundles | Committed | The release | Merged |
 | `state-registry.json` | What each entry in `.gaia/local/` is and when it is cleaned up | Committed | The release | Merged |
 | `packages.json` | The packages in your workspace that GAIA covers | Committed | The release, then you | Never touched |
@@ -177,7 +179,7 @@ A linked worktree's `.gaia/local` is a link to the main checkout's copy, so ever
 | `telemetry/usage.jsonl` | The usage ledger behind every cost readout. See [Cost and usage ledger](/models-and-context/cost/). |
 | `.install-id` | The random install ID the usage ping sends. See [Telemetry](/reference/telemetry/#what-every-ping-carries). |
 | `telemetry/token-rates.override.json` | Your own token prices, if you set any. See [Prices](/models-and-context/cost/#prices). |
-| `audit/` | Leftover records from the audit GAIA used before 2.4.0, such as findings and security notes. `gaia audit run` keeps its own run files under `runs/`. |
+| `audit/` | Working files from filing [tech debt](/workflow/tech-debt/), and redacted notes on security findings GAIA kept off GitHub. It can also hold leftovers from the audit GAIA used before 2.4.0. `gaia audit run` keeps its own run files under `runs/`. |
 | `runs/` | Per-branch run state, such as the `STATE.md` a long piece of work saves before you resume it, and each audit run's working files. |
 | `worthiness-ledger/` | Records of worthiness verdicts, one set per worktree. See [Testing](/workflow/testing/#the-worthiness-review). |
 | `captures/` | One file per session with your prompts, your answers to Claude's questions, and messages other Claude sessions sent it. A later audit checks the work against this record. Only your user account can read it, since a prompt can hold something you pasted. Kept 30 days. |

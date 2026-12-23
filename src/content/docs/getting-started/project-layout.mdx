@@ -27,7 +27,7 @@ A GAIA project is a [pnpm](https://pnpm.io/) workspace, one repo holding several
 
 ### Pinned dependencies
 
-Every dependency is pinned to an exact version, so every install gets the versions you tested ([why](https://docs.renovatebot.com/dependency-pinning/#why-pin-dependencies)). Versions change only through [`/update-deps`](/maintenance/update-deps/), which waits until a release is [three days old](/reference/gates/#release-age-window).
+Every dependency is pinned to an exact version, so every install gets the versions you tested ([why](https://docs.renovatebot.com/dependency-pinning/#why-pin-dependencies)). Versions change through [`/update-deps`](/maintenance/update-deps/), which waits until a release is [three days old](/reference/gates/#release-age-window), and through [`/update-gaia`](/maintenance/update-gaia/) when a GAIA release moves them.
 
 ## apps/web/
 

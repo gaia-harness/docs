@@ -13,7 +13,7 @@ The wiki at `wiki/` is for Claude, not for reading. It records the important fac
 
 Some work updates the wiki as it goes: Claude may update a page when it learns something lasting. Nothing makes every change do so, so the wiki can fall behind. `/gaia-wiki` catches up whatever the rest of your work missed.
 
-When the wiki is 20 or more relevant commits behind, the statusline shows:
+When the wiki is 20 or more commits behind, not counting its own update commits, the statusline shows:
 
 <Nudge cmd="gaia-wiki" text="🧠 /gaia-wiki (N commits)" block />
 
@@ -25,7 +25,7 @@ Run `/gaia-wiki` then, or ask in plain language, such as "sync the wiki".
 /gaia-wiki
 ```
 
-It takes no arguments. It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, in its own worktree cut from `main`.
+It takes no arguments. It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run): from the main checkout, on a branch of its own (a worktree by default, per your team's [isolation policy](/workflow/work-lifecycle/#isolation-policy)).
 
 ## The flow
 
@@ -46,7 +46,7 @@ The run ends with a [cost line](/models-and-context/cost/), including the wait f
 
 Sync goes through every commit since the wiki last checked, skips those that change nothing the wiki describes, and updates the affected pages. Its summary says how many commits it went through.
 
-Sync decides which commits matter by the files they change. By default your source code is each React app's source folder, `apps/web/app/` in a new project. If your code also lives elsewhere, such as a backend, ask Claude, naming every folder to keep, since your list replaces the default:
+Sync decides which commits matter by their commit type and the files they change. It reads a feature or a fix wherever the code lives. By default your source code is each React app's source folder, `apps/web/app/` in a new project. If Claude warns that it could not place most commits because they change files outside the folders it knows, tell it where the rest of your code lives. Name every folder to keep, since your list replaces the default:
 
 ```text
 Make /gaia-wiki treat changes under apps/api/src as source code too, keeping apps/web/app/.
@@ -71,7 +71,7 @@ For each finding you choose **Apply** (recommended: merge or retire the page and
 |---|---|
 | Wiki drift | How many commits the wiki trails `HEAD`. |
 | Dead paths | Repository paths in wiki text that no longer exist. |
-| Narrative ID drift | SPEC and FLOW numbers in prose where they should not appear. |
+| Narrative ID drift | SPEC and FLOW numbers in Claude's instruction files, such as skills, rules, and hooks. GAIA files these as `tech-debt` issues. |
 | Orphan pages | Pages no other page links to. |
 | Frontmatter gaps | Pages missing `type` or `status`. |
 | Empty sections | Headings with no content. |

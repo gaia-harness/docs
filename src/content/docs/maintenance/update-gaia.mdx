@@ -27,12 +27,12 @@ Click the <Nudge cmd="update-gaia" text="🚀 /update-gaia" /> statusline indica
    Then it checks this machine's tools against the new release's own list. A tool that is missing or too old stops the run before anything is branched or merged, and Claude walks you through updating it in the same run. See [Tools](/reference/tools/#checked-on-every-setup-and-update).
 5. **Picks the migration notes** shipped in the verified bundle (see [Migration notes](#migration-notes)).
 6. **Shows the changelog** from your version to the latest, every release in between included, and asks **Proceed** or **Abort**. Abort leaves your project unchanged.
-7. **Creates an update worktree** on an `update/v<version>-<timestamp>` branch cut from `main`, leaving your checkout's branch, files, and `node_modules` as they were. It opens the draft pull request that marks the update as in progress, so two teammates never update at once.
+7. **Creates an update worktree** on an `update/v<version>-<timestamp>` branch cut from `main`, leaving your checkout's branch, files, and `node_modules` as they were. An update from before 2.4.0 [works in your main checkout](#updating-from-before-240) instead. Either way, the run opens the draft pull request that marks the update as in progress, so two teammates never update at once.
 8. **Merges every file** ([The three-way merge](#the-three-way-merge)), then asks one question per real conflict, up to four per prompt. Answers are committed in `.gaia/update-decisions.json`, so the next update does not ask again, except about items you put off.
 9. **Follows after-merge migration notes** and runs any new project-wide [setup steps](/getting-started/setup-gaia/#8-new-setup-steps-from-later-releases) the release adds.
    - A step that needs a repo admin, such as the [required CI checks](/getting-started/setup-gaia/#recommended-defaults-admin-only), applies only when an admin runs the update; otherwise the summary lists it as owed. From 2.4.0 the update also offers an admin [auto-merge](/getting-started/setup-gaia/#recommended-defaults-admin-only).
    - Setup steps for this machine wait for the merge (step 12), because they act on your main checkout.
-10. **Writes the new version**, runs the Quality Gate, and shows a summary. If the gate fails, Claude asks whether to fix it. If you stop there, or it still fails after two tries, the run stops and leaves the update uncommitted in its worktree. The summary lists every file by outcome, every answer, every item still deferred, and any action the release notes say you owe (a dependency GAIA dropped, a file it removed). Nothing is removed for you; ask Claude to carry out any of them. Harness files where your edits were combined with GAIA's are recorded, so the statusline can suggest [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge) to review them once the update lands.
+10. **Writes the new version**, runs the Quality Gate, and shows a summary. If the gate fails, Claude asks whether to fix it. If you stop there, or it still fails after two tries, the run stops and leaves the update uncommitted in its worktree. The summary lists every file by outcome, every answer, every item still deferred, and the actions you owe from the release notes' Changed and Removed entries (a dependency GAIA dropped, a file it removed). Nothing is removed for you; ask Claude to carry out any of them. The summary leaves out anything the Added entries ask you to do, so look for those in the changelog from step 6. Harness files where your edits were combined with GAIA's are recorded, so the statusline can suggest [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge) to review them once the update lands.
 11. **Asks once to commit**, then pushes to the draft pull request, whose description becomes the summary. It merges through the [audit](/workflow/code-audit-team/).
 12. **After the merge.** When Claude merges the update, it offers the [leftover-file cleanup](#leftover-file-cleanup) and runs the new setup steps for this machine. After a merge on github.com, type `/setup-gaia` in your main checkout to run them.
 
@@ -67,25 +67,25 @@ When you both changed a file, `git merge-file` merges the two line by line, then
 - **Separate concerns that merged cleanly** are written with no question.
 - **Everything else** becomes one question: a text conflict, two changes to the same thing, or changes that contradict each other. The answers are **Combine** (both changes in one version, shown to you first), **Keep mine**, **Take GAIA's**, and **Decide later**, with the recommended one first. When your change covers something GAIA's misses, Claude suggests opening an issue on [gaia-harness/gaia](https://github.com/gaia-harness/gaia) describing it.
 
-Every file the merge overwrites or deletes is backed up first, under `.gaia-backup/<timestamp>/` in the update worktree (gitignored).
+Files the merge replaces or deletes outright are backed up first, under `.gaia-backup/<timestamp>/` in the update worktree (gitignored). Your committed version of every file also stays in git.
 
 ### How GAIA classes its files
 
-`.gaia/manifest.json` is GAIA's list of the files it ships. It gives each file one of three classes, which decide the recommended answer when you and GAIA both changed it:
+`.gaia/manifest.json` is GAIA's list of the files it ships. It gives each file one of three classes. When you and GAIA both changed a file, **Combine** is usually the recommended answer. Two versions of the same dependency recommend the higher one, and changes that contradict each other recommend whichever answer fits, with the reason. When two edits to the same lines cannot be combined, the class decides:
 
-- **`owned`**: GAIA maintains the file. Most of `.claude/`, `.gaia/` and `.githooks/` is owned. A conflict question recommends GAIA's version. If you already had a file of your own at a path a new release starts shipping, yours is backed up and replaced.
-- **`shared`**: GAIA ships a starting version you are expected to customize, such as `CLAUDE.md`, `.claude/settings.json`, `package.json`, `.gaia/audit/path-classes.json`, `apps/web/app/styles/theme.css`, and the CI workflows. A conflict question recommends keeping yours. If you already had a file at a path a new release starts shipping, you are asked instead of overwritten. When the update writes `.claude/settings.json` from one of your answers, Claude Code asks you to approve the write, because [GAIA guards that file](/reference/gates/#claude-settings-file). Approve it if it matches your answer.
+- **`owned`**: GAIA maintains the file. Most of `.claude/`, `.gaia/` and `.githooks/` is owned. The question recommends GAIA's version. If you already had a file of your own at a path a new release starts shipping, yours is backed up and replaced.
+- **`shared`**: GAIA ships a starting version you are expected to customize, such as `CLAUDE.md`, `.claude/settings.json`, `package.json`, `.gaia/audit/path-classes.json`, `apps/web/app/styles/theme.css`, and the CI workflows. The question recommends keeping yours. If you already had a file at a path a new release starts shipping, you are asked instead of overwritten. When the update writes `.claude/settings.json` from one of your answers, Claude Code asks you to approve the write, because [GAIA guards that file](/reference/gates/#claude-settings-file). Approve it if it matches your answer.
 - **`wiki-owned`**: pages in `wiki/` that GAIA ships. They merge like `shared` files, and sections you added to one are kept.
 
 ### What the merge never touches
 
 - **Files GAIA does not ship.** Anything not listed in `.gaia/manifest.json` is yours.
-- **`.gaia/VERSION`, `.gaia/VERSION-dev`, `.gaia/manifest.json` and `.gaia/update-decisions.json`.** The update writes the last three itself. A local sync writes `.gaia/VERSION-dev`, and the next release update removes it.
+- **`.gaia/VERSION`, `.gaia/VERSION-dev`, `.gaia/manifest.json` and `.gaia/update-decisions.json`.** The update writes these itself, except `.gaia/VERSION-dev`, which a local sync writes and the next release update removes.
 - **`.gaia/packages.json`**, the list of packages in your workspace. It is yours from the start.
 - **`.gaia/finding-classes.json`**, your project's own [audit finding classes](/maintenance/codify/#your-own-finding-classes). It ships empty and is yours from the start.
 - **Your design system, once it is established.** After you settle your project's design (the `Design System` wiki page is marked established), that page and `apps/web/.claude/rules/design-baseline.md` become yours, and later updates skip both.
 - **Your service layer, once it is no longer `apps/web/app/services/gaia/`.** [`/gaia-init`](/getting-started/gaia-init/) renames that sample folder after your project. Once it is renamed or deleted, updates never re-create it. If a release changes the sample, the summary lists those files so you can bring over any change you want.
-- **`apps/web/.claude/settings.json`.** It is never merged. GAIA rebuilds it from the root `.claude/settings.json` plus `apps/web/.claude/settings.overlay.json`, so put frontend-only settings in the overlay.
+- **`apps/web/.claude/settings.json`.** It is never merged. GAIA rebuilds it from the root `.claude/settings.json` plus `apps/web/.claude/settings.overlay.json`, so put frontend-only permission rules and environment variables in the overlay. It accepts nothing else.
 
 `package.json` and `pnpm-workspace.yaml` are merged key by key. A key only you added, or one you removed, is never touched. A key GAIA changed that you left alone takes GAIA's value. A key you both changed becomes a question. Your dependencies, overrides, and build approvals stay as you set them.
 
@@ -122,7 +122,23 @@ Discard the stopped GAIA update: close its draft pull request, then remove its w
 A release can ship migration notes, `.gaia/migrations/<version>.md`, for steps a file merge cannot do: moving a directory tree, rewriting a config, removing a retired feature. `/update-gaia` reads them only from the verified bundle and follows the notes for every version between yours and the latest, oldest first.
 
 - **After-merge** notes run after the merge and before the version write. They are safe to repeat.
-- **Blocking** notes stop the update before anything is branched or merged. `/update-gaia` names the note and asks whether to follow it now. Following the note brings you to that note's version; re-run `/update-gaia` afterwards to get anything newer.
+- **Blocking** notes stop the update before anything is branched or merged. `/update-gaia` names the note and asks whether to follow it now. Following the note brings you to that note's version, or to the latest release for the 2.4.0 note. Re-run `/update-gaia` afterwards to get anything newer.
+
+### Updating from before 2.4.0
+
+GAIA 2.4.0 moves the app from `frontend/` to `apps/web/`, and a blocking note carries out the move. That run works on an update branch in your main checkout, not in a worktree.
+
+Before you start:
+
+- Merge your open branches, or plan to rebase them onto the update.
+- Let Claude remove your linked worktrees. It asks about each one.
+
+After Claude opens the pull request:
+
+1. Restart Claude Code from the repository root, then merge.
+2. Check your `.env` files for the old `frontend/` path. Claude never opens them.
+3. On every other clone, pull the update, then move the `.env` files from `frontend/` to `apps/web/`.
+4. Ask Claude to run the [duplicate value set check](/reference/gates/#duplicate-value-sets) once and fix what it finds. A repo admin then adds `Value sets` to the required status checks in the repository settings. The update does not add it to a project that already set up its required checks.
 
 ## Gotchas
 

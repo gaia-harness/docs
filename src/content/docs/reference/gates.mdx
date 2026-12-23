@@ -9,7 +9,7 @@ A gate is any check on a command, a commit, a pull request, or a merge. Together
 
 Most gates steer Claude. GAIA's Claude Code hooks and permission rules act only on Claude's own tool calls, never on a command you type in your own terminal. When one fires, the refusal goes to Claude, usually with the allowed form of the command or the next step, and Claude takes that route and carries on. There is nothing for you to do.
 
-A few gates need you: an approval only you can give, a sign-in or a password, or a step Claude is kept from by design. A few others can reach you directly, but only when you act by hand: the git hooks when you commit yourself, pnpm's install rules when you install a package yourself, and the `GAIA-Audit` check when you merge on github.com. Each gate's **Who acts** line says which kind it is.
+A few gates need you: an approval only you can give, a sign-in or a password, or a step Claude is kept from by design. A few others can reach you directly, but only when you act by hand: the git hooks when you commit or push yourself, pnpm's install rules when you install a package yourself, and the `GAIA-Audit` check when you merge on github.com. Each gate's **Who acts** line says which kind it is.
 
 A gate is not a judgment of you or of Claude. Each one exists because the problem it prevents happens quietly and costs more to find later than to stop now.
 
@@ -116,6 +116,14 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
   See [Checking a clone](/workflow/git-conventions/#checking-a-clone).
 
+### Knip before a push
+
+- **Stops:** a push whose branch changes `apps/web/` and adds an unused file, export, or dependency.
+- **Why:** [Knip](https://knip.dev/) also runs in CI, so catching the finding here saves a failed run.
+- **When:** at `git push`, through the native git hook `.githooks/pre-push`. See [Native git hooks](/workflow/git-conventions/#native-git-hooks).
+- **Who acts:** Claude, and you only when you push by hand.
+- **Clear it:** Claude fixes what Knip reports and pushes again. If you push by hand and it stops you, ask Claude to fix what it printed.
+
 ### Commit message format
 
 - **Stops:** a commit message that is not a Conventional Commit (`<type>(<scope>): <subject>`), and any commit when [commitlint](https://commitlint.js.org/) cannot run.
@@ -137,7 +145,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Stops:** Claude committing source changes before every step of the gate passes with zero warnings. The first step, [Duplicate value sets](#duplicate-value-sets), runs on every commit, even one that skips the rest of the gate. The [audit](#merge-without-the-audit) runs typecheck, lint, and unit tests after each of its fixes, and the end-to-end tests, the dev server check, and the build once on the final tree. It skips simplify and the localization check.
 - **Why:** the commit hook checks only the files you staged. The full gate catches what breaks elsewhere, including warnings that would otherwise ship.
 - **When:** before any commit that touches source code or config that affects these checks. This is a rule Claude follows (`.claude/rules/quality-gate.md`), not a hook. The [pre-commit floor](#pre-commit-floor) is the part that runs no matter what.
-- **Who acts:** Claude. Nothing for you to do.
+- **Who acts:** Claude, and you to approve the commit. Outside a GAIA workflow that commits on its own, Claude shows you the results and asks before it commits. It also asks when a port it needs is in use or your `.env` is missing a variable.
 - **Clear it:** Claude fixes what it reports and reruns the steps the fix could affect. See [Quality Gate](/workflow/code-audit-team/#quality-gate) for its steps and when it runs.
 
 ### Duplicate value sets
@@ -154,7 +162,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
   A duplicate between two of GAIA's own files (`.claude/`, `.gaia/` and the like, not your app code) is not reported, since GAIA fixes those upstream. A copy of a GAIA list in your own files is reported. A pull request cannot excuse its own duplicate: on GitHub the check reads `.gaia/value-sets.json` and `.gaia/manifest.json` from the pull request's base, not its head.
 
-  A project updating to 2.4.0 may already hold duplicates. The update's own Quality Gate runs the check, so findings may show up there first. After the update, ask Claude to run the value-sets check once and fix each finding. A repository admin then adds `Value sets` to the required checks in the repository settings, or by re-running [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only).
+  A project updating to 2.4.0 may already hold duplicates. The update's own Quality Gate runs the check, so findings may show up there first. After the update, ask Claude to run the value-sets check once and fix each finding. A repository admin then adds `Value sets` to the required checks in the repository settings. Re-running `/setup-gaia` does not add it to a project that already set up its required checks.
 
 ## Pull requests and merge
 
@@ -172,7 +180,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Why:** reviewers get notified when a pull request is marked ready, and in a GAIA project that should happen when the audit passes. A pull request opened as ready notifies them before any audit has run.
 - **When:** before `gh pr create` runs (`block-pr-create-without-draft`).
 - **Who acts:** Claude. Nothing for you to do.
-- **Clear it:** Claude adds `--draft` and runs the command again. When the audit passes, it marks the pull request ready. A private repository where GitHub does not allow drafts is allowed without it.
+- **Clear it:** Claude adds `--draft` and runs the command again. When the audit passes, it marks the pull request ready. On a private repository, a pull request without `--draft` goes through, because some GitHub plans do not allow drafts there.
 
 ### Pull request title
 
@@ -205,7 +213,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 
 ### Merge without the audit
 
-- **Stops:** `gh pr merge` until the audit has cleared the pull request's current head commit. Only a clean verdict from [the audit](/workflow/code-audit-team/#the-audit), run from your main checkout's copy of GAIA, clears the merge. A record written by a branch's own copy, or before GAIA began naming the copy that wrote it, does not count, so Claude audits the pull request again. A commit pushed after a clean audit moves the head, so it needs another audit. An `--auto` merge must also name the audited head with `--match-head-commit`.
+- **Stops:** `gh pr merge` until the audit has cleared the pull request's current head commit. Only a clean verdict from [the audit](/workflow/code-audit-team/#the-audit), run from your main checkout's copy of GAIA, clears the merge. A record written by a branch's own copy, or before GAIA began naming the copy that wrote it, does not count, so Claude audits the pull request again. A commit pushed after a clean audit moves the head, so it needs another audit. An `--auto` merge must also name the audited head with `--match-head-commit`. While the [autonomy switch](/workflow/autonomy/#merging) is on, GAIA also turns back every merge unless the switch allows merging.
 - **Why:** unreviewed code reaching `main` is exactly what the audit exists to prevent.
 - **When:** before `gh pr merge` runs (`pr-merge-audit-check`).
 - **Who acts:** Claude, and you when the audit parks. A park leaves the pull request open with its reason, for you to settle.
@@ -256,7 +264,7 @@ The rest of this page lists every gate: what it stops, why, when it runs, who ac
 - **Stops:** `gh pr merge` when a test the pull request changed has no worthiness record for its current content. This covers every test in the React app, including stories, Playwright tests, route tests, component and page tests, utility, service, and hook tests, and the tests in `apps/web/test/`. An exact rename is skipped. A story file in the old format, from before GAIA 2.3.0, also stops it, with the command that converts it, and so does a story file whose shape the check cannot read.
 - **Why:** every changed test is judged. The [worthiness review](/workflow/testing/#the-worthiness-review) judges each one on whether it can fail for a real reason and is worth keeping. The hook checks only that a record exists for the test's current content. It does not read the verdict or prove how the judging was done.
 - **When:** before `gh pr merge` runs (`worthiness-presence-check`).
-- **Who acts:** Claude. Nothing for you to do.
+- **Who acts:** Claude, and you when a verdict needs your decision, such as deleting a test.
 - **Clear it:** GAIA normally finishes the judging before the audit runs ([the worthiness step](/workflow/testing/#the-worthiness-step)), so this gate is the backstop. If a record is missing, Claude runs the review on the changed tests and retries the merge. For an old-format story file, Claude converts it first.
 
 ### Tech debt on the branch's own code
@@ -307,9 +315,9 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
 - **Stops:** Claude changing a `.claude/settings.json` file without your approval. This file registers every GAIA hook and permission rule, so an edit to it decides which guards run. Claude's edit tools ask about the root file and any copy in a package or worktree. The exception is `apps/web/.claude/settings.json`, which they never edit ([Generated frontend settings](#generated-frontend-settings)). Shell writes ask about all of those, plus your personal `~/.claude/settings.json`. `settings.local.json` is not covered.
 - **Why:** no automatic check can tell an intended change from a guard being switched off. Only you know which one you meant.
-- **When:** before Edit, Write, or MultiEdit runs (a permission rule, in every permission mode), and before a Bash or Monitor command that writes the file through a redirect, `tee`, `sponge`, `sed -i`, or as a `cp` or `mv` destination (`block-settings-write`).
+- **When:** before Edit, Write, or MultiEdit runs (a permission rule, in every permission mode), and before a Bash or Monitor command that writes the file through a redirect, `tee`, `sponge`, `sed -i`, `perl -i`, or as a `cp` or `mv` destination (`block-settings-write`).
 - **Who acts:** you. This one stops for your answer.
-- **Clear it:** approve the prompt if you meant the change, and deny it otherwise. With nobody there to answer, as in an unattended run, the prompt counts as a denial and the write does not happen. The guard has limits. In `bypassPermissions` mode the edit tools still ask, but a shell write goes through with no prompt, and other ways of writing the file, such as `perl -i` or a short Python script, are not detected. As a second check, the [audit](#merge-without-the-audit) reviews any pull request that changes the root file against a checklist that flags a dropped or narrowed hook registration, a dropped deny or ask rule, and a broadened allow rule.
+- **Clear it:** approve the prompt if you meant the change, and deny it otherwise. With nobody there to answer, as in an unattended run, the prompt counts as a denial and the write does not happen. The guard has limits. In `bypassPermissions` mode the edit tools still ask, but a shell write goes through with no prompt, and other ways of writing the file, such as `perl -pi` or a short Python script, are not detected. As a second check, the [audit](#merge-without-the-audit) reviews any pull request that changes the root file against a checklist that flags a dropped or narrowed hook registration, a dropped deny or ask rule, and a broadened allow rule.
 
 ### Generated frontend settings
 
@@ -375,7 +383,7 @@ When you turn on Claude Code's [sandbox](/getting-started/setup-gaia/#sandbox-de
 
 ### Main-checkout-only commands
 
-- **Stops:** `/setup-gaia`, `/gaia-debt`, and the maintenance commands when run from inside a linked worktree.
+- **Stops:** `/setup-gaia`, `/gaia-debt`, `/gaia-next`, and the maintenance commands when run from inside a linked worktree.
 - **Why:** a linked worktree holds another task's work. These commands set up the clone or create their own branch, and must not write onto another task's branch.
 - **When:** at the start of the command.
 - **Who acts:** You, since you started the command.

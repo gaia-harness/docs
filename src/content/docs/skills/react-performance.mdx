@@ -35,7 +35,7 @@ The recording works only on a development build, which is what Claude starts. It
 
 ## What you get back
 
-A component wrapped in `memo` should skip re-rendering when its inputs have not changed. The diagnostic looks for renders where that memo was defeated: every changed input is a newly created object or function, the same value in a new copy, so React treats it as changed.
+A component wrapped in `memo` should skip re-rendering when its inputs have not changed. The diagnostic looks for renders where that memo was defeated: every changed input is a newly created object or function. React compares only the reference, so it treats the input as changed even when the contents are the same.
 
 Findings are ranked by memo-defeated renders times the slowest render's time. A component is also flagged when it and its children take longer than the frame budget: 16ms, one frame at 60 frames per second. Ask Claude for a different budget if your target differs.
 

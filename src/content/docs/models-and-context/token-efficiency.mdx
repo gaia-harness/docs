@@ -78,7 +78,7 @@ What an audit costs in billed tokens is a separate question from how much of you
 
 ## Context bands
 
-Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. When the context reaches red or a higher band, the hook tells Claude. The four bands sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so a save started at any band finishes before compaction can summarize the work away. With Claude Code's default compaction, the bands sit as below. Each percentage is the one the statusline shows, a share of the 400K-token auto-compact window on a 1M-token window and of the whole window on a 200K one.
+Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. GAIA marks four bands as the context fills, yellow, red, 🔥, and 💀. From red up, the hook tells Claude. The bands sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so a save started at any band finishes before compaction can summarize the work away. With Claude Code's default compaction, the bands sit as below. Each percentage is the one the statusline shows, a share of the 400K-token auto-compact window on a 1M-token window and of the whole window on a 200K one.
 
 | Band | On a 1M-token window | On a 200K-token window | What happens |
 |---|---|---|---|

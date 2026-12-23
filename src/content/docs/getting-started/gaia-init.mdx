@@ -13,6 +13,11 @@ import { Aside } from '@astrojs/starlight/components';
 
 ## The flow
 
+First, init asks how you want to answer:
+
+- **Interactive** (recommended): GAIA asks each question and waits for your answer.
+- **Automatic**: GAIA picks the recommended answer for every one of init's questions, shows you what it chose, and carries on. `/setup-gaia` still asks its own, such as how to connect GitHub. You can change any setting afterward.
+
 ### 1. Dependencies
 
 1. Installs [pnpm](https://pnpm.io/) if it is missing, or updates it after you confirm if it is older than GAIA needs. If the install hits a problem, init shows the fix. See [pnpm](/reference/tools/#pnpm) for the details.
@@ -26,12 +31,7 @@ Init does not update your dependencies. The project starts on the exact versions
 
 ### 2. Questions about your project
 
-First, init asks how you want to answer:
-
-- **Interactive** (recommended): GAIA asks each question and waits for your answer.
-- **Automatic**: GAIA picks the recommended answer for every question, shows you what it chose, and carries on. You can change any setting afterward.
-
-Every question is a menu with the recommended option first:
+Most questions are menus with the recommended option first. You type the list of extra languages, and your GitHub handle if GAIA cannot detect it.
 
 - **Primary language.** The main language for your app's UI. The first option is the language you have been typing in.
 - **Additional languages.** Keep only the primary language with translation support (i18n) still set up, add more languages now, or remove i18n entirely.
@@ -43,7 +43,7 @@ Every question is a menu with the recommended option first:
 Choosing to remove i18n now is hard to undo. Choose it only if you are certain the app will only ever use one language. Keeping it set up lets you add languages later with no rework.
 </Aside>
 
-Init then sets up the project to match your answers and adds the [statusline](/workflow/statusline/).
+Init then sets up the project to match your answers, renames the sample service folder to `apps/web/app/services/<your-project>/`, and adds the [statusline](/workflow/statusline/).
 
 You can change your answers later by asking Claude:
 
@@ -61,7 +61,7 @@ Turn on TanStack Query for this project.
 
 ### 3. Build check
 
-Init runs the typecheck, lint, unit tests, and build, and stops if anything fails.
+Init runs the typecheck, lint, unit tests, and build, and Claude fixes anything that fails before going on.
 
 ### 4. Team settings
 

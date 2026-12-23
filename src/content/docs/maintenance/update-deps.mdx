@@ -117,7 +117,7 @@ Claude adds the hold to a `gaia.updateDepsHold` map in the root `package.json`. 
 - `"8.0.16"` freezes it at exactly that version.
 - `"8"` holds it at the highest `8.x`.
 
-A hold is committed and stays until you ask Claude to remove it. It limits only the package it names: if a related package's peer range needs a newer version of the held one, hold that package too. Held packages are listed above the preview:
+A hold is committed and stays until you ask Claude to remove it. It limits only the package it names. If another package's release needs a newer version of the held one, `/update-deps` leaves that package out and adds a hold for it too. Held packages are listed above the preview:
 
 ```
 Held by config (not offered): vite (current 8.0.16, ceiling 8.0)
