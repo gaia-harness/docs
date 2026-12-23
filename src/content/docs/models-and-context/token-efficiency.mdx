@@ -9,40 +9,40 @@ import BandScale from '../../../components/BandScale.astro';
 
 Everything GAIA adds to a session takes up part of Claude's context window, the fixed amount of text Claude can hold at once. GAIA keeps that part small: each instruction lives in one place, and most of it loads only when a task needs it, which leaves more of the window for your work.
 
-The session-start, task, and skill figures on this page were measured in a new GAIA 2.3.0 project, created with `npx create-gaia@2.3.0`, on Opus 5.5. The audit figures come from an earlier measurement, noted where they appear. Percentages are of a 1M-token context window.
+The session-start, task, and skill figures on this page were measured on Opus 5.6, in a new project built from the GAIA 2.4.0 release files. Percentages are of a 1M-token context window.
 
 ## At session start
 
-GAIA adds 8,196 tokens to a session before you type anything: 0.82% of the window.
+GAIA adds 6,751 tokens to a session before you type anything: 0.68% of the window.
 
 | What loads in every session | Tokens |
 | --- | --- |
-| [Rules](/reference/rules/) that apply everywhere (9 files) | 4,132 |
-| Session-start text from GAIA's [hooks](/reference/hooks/) | 1,403 |
-| The root `CLAUDE.md` | 1,025 |
-| [Skill](/skills/) and command descriptions | 806 |
-| [Agent](/reference/agents/) descriptions (10) | 830 |
-| **Total** | **8,196 (0.82%)** |
+| [Rules](/reference/rules/) that apply everywhere (11 files) | 4,050 |
+| Session-start text from GAIA's [hooks](/reference/hooks/) | 935 |
+| The root `CLAUDE.md` | 739 |
+| [Skill](/skills/) descriptions, including the commands Claude can start itself (7) | 548 |
+| [Agent](/reference/agents/) descriptions (5) | 479 |
+| **Total** | **6,751 (0.68%)** |
 
 The session-start text was measured on a feature branch. On `main`, the instructions for working on a branch are left out, so the total is lower. It is added again after `/clear` or compaction.
 
-A session started from `apps/web/` begins at 10,867 tokens (1.09%). Claude Code still loads everything above, and adds `apps/web/CLAUDE.md` (987) and the descriptions of the 13 frontend skills (1,684).
+A session started from `apps/web/` begins at 7,878 tokens (0.79%). Claude Code still loads everything above, and adds `apps/web/CLAUDE.md` (280) and the descriptions of the 8 frontend skills (847).
 
 Your own setup adds to this: MCP servers, plugins, and your global `~/.claude/CLAUDE.md` load in every project, with or without GAIA.
 
 ## A typical task
 
-Most rules apply only to certain paths, and load only when Claude works on a file they cover. A task that edits one component and one route loaded 10 of the 23 path-scoped rules:
+Most rules apply only to certain paths, and load only when Claude works on a file they cover. A task that works on one component and one route loaded 10 of the 21 path-scoped rules:
 
 | What the task loaded | Tokens |
 | --- | --- |
-| Root rules for specific paths (3 of 10) | 3,400 |
-| Frontend rules (7 of 13) | 4,763 |
-| Frontend skill descriptions (13) | 2,009 |
-| `apps/web/CLAUDE.md` | 945 |
-| **Added by the task** | **11,117 (1.11%)** |
+| Root rules for specific paths (4 of 11) | 1,699 |
+| Frontend rules (6 of 10) | 4,349 |
+| Frontend skill descriptions (8) | 1,063 |
+| `apps/web/CLAUDE.md` | 237 |
+| **Added by the task** | **7,348 (0.73%)** |
 
-With the startup load, the session held 19,313 tokens of GAIA (1.93%).
+With the startup load, the session held 14,099 tokens of GAIA (1.41%).
 
 ## Skills
 
@@ -50,14 +50,15 @@ Until a skill is used, it costs only its description. When it is used, Claude re
 
 | Skill | Description | `SKILL.md` | Extra files | Most when used |
 | --- | --- | --- | --- | --- |
-| `new-component` | 167 | 1,515 | none | 1,515 (0.15%) |
-| `react-code` | 207 | 5,774 | 9,035 (4 files) | 14,809 (1.48%) |
+| `new-component` | 169 | 1,413 | none | 1,413 (0.14%) |
+| `react-code` | 114 | 1,018 | 535 (2 files) | 1,553 (0.16%) |
+| `gaia-next` | 83 | 3,551 | none | 3,551 (0.36%) |
 
-For the larger skills, a description costs 1% to 3% of the full skill. A small skill like `new-component` costs more by share (11%), but little in tokens.
+For these three, the description costs 2% to 12% of the full skill. The share is highest for a small skill, but it is still few tokens.
 
 ## Hooks
 
-[Hooks](/reference/hooks/) run outside the conversation. Most add nothing unless they block something, and then they add only the message they print. Two add text when you reach a point that needs it: the instructions for working on a branch when you move onto a branch or worktree, and the checkpoint instructions when the context gets heavy (see [Context bands](#context-bands)).
+[Hooks](/reference/hooks/) run outside the conversation. Most add nothing unless they block something, and then they add only the message they print. Three add text when you reach a point that needs it: the instructions for working on a branch when you move onto a branch or worktree, the checkpoint instructions when the context gets heavy (see [Context bands](#context-bands)), and your [usage limit](/workflow/statusline/#when-a-limit-runs-high) figures when Claude is about to start sub-agents while a limit runs high.
 
 ## Deterministic scripts
 
@@ -77,7 +78,7 @@ What an audit costs in billed tokens is a separate question from how much of you
 
 ## Context bands
 
-Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. When the context reaches one of four bands, the hook tells Claude. The bands sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so a save started at any band finishes before compaction can summarize the work away. With Claude Code's default compaction, the bands sit as below. Each percentage is the one the statusline shows, a share of the 400K-token auto-compact window on a 1M-token window and of the whole window on a 200K one.
+Claude cannot see how full its own context is. Claude Code reports it only to the statusline, so GAIA's [statusline](/workflow/statusline/#the-context-bar) saves each reading, and a hook checks it after every tool call. When the context reaches red or a higher band, the hook tells Claude. The four bands sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so a save started at any band finishes before compaction can summarize the work away. With Claude Code's default compaction, the bands sit as below. Each percentage is the one the statusline shows, a share of the 400K-token auto-compact window on a 1M-token window and of the whole window on a 200K one.
 
 | Band | On a 1M-token window | On a 200K-token window | What happens |
 |---|---|---|---|
