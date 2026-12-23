@@ -33,7 +33,17 @@ Before any commit that stages source code (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`,
 | Dev server | This checkout's dev server starts and its home page answers with HTTP 200. A home page that redirects within the app, such as to a login page, passes when the page it lands on answers 200. GAIA first stops a dev server that Claude's own session left running on the port, even after `/clear`. When anything else holds the port, Claude asks: **Hold the commit** (recommended, since it may be another session's server) or **Stop it**. |
 | Build (`pnpm build`) | The production build succeeds. |
 
-Claude fixes every warning, not only errors, then shows you the results and asks whether to commit or hold the change. A workflow that commits on its own (the audit's fixes, the worthiness step's fix to a test, [`/gaia-debt`](/workflow/debt/), [`/gaia-init`](/getting-started/gaia-init/)'s first commit) commits a clean gate without asking. Each has its own point where you review, and init's commit holds only the new project GAIA set up.
+Claude fixes every warning, not only errors, and after a fix reruns only the steps the fix could affect. Then it shows you the results and asks whether to commit or hold the change.
+
+These workflows commit a clean gate without asking:
+
+- The audit's fixes, and the [worthiness step](/workflow/testing/#the-worthiness-step)'s fix to a test
+- [`/gaia-debt`](/workflow/debt/), [`/gaia-residue`](/maintenance/residue/), [`/gaia-codify`](/maintenance/codify/), [`/gaia-wiki`](/maintenance/wiki/), and [`/update-deps`](/maintenance/update-deps/)
+- [`/gaia-fitness`](/maintenance/fitness/), once you choose to publish or open a pull request
+- [`/gaia-cleanse`](/maintenance/cleanse/), once you choose **Apply** or pass `--apply`
+- [`/setup-gaia`](/getting-started/setup-gaia/), and [`/gaia-init`](/getting-started/gaia-init/)'s first commit
+
+Setup tells you up front that it may commit. Each of the others has its own point where you review, and `/gaia-init`'s commit holds only the new project GAIA set up.
 
 The audit runs the gate in two parts. After each fix it runs Value sets, typecheck, lint, and unit tests. Once, on the finished change, it runs the end-to-end tests, dev server, and build. It skips Simplify and Localization.
 

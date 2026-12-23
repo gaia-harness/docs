@@ -38,7 +38,7 @@ Setup checks these every time:
 - **pnpm and Chromium.** Setup installs [pnpm](https://pnpm.io/) and [Chromium](https://www.chromium.org/), the browser GAIA's tests run in, if they are missing. It asks before updating an older pnpm. See [pnpm](/reference/tools/#pnpm) and [Chromium](/reference/tools/#chromium).
 - **Worktree links.** Checks that this checkout can share GAIA's local state with [worktrees](/workflow/work-lifecycle/). On Windows this can need Developer Mode turned on.
 - **Git hooks.** If GAIA's [git hooks](/workflow/git-conventions/#native-git-hooks) are off, setup asks to turn them on.
-- **GitHub CLI.** If `gh` is missing or not logged in, setup warns and carries on. GAIA's pull request workflow needs it, so install it from [cli.github.com](https://cli.github.com/) and run `gh auth login`.
+- **GitHub CLI.** If `gh` is missing or not logged in, setup warns, skips the GitHub settings, and finishes everything else. GAIA's pull request workflow needs it, so install it from [cli.github.com](https://cli.github.com/), run `gh auth login`, then run `/setup-gaia` again.
 
 ### 2. Per-machine setup
 
@@ -53,7 +53,7 @@ Runs once per clone:
 
 Claude Code's [sandbox](https://code.claude.com/docs/en/sandboxing) limits what shell commands can reach. GAIA works inside it, but it blocks `gh`, git over HTTPS, and `docker` until you allow each one, so it is opt-in.
 
-Setup asks about it only when your team recommends it. If your machine can't run the sandbox, setup tells you what it needs: WSL2 on Windows, or bubblewrap and socat on Linux. Your answer applies to this machine only and takes effect in your next Claude Code session.
+Setup asks about it only when your team recommends it. If your machine can't run the sandbox, setup tells you what it needs: WSL2 on Windows, or bubblewrap and socat on Linux. Your answer applies to this machine only. If you say yes, setup turns the sandbox on as its last step, and it takes effect in the same session.
 
 ### 3. GitHub repository
 
@@ -69,7 +69,7 @@ If `.github/CODEOWNERS` still has the placeholder owner from `/gaia-init`, setup
 
 If you are a repo admin, setup applies GAIA's recommended repo settings:
 
-- **Branch protection** on the default branch, if it has none. Approvals are not required, so you can merge your own pull requests.
+- **Branch protection** on `main`, if it has none. Approvals are not required, so you can merge your own pull requests.
 - **Required checks.** A pull request can merge only after it passes GAIA's [code review](/workflow/code-audit-team/) and its tests, shell checks, and [duplicate value set check](/reference/gates/#duplicate-value-sets), even when someone merges it on github.com. The required checks are `GAIA-Audit`, `Vitest and Playwright`, `Shellcheck and bats`, and `Value sets`.
 - **Delete branches on merge.**
 - **Auto-merge**, so GitHub merges a pull request once its checks pass.
@@ -106,7 +106,7 @@ A GAIA release can add a setup step. `/setup-gaia` runs any new step you haven't
 
 ### 9. Finish
 
-Setup ends by telling you whether anything is left, such as a setting that needs a repo admin. When a repo admin runs it on the default branch, the team's answers are committed and pushed so the whole team gets them.
+Setup ends by telling you whether anything is left, such as a setting that needs a repo admin. When a repo admin runs it on `main`, the team's answers are committed and pushed so the whole team gets them. Setup tells you at the start that it may commit and push to `main`, and does not ask again.
 
 Type `/clear` to start your first feature with a fresh context. See [Onboarding, as you build](/getting-started/onboarding/) for what happens next.
 

@@ -44,7 +44,7 @@ It never edits a file a residual cites, never files an issue without your answer
 
 ## When the nudge stays up after a run
 
-A promotion that could not file an issue leaves its residual open. That happens when GitHub is unreachable, the filing fails, you promote from a branch that wrote the cited line (run it again from `main`), or the finding is security-sensitive: [security findings are never filed publicly](/workflow/tech-debt/#security-findings). The run says how many are stuck. Run `/gaia-residue` again once filing works. Deal with a security-sensitive one privately, then dismiss or keep it on a later run.
+A promotion that could not file an issue leaves its residual open. That happens when GitHub is unreachable, the filing fails, you promote from a branch that wrote the cited line (run it again from `main`), or you mark the finding security-sensitive or rate it Critical. [Such findings are never filed publicly](/workflow/tech-debt/#security-findings). The run says how many are stuck. Run `/gaia-residue` again once filing works. Deal with one kept private yourself, then dismiss or keep it on a later run.
 
 If GitHub cannot be read at the start, the run says "this is not an all-clear" instead of reporting nothing open.
 

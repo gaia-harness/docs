@@ -27,7 +27,7 @@ Creates a custom React hook, `app/hooks/use-<name>.ts` (named export `useName`),
 
 **Confirms:** name (`use-kebab` or `useCamel`), parameters, and return type.
 
-**Triggers** when you ask to create a hook, make a `useFoo` hook, or describe state or effect logic you want to reuse.
+**Triggers** when you ask to create a hook, make a `useFoo` hook, or when components need to share state, a browser event, or an Effect.
 
 **Example phrasing:** "make a useCountdown hook", "extract this into a useFormSubmission hook".
 
@@ -40,10 +40,10 @@ When you connect it to a service, it writes everything from loading the data to 
 | Ask for the data to load | What it writes |
 |---|---|
 | on the server | a server `loader` the page reads with `useLoaderData` |
-| in the browser | a `clientLoader` and a `HydrateFallback` |
-| through TanStack Query | a `clientLoader` that loads the data into the [TanStack Query](https://tanstack.com/query/latest) cache, and a page that reads it with `useSuspenseQuery` (needs Query installed) |
+| in the browser | a `clientLoader` and a `HydrateFallback`, the [skeleton](/skills/code/#skeleton-loaders) shown on the first visit until the data arrives |
+| through TanStack Query | a `clientLoader` that loads the data into the [TanStack Query](https://tanstack.com/query/latest) cache, a `HydrateFallback`, and a page that reads it with `useSuspenseQuery` (needs Query installed) |
 
-Ask for a list page (`<group>.<name>.tsx`) or a detail page (`<group>.<name>_.$id.tsx`, which takes an id from the URL). The page story gets its data from [MSW](https://mswjs.io/) mocks. To preview the files without writing them, ask Claude to show them first.
+Ask for a list page (`<group>.<name>.tsx`) or a detail page (`<group>.<name>_.$id.tsx`, which takes an id from the URL). The page story gets its data from [MSW](https://mswjs.io/) mocks. When the route has a skeleton, a story test compares its layout with the page's data, which is the whole field list on a detail page and one row on a list page. To preview the files without writing them, ask Claude to show them first.
 
 **Confirms:** name (kebab-case), group (`_public` or `_session`), and the data, action, and i18n options.
 
@@ -55,7 +55,7 @@ A route not connected to a service can still get a `loader` for the page title a
 
 ## New Service
 
-Creates an API service in your API's folder under `app/services/`, which [`/gaia-init`](/getting-started/gaia-init/) names after your project. It writes [Ky](https://github.com/sindresorhus/ky) request functions that check responses against [Zod](https://zod.dev/) schemas, plus the schemas, URL constants, and types, and optionally MSW mocks under `test/mocks/<name>/`. With TanStack Query installed and a `get` endpoint, it also writes `queries.ts` with query keys and `queryOptions`.
+Creates an API service in your API's folder under `app/services/`, which [`/gaia-init`](/getting-started/gaia-init/) names after your project. It writes [Ky](https://github.com/sindresorhus/ky) request functions that check responses against [Zod](https://zod.dev/) schemas, plus the schemas, URL constants, and types, and optionally MSW mocks under `test/mocks/<name>/`, registered so the mocked endpoint answers right away. With TanStack Query installed and a `get` endpoint, it also writes `queries.ts` with query keys and `queryOptions`.
 
 **Confirms:** name (kebab-case), endpoints (any of `get`, `post`, `put`, `delete`), the schema as `name:type` pairs, and whether to include mocks.
 

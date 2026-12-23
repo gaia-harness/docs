@@ -57,7 +57,7 @@ When GitHub has a temporary problem, the finding is kept locally and the run rep
 
 ### Security findings
 
-A security-sensitive finding (missing authentication, injection, an exposed secret, and the like) is filed **only when the repository is private**. Otherwise it goes to a local record under `.gaia/local/audit/security/`, with secrets removed, and you are told how many there were and where. A finding that might be security-sensitive is treated as one.
+A security-sensitive finding (missing authentication, injection, an exposed secret, and the like) is filed **only when the repository is private**. Otherwise it goes to a local record under `.gaia/local/audit/security/`, with secrets removed, and you are told how many there were and where. A finding that might be security-sensitive, or that is rated Critical, is treated as one.
 
 <Aside type="note">
 An issue filed while the repository is private becomes public if you later make the repository public. Review your open `tech-debt` issues before you change its visibility.

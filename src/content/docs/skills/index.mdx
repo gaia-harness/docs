@@ -13,12 +13,9 @@ GAIA ships skills in two places: the React app's in `apps/web/.claude/skills/`, 
 
 | Skill | What it covers |
 |---|---|
-| [`react-code`](/skills/code/#react-code) | React components, hooks, forms, data loading, React 19 idioms |
-| [`tailwind`](/skills/code/#tailwind) | Theme color tokens, the `cn` class helper, variants |
-| [`skeleton-loaders`](/skills/code/#skeleton-loaders) | Loading states |
+| [`react-code`](/skills/code/#react-code) | React components, hooks, routes, forms, state, data loading |
+| [`skeleton-loaders`](/skills/code/#skeleton-loaders) | Loading states that match the real content |
 | [`playwright-cli`](/skills/code/#playwright-cli) | Browser automation |
-| [`eslint-fixes`](/skills/code/#eslint-fixes) | Lint failures and autofix conflicts |
-| [`a11y-fixes`](/skills/code/#accessibility-fixes) | Accessibility errors reported by [axe-core](https://github.com/dequelabs/axe-core) |
 | [`gaia-react-perf`](/skills/react-performance/) | Finding why a component re-renders, also `/gaia-react-perf` |
 | [`new-component`, `new-hook`, `new-route`, `new-service`](/skills/scaffolders/) | Generate new files from templates |
 
@@ -37,7 +34,7 @@ GAIA's workflow commands (`/gaia-debt`, `/gaia-next`, and the rest) are slash co
 
 ## How triggering works
 
-Each skill's description lists the phrasings and situations that load it. Claude loads a skill when its description fits the task, whether the task comes from you, from work Claude or a sub-agent is already doing, or from another skill or rule that points to it. "Scaffold a card called price-card" loads `new-component`; "this useEffect fires twice" loads `react-code`.
+Each skill's description lists the phrasings and situations that load it. Claude loads a skill when its description fits the task, whether the task comes from you, from work Claude or a sub-agent is already doing, or from another skill or rule that points to it. "Scaffold a card called price-card" loads `new-component`; "why does this list re-render" loads `gaia-react-perf`.
 
 `/gaia-wiki`, `/update-deps`, and `/update-gaia` are skills, so asking in plain language starts them too. The [statusline](/workflow/statusline/#nudges) shows them (`🧠`, `📦`, `🚀`) when they have work to do.
 

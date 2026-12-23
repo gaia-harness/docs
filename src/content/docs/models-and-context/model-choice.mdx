@@ -14,7 +14,7 @@ GAIA ranks models by how well they fit the work: how much reasoning it needs, an
 | Kind of work | Model | Why it fits |
 |---|---|---|
 | Pulling out, sorting, or listing items by a written rule | Haiku | A rule decides each item, and the result can be counted or checked. |
-| Following a template, a rule id, or a written convention: scaffolding, or a fix for a specific lint or accessibility rule | Haiku | The template already holds the answer. More reasoning adds nothing. |
+| Following a template, a rule id, or a written convention: scaffolding from a pattern, or a fix for one lint rule | Haiku | The template already holds the answer. More reasoning adds nothing. |
 | Reading widely and making a call on each item: research, checking a finding, verifying | Sonnet | The instructions carry the judgment, and Sonnet applies it one item at a time without straying from them. |
 | A bounded change with a written plan and a check behind it | Sonnet | The plan carries the judgment, and Sonnet sticks to the plan. |
 | Review: finding what a change got wrong | Opus | It needs sustained judgment and a wide view. A missed defect costs more than the price difference. |
@@ -28,7 +28,7 @@ Some steps never leave your session: a step that asks you something (a sub-agent
 
 ### Effort
 
-GAIA sets no effort, with one exception. Every sub-agent runs at your session's `/effort` level, the same as work your session does itself, so a low-effort session reviews at low and a high-effort one at high. The exception is the [audit](/workflow/code-audit-team/)'s [code review](/workflow/code-audit-team/#the-code-review), which always runs `/code-review` at its `high` level. That level is `/code-review`'s own depth setting, not `/effort`. The `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides the level on a machine. Set it in your shell profile, then restart Claude Code. GAIA chooses the model. You choose the effort, except for the code review.
+GAIA sets no effort, with one exception, code review. Every sub-agent runs at your session's `/effort` level, the same as work your session does itself, so a low-effort session reviews at low and a high-effort one at high. The exception is the [audit](/workflow/code-audit-team/)'s [code review](/workflow/code-audit-team/#the-code-review), which always runs `/code-review` at its `high` level. Claude's own review of its branch, before the first audit, uses the same level. It is `/code-review`'s own depth setting, not `/effort`. The `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides the level on a machine. Set it in your shell profile, then restart Claude Code. GAIA chooses the model. You choose the effort, except for those code reviews.
 
 ## Model at each step
 
@@ -54,15 +54,12 @@ A step not listed here runs on your session's model. That covers `/gaia-debt`, `
 | | Major updates to eslint and every other group | Sonnet |
 | | Security fixes | Your model |
 | [`/update-gaia`](/maintenance/update-gaia/) | The agent that merges the update into your project | Opus when the update crosses a major version, Sonnet otherwise |
-| [Scaffolders and fix skills](/skills/) | `new-component`, `new-route`, `new-hook`, `new-service`, `eslint-fixes`, `a11y-fixes` | Haiku |
 
-## Skills that set a model
+## Skills run on your model
 
-Six skills set Haiku in their frontmatter: the four scaffolders (`new-component`, `new-route`, `new-hook`, `new-service`) and the two fix skills (`eslint-fixes`, `a11y-fixes`). When one loads, Claude Code runs the rest of that turn on Haiku, which suits a turn that only follows a template or fixes one rule.
+No GAIA skill sets a model, so a skill never switches your session to another one. That includes the [scaffolders](/skills/scaffolders/).
 
-Every other skill runs on your model. Some, such as `react-code` and `tailwind`, load in the middle of other work, so a Haiku setting would move the rest of your implementation turn to Haiku.
-
-Set a model on a skill you write only when every use of it is template or rule-id work. A pinned skill runs the rest of the turn on its model, even when you picked a stronger one.
+On a skill you write, set a model only when every use of it is template or single-rule work. Claude Code runs the rest of the turn on that model, even when you picked a stronger one.
 
 ## What you control
 
