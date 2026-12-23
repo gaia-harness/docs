@@ -40,7 +40,7 @@ Verify claims against the right region of `~/Development/gaia-react/gaia/`:
 | Claim type | Where to look |
 |---|---|
 | CLI / install commands | `gaia/package.json` scripts; for adopter README claims, `gaia/.gaia/templates/README.md` (the regenerated adopter README), NOT `gaia/README.md` (excluded) |
-| Slash commands (`/audit`, `/review`, etc.) | `gaia/.claude/commands/` |
+| Slash commands (`/audit`, `/review`, etc.) | `gaia/.claude/skills/<name>/SKILL.md` (GAIA ships no `.claude/commands/` files since 2.4.0) |
 | Skills and their triggers | `gaia/.claude/skills/<name>/SKILL.md` (frontmatter `description` defines triggers) |
 | Hooks and their behavior | `gaia/.claude/hooks/*.sh` and `gaia/.claude/settings.json` matchers |
 | Subagents | `gaia/.claude/agents/*.md` |

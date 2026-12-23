@@ -40,7 +40,7 @@ A hint in quotes narrows which memory stores or files the research looks at. It 
 /gaia-cleanse --apply
 ```
 
-Applies the most recent report again, to finish an interrupted run or retry changes that were skipped.
+Applies the most recent unfinished report again, to finish an interrupted run or retry changes that were skipped. If the report was never verified, Claude runs the verification round first. Then it asks which of your own files it may edit. With no unfinished report, the run ends.
 
 ```
 /gaia-cleanse --cross-file
@@ -71,7 +71,7 @@ Each entry is classified:
 ### What it does not touch
 
 - **Conflicts between instruction files.** When two `CLAUDE.md` files, rules, skills, commands, or agents disagree with each other, this command does not decide between them. Run `/doctor prompt-audit` for those. An instruction file that contradicts the wiki is reported and filed as a `tech-debt` issue, never edited.
-- **Files you do not own.** It edits only your project's own files and memory, and asks you per file. A problem in a file GAIA ships is reported for [`/update-gaia`](/maintenance/update-gaia/), and one in a third-party file for its vendor. Agent memory shared across the machine is only reported; ask Claude if an entry there needs changing.
+- **Files you do not own.** It edits only your project's own files and memory, and asks which of those files it may edit. A problem in a file GAIA ships is reported for [`/update-gaia`](/maintenance/update-gaia/), and one in a third-party file for its vendor. Agent memory shared across the machine is only reported; ask Claude if an entry there needs changing.
 - **The wiki's own redundancy and broken links.** Those belong to [`/gaia-wiki`](/maintenance/wiki/), though a `--cross-file` run can point a wiki page's copy of an instruction at its owner.
 - **Rules from [`/gaia-codify`](/maintenance/codify/) are never removed because their problem stopped showing up.** That means the rule is working.
 
@@ -88,13 +88,13 @@ The rest of the run is the same [flow](#the-flow), except that a cross-file repo
 ## The flow
 
 1. **Research.** A Sonnet sub-agent writes a report to `.gaia/local/cleanse/` (gitignored). Each proposed change names the path, the content it expects there, and what replaces it.
-2. **Verification round** (recommended, optional). When the report proposes changes, three reviewers check each one against the memory files, the wiki, and the repository, and drop or fix any that are wrong. A `--cross-file` report gets a fourth, who checks that each owner really says the same thing, each copy keeps what only it says, and each pointer leads to a real file and section. One of the three also rechecks the memory entries the report leaves alone, looking for ones that tell Claude to do or avoid something. If such an entry contradicts a setting or default the wiki states, and a second reviewer agrees, the round adds a CONFLICT change for it. Memory lives outside git, so a wrong delete can't be undone; this round catches it before you approve.
+2. **Verification round** (recommended, optional). When the report proposes changes, three reviewers check each one against the memory files, the wiki, and the repository, and drop or fix any that are wrong. A `--cross-file` report gets a fourth, who checks that each owner really says the same thing, each copy keeps what only it says, and each pointer leads to a real file and section. One of the three also rechecks the memory entries the report leaves alone, looking for ones that tell Claude to do or avoid something. If such an entry contradicts a setting or default the wiki states, and a second reviewer agrees, the round adds a CONFLICT change for it. Memory lives outside git, so a wrong delete can't be undone; this round catches it before you approve. With `--apply`, the round runs without asking.
 3. **One question**, in your session:
    - **Apply**: asks which of your own files it may edit, then applies the report on its own branch, files any out-of-scope problem as a `tech-debt` issue, commits, opens a pull request, and merges it.
    - **Discuss / refine**: talk it through. Claude updates the report and asks again.
    - **Decline**: delete the report. Nothing is applied, filed, or published.
 
-When the report proposes no changes, the run finishes on its own once a check confirms the report covered every memory and rules file. If it did not, Claude says what was missed and asks the usual question. A `--cross-file` report always asks.
+When the report proposes no changes, the run finishes on its own once a check confirms the report covered every memory, rules, and `CLAUDE.md` file. If it did not, Claude says what was missed and asks the usual question. A `--cross-file` report always asks.
 
 <Aside type="tip" title="Safe by default">
 Running `/gaia-cleanse` researches and reports. Nothing in memory, rules, or the wiki changes until you choose Apply.

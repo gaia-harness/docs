@@ -6,7 +6,7 @@ Read by the `docs-audit` agent and the `source-survey` skill at start, and by an
 
 GAIA 2.0.0 is a pnpm workspace: the shared harness at the root (`.claude/`, `.gaia/`, `.githooks/`, `.github/`, `wiki/`, root `CLAUDE.md`) and the React app plus its frontend-only harness in `frontend/` (`frontend/app/`, `frontend/.claude/{rules,skills,agents}`, `frontend/CLAUDE.md`). Every 1.x `app/...` path is now `frontend/app/...`. Releases ship as `gaia-bundle-<tag>.tar.gz` with a `.sha256`.
 
-**Layer 1: slash commands** at `gaia/.claude/commands/*.md`:
+**Layer 1: slash commands** at `gaia/.claude/commands/*.md` in 2.3.1; from 2.4.0 at `gaia/.claude/skills/<name>/SKILL.md`, with the same names:
 
 | Adopter | Contributor-only |
 |---|---|

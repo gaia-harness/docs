@@ -43,7 +43,7 @@ Every maintenance command except `/gaia-forensics` follows the same pattern:
 2. **It offers to pull first** when your checkout's GAIA version is behind the remote's, and stops until you push when your local `main` has unpushed commits. See [Out-of-date or unpushed main](/reference/gates/#out-of-date-or-unpushed-main).
 3. **It works on a branch of its own**, created just before it first changes a file: by default a worktree cut from `main`, following your team's [isolation policy](/workflow/work-lifecycle/#3-isolate). It never writes onto the branch your checkout holds. The branch is named for the command and a timestamp, for example `deps/2026-10-20-1432`.
 4. **It commits and opens a draft pull request**, cleared by the [audit](/workflow/code-audit-team/), or by the [PR review](/workflow/code-audit-team/#the-pr-review) when every change is outside the audit's scope. Whether it then merges on its own, asks you first, or leaves the pull request for you depends on the command: see [who merges what](/workflow/work-lifecycle/#6-merge).
-5. **It cleans up** the worktree and branch and pulls `main`. A worktree holding unresolved work is kept, with the commands to remove it. A run with nothing to publish removes its empty branch and worktree.
+5. **It cleans up** the worktree and branch and pulls `main`. A worktree holding unmerged work is kept, and Claude tells you how to keep or discard what it holds. A run with nothing to publish removes its empty branch and worktree.
 
 Each run ends with a [cost line](/models-and-context/cost/) showing what it spent.
 

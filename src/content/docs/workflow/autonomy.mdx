@@ -60,7 +60,7 @@ On `main`, or with no branch checked out, Claude saves its place without a push 
 
 Every answer GAIA took for you and every merge it allowed goes into a log first, in `.gaia/local/protected/autonomy-log.jsonl`. GAIA also logs each change to its own rules that it restored and each commit of one that it held. Claude cannot edit the log. Each entry has the time, session, branch, and the question header and option taken.
 
-The pull request shows its own slice. A `## Decided unattended` section lists each answer and merge GAIA took on that branch, one `header: option` line each. A branch with none has no section. An entry that would leak a secret or a path that exists on one machine is left out and counted. GAIA clears a branch's entries from the log once the branch is gone and the entries are more than a week old.
+GAIA clears a branch's entries from the log once the branch is gone and the entries are more than a week old.
 
 ## Merging
 
@@ -85,7 +85,7 @@ With the switch off, a `/loop` still stops at each question and waits for your a
 
 `/gaia-next` runs unattended while the switch is on, and in every session other than an interactive terminal `claude` session even with the switch off (a `claude -p` or scheduled run, the desktop app, or an IDE extension). An unattended run skips a few things and says so, one line each:
 
-- Work that is already parked. A new commit on its branch puts it back in the queue, and an interactive run picks it up with you. A run parked on `main` waits for an interactive run.
+- Work that is already parked. An interactive run picks it up with you, and it returns to the queue once you settle its question. A new commit on its branch also puts it back. A run parked on `main` waits for an interactive run.
 - An issue that needs a change to a file that governs the harness, since the run could not make it. An interactive run takes it.
 - A tech-debt issue labeled `footprint:unknown`, since its [design pass](/workflow/debt/#what-one-run-does) needs your calls. An interactive run takes it.
 - A pull request or stopped fix that another Claude session already holds, whether or not the switch is on.

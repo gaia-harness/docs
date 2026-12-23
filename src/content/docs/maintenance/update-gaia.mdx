@@ -32,7 +32,7 @@ Click the <Nudge cmd="update-gaia" text="🚀 /update-gaia" /> statusline indica
 9. **Follows after-merge migration notes** and runs any new project-wide [setup steps](/getting-started/setup-gaia/#8-new-setup-steps-from-later-releases) the release adds.
    - A step that needs a repo admin, such as the [required CI checks](/getting-started/setup-gaia/#recommended-defaults-admin-only), applies only when an admin runs the update; otherwise the summary lists it as owed. From 2.4.0 the update also offers an admin [auto-merge](/getting-started/setup-gaia/#recommended-defaults-admin-only).
    - Setup steps for this machine wait for the merge (step 12), because they act on your main checkout.
-10. **Writes the new version**, runs the Quality Gate, and shows a summary: every file by outcome, every answer, every item still deferred, and any action the release notes say you owe (a dependency GAIA dropped, a file it removed). Nothing is removed for you; ask Claude to carry out any of them. Harness files where your edits were combined with GAIA's are recorded, so the statusline can suggest [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge) to review them once the update lands.
+10. **Writes the new version**, runs the Quality Gate, and shows a summary. If the gate fails, Claude asks whether to fix it. If you stop there, or it still fails after two tries, the run stops and leaves the update uncommitted in its worktree. The summary lists every file by outcome, every answer, every item still deferred, and any action the release notes say you owe (a dependency GAIA dropped, a file it removed). Nothing is removed for you; ask Claude to carry out any of them. Harness files where your edits were combined with GAIA's are recorded, so the statusline can suggest [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge) to review them once the update lands.
 11. **Asks once to commit**, then pushes to the draft pull request, whose description becomes the summary. It merges through the [audit](/workflow/code-audit-team/).
 12. **After the merge.** When Claude merges the update, it offers the [leftover-file cleanup](#leftover-file-cleanup) and runs the new setup steps for this machine. After a merge on github.com, type `/setup-gaia` in your main checkout to run them.
 
@@ -60,7 +60,7 @@ The base is what makes the merge safe: comparing yours with the base shows what 
 | The file is new in the release | It is added. |
 | You deleted the file | It stays deleted. |
 | GAIA removed the file, and you never edited it | It is deleted. |
-| GAIA removed the file, and you edited it | You are asked whether to remove it or keep it. |
+| GAIA removed the file, and you edited it | You are asked whether to remove it or keep it. Removing is recommended when nothing in your project still refers to it. |
 
 When you both changed a file, `git merge-file` merges the two line by line, then Claude reads both changes side by side, even when the text merged cleanly. Two edits can solve the same problem on different lines and merge into duplicate or contradictory instructions, which a line-by-line merge cannot see.
 

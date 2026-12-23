@@ -122,8 +122,8 @@ For each candidate, it first checks whether an existing rule, skill, hook, or Qu
 | Pattern | Recommended form | What `/gaia-codify` does |
 |---|---|---|
 | An existing tool already catches it | Make that check stop the change instead of only warning, or add it to the Quality Gate | Edits the existing setup |
-| It can be caught by a lint rule, hook, or test | An automated check | Writes a sketch of the hook and script. Nothing is switched on; ask Claude to finish it and turn it on. |
-| The lesson is a procedure ("do these steps in this order") | A skill | Writes a `SKILL.md` outline. Nothing is switched on; ask Claude to finish it. |
+| It can be caught by a lint rule, hook, or test | An automated check | Shows you an outline of the hook and script. No file is written; ask Claude to finish it and turn it on. |
+| The lesson is a procedure ("do these steps in this order") | A skill | Shows you an outline of the `SKILL.md`. No file is written; ask Claude to finish it. |
 | A judgment call no tool can catch | A written rule that loads only for matching paths | Writes the rule file under `.claude/rules/`, scoped by `paths:` to where the finding recurs |
 
 A written rule is the weakest option: it advises instead of enforcing, and Claude has to read it on every matching task. So before recommending one, it asks what quick evidence would show the rule actually changes behavior. If it can't name any, it recommends defer or decline instead.
@@ -137,7 +137,7 @@ A written rule is the weakest option: it advises instead of enforcing, and Claud
    - **Change some**: pick rows, then choose **approve**, **decline**, **defer**, or **redirect** (a different form) for each
    - **Stop without changes**: nothing is authored or recorded
 4. **Apply** your choice for each candidate. Approved rule edits land in the working tree on the run's own branch.
-5. **Publish** the run's changes, declines included, as one pull request, merged only on your answer.
+5. **Publish** the run's changes, declines included, as one pull request. Once it has passed the [audit](/workflow/code-audit-team/) (or the [PR review](/workflow/code-audit-team/#the-pr-review), when it only records declines) and its required checks, the run asks whether to merge it.
 
 ### Decline and defer
 

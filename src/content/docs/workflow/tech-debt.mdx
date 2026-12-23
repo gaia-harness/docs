@@ -6,7 +6,7 @@ description: How GAIA records real problems it finds outside the change at hand 
 import { Aside } from '@astrojs/starlight/components';
 import Nudge from '../../../components/Nudge.astro';
 
-While Claude works on one change, it often notices a real problem somewhere else: in a caller of the function it edited, in a test next to the file, in a page of the wiki. Fixing it in the same pull request would mix unrelated work into the change. Ignoring it loses it. GAIA records it as a `tech-debt` issue on GitHub, so it gets fixed later, on its own branch, with its own review.
+While Claude works on one change, it often notices a real problem somewhere else: in a caller of the function it edited, in a test next to the file, in a page of the wiki. Fixing it in the same pull request would mix unrelated work into the change. Ignoring it loses it. An older defect in the code Claude is changing can be fixed right there, when the change needs it or the fix is easy. For the rest, GAIA records the problem as a `tech-debt` issue on GitHub, so it gets fixed later, on its own branch, with its own review.
 
 Two commands work through the debt:
 

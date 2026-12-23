@@ -14,9 +14,9 @@ A GAIA project is a [pnpm](https://pnpm.io/) workspace, one repo holding several
 | Path | What it holds |
 |---|---|
 | `CLAUDE.md` | Project instructions Claude reads at every session start |
-| `.claude/` | Shared commands, skills, agents, hooks, rules, and settings |
+| `.claude/` | Shared skills (GAIA's commands included), agents, hooks, rules, and settings |
 | `.gaia/` | GAIA's CLI, scripts, and team settings, plus state kept only on your machine in `.gaia/local/` (gitignored). See [`.gaia`](/reference/gaia-folder/). |
-| `.githooks/` | Git's own `pre-commit`, `commit-msg`, and `post-commit` hooks |
+| `.githooks/` | Git's own `pre-commit`, `commit-msg`, `post-commit`, and `pre-push` hooks |
 | `.github/` | The Tests, Chromatic, and PR Conventions workflows, and your `CODEOWNERS` |
 | `wiki/` | The project wiki Claude maintains |
 | `.notebook/` | The [Notebook](/workflow/notebook/) of research (gitignored, in your main copy of the repo only) |

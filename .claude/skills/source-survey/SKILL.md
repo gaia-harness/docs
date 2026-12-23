@@ -92,7 +92,7 @@ Set `excluded_from_docs` when the item matches `DO_NOT_DOCUMENT`.
 
 #### Layer 1: top-level slash commands
 
-`.claude/commands/*.md` → `kind = "command"`, `name` = `/` + frontmatter `name` (fallback: filename without `.md`), `description` = frontmatter `description`. `gaia-release.md` and `distribution-vet.md` are release-excluded, so contributor.
+`.claude/commands/*.md` → `kind = "command"`, `name` = `/` + frontmatter `name` (fallback: filename without `.md`), `description` = frontmatter `description`. From 2.4.0 GAIA ships no command files: its commands are skills, recorded by Layer 2, so this layer finds nothing.
 
 #### Layer 2: skills
 

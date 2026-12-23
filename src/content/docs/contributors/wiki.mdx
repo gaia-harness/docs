@@ -51,8 +51,8 @@ wiki/.state.json looks wrong. Run gaia wiki state --json, explain what it shows,
 | Field | Written by | Value |
 |---|---|---|
 | `version` | `state-init` | Always `1`. |
-| `last_evaluated_sha` | sync | Full 40-char SHA of HEAD at the last sync evaluation. |
-| `last_evaluated_at` | sync | ISO-8601 timestamp of the last sync evaluation. |
+| `last_evaluated_sha` | sync | Full 40-char SHA the last sync evaluated up to: HEAD, or the last commit it finished when it stopped early. |
+| `last_evaluated_at` | sync | ISO-8601 timestamp of the last sync evaluation, or that commit's own time after an early stop. |
 | `last_consolidated_sha` | sync (bootstrap) / consolidate | Full 40-char SHA at consolidate completion; bootstrapped by sync on first run. |
 | `last_consolidated_at` | consolidate | ISO-8601 timestamp at consolidate completion. |
 
@@ -102,7 +102,7 @@ from the release tarball.
 <!-- gaia:maintainer-only:end -->
 ```
 
-In shell scripts, `.githooks/pre-commit`, `.prettierignore`, and those two workflows, use `#` comments:
+In shell scripts, `.githooks/pre-commit`, `.githooks/pre-push`, `.prettierignore`, and those two workflows, use `#` comments:
 
 ```sh
 # gaia:maintainer-only:start
@@ -121,7 +121,7 @@ The shipped file is a subset of the source: the scrub removes the markers and ev
 Blocks are stripped only in the files `.gaia/release-scrub.yml` lists:
 
 - HTML-comment markers in `wiki/**/*.md` and `.claude/**/*.md`. The paths are matched from the repo root, so `.claude/**/*.md` does not cover `apps/web/.claude/`.
-- `#` markers in `.prettierignore`, `.githooks/pre-commit`, `.github/workflows/tests.yml`, `.github/workflows/chromatic.yml`, and every `*.sh` file.
+- `#` markers in `.prettierignore`, `.githooks/pre-commit`, `.githooks/pre-push`, `.github/workflows/tests.yml`, `.github/workflows/chromatic.yml`, and every `*.sh` file.
 
 A block in any other file ships as written, markers included. The marker check then catches it, in the verification runner, the pre-push hook, and the advisory checks on the pull request, because marker text survives in the shipped tree. Claude then moves the block or adds the file to the scrub list. To add a block somewhere new, ask:
 

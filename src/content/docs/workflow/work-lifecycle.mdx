@@ -189,13 +189,15 @@ A test verdict the audit recorded does not bring up this question. It goes to `/
 
 ### Findings that wait for you
 
-Some findings need your decision before the merge, such as a [fix or delete verdict](/workflow/testing/#the-worthiness-step) on a test the audit had not judged, or a finding with no usable file or line, which `/gaia-residue` cannot offer later. In an interactive session, GAIA names each one and does not merge the pull request or report it as ready until you answer. The merge questions of `/gaia-codify` and `/gaia-residue` recommend **Leave open** until then, unless **Fix these first** is recommended.
+Some findings need your decision before the merge, such as a [fix or delete verdict](/workflow/testing/#the-worthiness-step) on a test the audit had not judged, or a finding with no usable file or line, which `/gaia-residue` cannot offer later. In an interactive session, GAIA names each one and does not merge the pull request or report it as ready until you answer. The merge questions of `/gaia-codify` and `/gaia-residue` recommend **Leave open** until then, unless **Fix these first** is recommended. With nobody there to answer, a finding with no usable file or line parks the pull request.
 
 ## 7. Clean up
 
-After the merge, GAIA removes the worktree (or switches off the feature branch), deletes the local branch and its stash entries, and pulls `main`, reinstalling dependencies only when the lockfile changed.
+After the merge, GAIA removes the worktree (or switches off the feature branch), deletes the local branch and its stash entries, and pulls `main`. It reinstalls dependencies when the lockfile is newer than your last install. If your main checkout is on another branch, GAIA skips the pull and the install and gives you the steps for later.
 
-Cleanup never forces a pull and never stashes. A worktree with uncommitted files or unpushed commits is kept, and GAIA tells you what is left. Kept worktrees whose work is merged are listed at every session start, and Claude removes one only when you name it.
+GAIA first confirms on GitHub that the pull request merged. It then stops, and leaves the branch and worktree in place, if the branch holds a commit the pull request did not merge, the worktree holds uncommitted or untracked files, or your main checkout is on that branch with uncommitted changes to tracked files. Claude tells you what is left and how to keep or discard it. Cleanup never forces a pull and never stashes.
+
+At every session start, GAIA lists the kept worktrees that no Claude session is using, each with its next step. Claude removes one only when you name it.
 
 ## Resuming long work
 
