@@ -388,7 +388,8 @@ starlight-toc a {
 	font-size: 0.875rem;
 	color: var(--gaia-fg-dim);
 	border-inline-start: 2px solid var(--gaia-rule);
-	padding-inline-start: 0.75rem;
+	/* Starlight sets --depth on each link (0 for h2, 1 for h3). */
+	padding-inline-start: calc(0.75rem + 0.875rem * var(--depth, 0));
 }
 
 starlight-toc a:hover {
