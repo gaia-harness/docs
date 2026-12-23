@@ -1,9 +1,9 @@
 ---
 // Context bands drawn on a 0-100% bar per window size, as static SVG at build
 // time. The band table on the page carries the exact figures; this shows
-// where they sit against the whole window. Band labels share one line above
+// where they sit in the auto-compact window. Band labels share one line above
 // the bar: labels that would collide are spread apart, and a leader line joins
-// each one to its mark. The compaction label sits alone below the bar. The
+// each one to its mark. The compaction label sits alone below the bar, kept within its ends. The
 // figure is a CSS container: under 600px a narrow drawing replaces the wide
 // one, with each window's label above its bar.
 
@@ -104,6 +104,8 @@ const draw = (l: Layout) => {
 			barX,
 			barX + l.barW,
 		);
+		const compactX = x(row, row.compact.at);
+		const [compactLabelX] = spread([compactX], [textWidth(row.compact.label, l.font)], barX, barX + l.barW);
 		return {
 			row,
 			barY,
@@ -119,7 +121,7 @@ const draw = (l: Layout) => {
 				y: barY - LEADER - 5,
 				points: `${x(row, band.at)},${barEnd} ${x(row, band.at)},${barY - 3} ${labelXs[i]},${barY - LEADER}`,
 			})),
-			compact: { label: row.compact.label, x: x(row, row.compact.at), y1: barY, y2: barEnd + 6, y: barEnd + 8 + l.font },
+			compact: { label: row.compact.label, x: compactX, labelX: compactLabelX, y1: barY, y2: barEnd + 6, y: barEnd + 8 + l.font },
 		};
 	});
 	return { width, height, rowsOut };
@@ -160,7 +162,7 @@ const drawings = [WIDE, NARROW].map((layout) => ({ layout, ...draw(layout) }));
 									</g>
 								))}
 								<line x1={r.compact.x} x2={r.compact.x} y1={r.compact.y1} y2={r.compact.y2} class="tick compact" />
-								<text x={r.compact.x} y={r.compact.y} text-anchor="middle" class="compact-label" font-size={layout.font}>
+								<text x={r.compact.labelX} y={r.compact.y} text-anchor="middle" class="compact-label" font-size={layout.font}>
 									{r.compact.label}
 								</text>
 							</g>

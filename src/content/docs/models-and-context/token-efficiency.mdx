@@ -94,12 +94,12 @@ GAIA marks four bands as the context fills. All four sit below the point where C
 | 💀 | 342K tokens (86%) | 142K tokens (71%) | The statusline shows 💀. Claude asks again and recommends clearing. |
 
 <BandScale
-	title="Context bands against the whole window"
-	description="On a 1M-token window the bands sit at 243K (yellow), 292K (red), 317K (fire) and 342K (skull), and Claude Code's auto-compaction starts at about 367K. On a 200K-token window the bands sit at 60K, 92K, 117K and 142K, and auto-compaction starts at about 167K."
+	title="Context bands within the auto-compact window, which is 400K tokens on a 1M window and the whole of a 200K window"
+	description="Each bar spans the auto-compact window. On a 1M-token window, that is 400K tokens. The bands sit at 243K (yellow), 292K (red), 317K (fire) and 342K (skull), and Claude Code's auto-compaction starts at about 367K. On a 200K-token window the bands sit at 60K, 92K, 117K and 142K, and auto-compaction starts at about 167K."
 	rows={[
 		{
 			label: '1M window',
-			total: 1000000,
+			total: 400000,
 			bands: [
 				{ label: 'Yellow 243K', at: 243000 },
 				{ label: 'Red 292K', at: 292000 },
