@@ -158,7 +158,7 @@ Setting `ask_tokens` to `0` turns the checkpoint off, which leaves only Claude C
 
 ### Sub-agents
 
-The bands apply only to your session. Each audit step runs in a fresh session, and short, single-purpose sub-agents finish well inside their context.
+The bands apply only to your session. A sub-agent starts with a fresh context, and GAIA does not watch how full it gets. If one runs long, Claude Code [compacts it automatically](https://code.claude.com/docs/en/sub-agents#auto-compaction), as it does a session.
 
 ### Why not wait for auto-compaction?
 
