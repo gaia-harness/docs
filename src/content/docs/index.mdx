@@ -5,7 +5,11 @@ description: Scaffold a new GAIA project with npx create-gaia.
 
 import { Aside } from '@astrojs/starlight/components';
 
-One command creates a new GAIA project, then launches Claude Code to finish setup.
+GAIA is a harness for Claude Code, a set of rules and checks that guides Claude through every task in your project. This page takes you from the prerequisites to a project that is ready to build in.
+
+- **When you need it.** You are [starting a new project](#new-gaia-project), or joining [one that already uses GAIA](#cloning-an-existing-gaia-project).
+- **What you do.** Install the [prerequisites](#prerequisites), start setup from a terminal, and answer its questions.
+- **What Claude does for you.** Claude runs GAIA's setup. For a new project, it configures the app, checks that it builds, and offers to connect the project to GitHub. After that, GAIA's [hooks](#guardrails) stop Claude from risky actions.
 
 <Aside type="caution" title="Run GAIA in a terminal">
 Open a terminal to run `npx create-gaia` and `claude`. Many of the Claude Code features GAIA uses aren't in the Claude Desktop app yet.
@@ -22,7 +26,7 @@ You don't need [pnpm](https://pnpm.io/) up front. `create-gaia` installs it if i
 
 ## New GAIA project
 
-To start a new project, run this in the terminal:
+Run this in the terminal:
 
 ```bash
 npx create-gaia@latest my-app

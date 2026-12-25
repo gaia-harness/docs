@@ -7,13 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-GAIA's rules, skills, and guardrails apply to every ordinary request from the start of every session. You never call them yourself. They take [less than 2%](/models-and-context/token-efficiency/) of Claude Code's 400K-token auto-compact window at session start.
+You work in GAIA the same way as with any coding agent. You describe what you want, and GAIA's workflow carries it from the first edit to a merged pull request.
+
+- **When you need it.** Your project is set up, and you want to know what changes in how you work with Claude and when to use a command. GAIA's rules, skills, and guardrails apply on their own, so you never call them yourself.
+- **What you do.** [Prompt as usual](#mostly-you-just-prompt-as-usual), approve the commit, and say when to merge. For a [specific job](#when-to-reach-for-a-command) or [upkeep](#maintenance-commands), run a command. Some commands commit and merge for you.
+- **What Claude does for you.** Claude writes the code and any tests it needs. GAIA checks the commit, opens a draft pull request, [audits it](/workflow/code-audit-team/), and cleans up after the merge.
 
 ## Mostly, you just prompt as usual
 
-Working in GAIA is the same as working with any coding agent: you describe what you want, and it does the work. Claude reaches for GAIA's [skills](/skills/) on its own, based on what you ask for.
+Claude reaches for GAIA's [skills](/skills/) on its own, based on what you ask for.
 
-Ask for a component, a fix, a refactor:
+Ask for a component, a fix, or a refactor:
 
 ```
 > Add a date-range filter to the saved-search panel.
@@ -23,7 +27,7 @@ This prompt did not ask for a test, and it doesn't need to. GAIA decides [what g
 
 ## Every task follows one lifecycle
 
-Every task, with or without a command, goes through the same [steps](/workflow/work-lifecycle/):
+Every task goes through the same [steps](/workflow/work-lifecycle/), with or without a command:
 
 1. **Isolate.** GAIA [separates](/workflow/work-lifecycle/#isolation-policy) the work, so tasks running at the same time never overwrite each other's changes.
 2. **Build.** Claude writes the code, with the tests GAIA's [testing rules](/workflow/testing/) call for.
@@ -36,8 +40,6 @@ Every task, with or without a command, goes through the same [steps](/workflow/w
 The exception is an edit you say you will review or commit yourself. Claude leaves it uncommitted and skips all of this.
 
 ## When to reach for a command
-
-The `/gaia-*` commands are for specific moments, not everyday driving:
 
 | When... | Reach for | Why |
 | --- | --- | --- |
@@ -70,4 +72,5 @@ You don't have to memorize these. Each one except `/gaia-forensics` surfaces on 
 - [Quick Start](/) scaffolds a new project.
 - [Maintenance overview](/maintenance/) covers how the upkeep commands run.
 - [Skills overview](/skills/) lists the code skills and scaffolders that trigger from plain prompts.
+- [Token efficiency](/models-and-context/token-efficiency/) shows how little of each session's context GAIA uses.
 - [Gate reference](/reference/gates/) explains every check, what Claude does when one fires, and the few that need you.
