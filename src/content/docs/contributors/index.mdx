@@ -82,10 +82,10 @@ The release removes both in one step, the bundle-time scrub. It works on a copy 
 
 ### Maintainer tooling
 
-Only the maintainer runs these, so the pages above do not cover them in depth:
+Only the maintainer starts these, so the pages above do not cover them in depth:
 
 - **`/distribution-vet`** decides whether a file that would ship for the first time ships or is withheld.
-- **`/gaia-truth`** finds statements in GAIA's own text that the code no longer makes true, and wording that could work better for Claude. It fixes them, one pull request per area. Its branch check is the one part that runs on every pull request.
+- **`/gaia-truth`** finds statements in GAIA's own text that the code no longer makes true, and wording that could work better for Claude. It fixes them, one pull request per area. Claude also uses its branch check on every pull request, in the [Verify step](#what-runs-while-you-work).
 - **`release-notes`** turns a version's CHANGELOG entries into the release notes on gaiaharness.com.
 
 Two maintainer-only checklists in `.gaia/audit/checklists/` join the audit when your change touches the files they cover. One is for the CLI's TypeScript, the other for GAIA's shell scripts and bats tests.

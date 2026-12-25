@@ -69,8 +69,11 @@ GAIA never makes a figure up. It marks what it does not know:
 | `(6m39s+ active)` | Some spend has no activity data, so the active time is a minimum. |
 | No active time | None of the spend has activity data. |
 | `cost unavailable` | The price table cannot be read. |
+| `Not yet recorded` under `## Build cost` | The ledger shows no spend for the pull request, and it may be incomplete. |
 
 A `Note:` line under the figures explains the gap. It also tells you when usage was still being saved, with the command that shows the final numbers, or when a recovered run counts only one session. On a merge's Cost line, these notes start with `!` instead.
+
+`## Build cost` has no notes. A figure there that is known to be low starts with `At least`.
 
 ## What an idea cost
 

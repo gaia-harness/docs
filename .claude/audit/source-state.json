@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "captured_at": "2026-12-24",
-  "gaia_commit": "08296f07e8371112e51d62f9aa1a3e14eeb4e6c7",
+  "captured_at": "2026-12-25",
+  "gaia_commit": "e00f4e93ee44c6119977ce7ef87eed5fc1f7f9c5",
   "items": [
     {
       "kind": "agent",
@@ -847,7 +847,7 @@
           74
         ]
       ],
-      "content_hash": "3ea840c525f69399db48b2d880af21f3c78cab155fc6ea55698423b53f6f75d9",
+      "content_hash": "8e1e2fbea89b8a2f35c44bf04d27649173bb874cdfa22ae4f9a0453b70b600c2",
       "excluded_from_docs": false
     },
     {
@@ -962,7 +962,7 @@
       "name": "block-audit-loop-write.sh",
       "description": "PreToolUse Edit/Write/MultiEdit + Bash/Monitor hook: deny Claude any write,",
       "audience": "adopter",
-      "content_hash": "19470d099cd448546fbaa7b44a03576afbdefbe4a02934c465125566d9539519",
+      "content_hash": "c276fce08e91fe936a0c67f49967ffb6ba55890e06e4d7437170f53da7fe28fd",
       "excluded_from_docs": false
     },
     {
@@ -1007,7 +1007,7 @@
       "name": "block-invalid-pr-title.sh",
       "description": "PreToolUse Bash hook: deny a `gh pr create` or `gh pr edit` whose `--title`",
       "audience": "adopter",
-      "content_hash": "507954854a07ba619e9d0ee343ba274c568eb84a10451356a2373f545c781da0",
+      "content_hash": "7d2847755af8a4e9dc8fdeefbd36487b56084fae644dd1a97553cfa2ba0beaef",
       "excluded_from_docs": false
     },
     {
@@ -1016,7 +1016,7 @@
       "name": "block-machine-local-ref-gh-text.sh",
       "description": "PreToolUse Bash hook: deny a `gh pr create|edit` or `gh issue create|edit`",
       "audience": "adopter",
-      "content_hash": "20a649728bbdb1c538f3e5c7365b0314f24d8b8a1bb104900cb9156ee2176de7",
+      "content_hash": "ea0e9dd2ce8776543a9a949644a4d6a3dc902500215a2bd3e0880baaf2540aff",
       "excluded_from_docs": false
     },
     {
@@ -1031,7 +1031,7 @@
           131
         ]
       ],
-      "content_hash": "6ce76a8037136aaf84b84a1e4af296de21fe9eec4997cf37f1eaf383e8a30b3b",
+      "content_hash": "02cf1b31e25d9f7bb6d40786fcd1bcca87433421d12835a046eb0d19829d34ee",
       "excluded_from_docs": false
     },
     {
@@ -1049,7 +1049,7 @@
       "name": "block-no-verify.sh",
       "description": "PreToolUse Bash hook: deny `git commit` / `git push` that carry a hook",
       "audience": "adopter",
-      "content_hash": "a8a5630482972f56ccb3451b536175919a459f8ca5769e1b7051f7d8aee566f5",
+      "content_hash": "24eae5e7525a4ca1012478a6e1c46d6dbe41ac1b7a3217c2f93ce3f19d77b8cd",
       "excluded_from_docs": false
     },
     {
@@ -1058,7 +1058,7 @@
       "name": "block-pattern-kill.sh",
       "description": "PreToolUse Bash/Monitor hook: deny a process kill chosen by name or pattern,",
       "audience": "adopter",
-      "content_hash": "3c9426d2f277538ff155952bbba86b44854633366847dd97c68f7fa363fca8f4",
+      "content_hash": "b08d075ee10edf7e0bfb85d50c9cd5f31e389feff9a32c72857f4faa2f063d20",
       "excluded_from_docs": false
     },
     {
@@ -1067,7 +1067,7 @@
       "name": "block-pr-create-without-draft.sh",
       "description": "PreToolUse Bash hook: deny a `gh pr create` for this project's own repository",
       "audience": "adopter",
-      "content_hash": "5d8f026a4111e644ac09710719c05344f50f279b210bf18a9e62ce49b611c09b",
+      "content_hash": "af3075903fe0e64e22e1d224a07ce7e4a16c66cf5e9ff30d3c4e83fb70515b61",
       "excluded_from_docs": false
     },
     {
@@ -1085,7 +1085,7 @@
       "name": "block-rm-rf.sh",
       "description": "SC2016 is intentional file-wide: single-quoted case patterns match the literal",
       "audience": "adopter",
-      "content_hash": "36ec7f154be2ed48f57987d3ace7962fc7a854e1f490a2a4cce14ab47faac972",
+      "content_hash": "d9901510ef67c6c5fc67220000b53801f76d17bec3a928ad4b8d1fc0784467ca",
       "excluded_from_docs": false
     },
     {
@@ -1112,7 +1112,7 @@
       "name": "block-sensitive-read.sh",
       "description": "PreToolUse Read + Grep + Bash + Monitor hook: the read-side guard for dotenv files and",
       "audience": "adopter",
-      "content_hash": "8289a9f9a30ecdcbe45642a0358e8321b4eaaa36d02baa19efc3b5e6ef21a06b",
+      "content_hash": "f542741dbec02b68aa10a744fd13669351803c917f77b34fe6faea56ffc390d8",
       "excluded_from_docs": false
     },
     {
@@ -1139,7 +1139,7 @@
       "name": "capture-gh-artifact.sh",
       "description": "PostToolUse Bash hook on `gh pr create`. Records the PR-to-branch edge in the",
       "audience": "adopter",
-      "content_hash": "aeb466dfd52a3577783ee6fa7e0ea3255d4f70d6f1cc35b895c8d2bcd8e174cf",
+      "content_hash": "af3586c0e026bd158b93726e9ba322c1a2121c27372981725b459f381e80ed35",
       "excluded_from_docs": false
     },
     {
@@ -1220,7 +1220,7 @@
       "name": "pr-merge-audit-check-binding.sh",
       "description": "pr-merge-audit-check-binding.sh: which pull request the gated merge names, and the audit record check for that pull request's head.",
       "audience": "adopter",
-      "content_hash": "820a0663c21728797913514521ca2fb9ecb88138a0152bd295e8aec801e69d58",
+      "content_hash": "884b892c6b68a4313b3eeabb8de6d329a1167afe1805650fedf28db26180c322",
       "excluded_from_docs": false
     },
     {
@@ -1256,7 +1256,7 @@
       "name": "pr-merge-audit-check.sh",
       "description": "PreToolUse Bash hook: BLOCK `gh pr merge` until the audit driver has cleared",
       "audience": "adopter",
-      "content_hash": "53f199f25e8bb0508c608f1f2379bfb550ae9ddba6f5c941682ad06a91f83289",
+      "content_hash": "6e4b05e17d6475dbcc8e1783228d81b0dede0f139bf5ba19f8991711b80717b7",
       "excluded_from_docs": false
     },
     {
@@ -1283,7 +1283,7 @@
       "name": "provision-worktree.sh",
       "description": "Provision the linked worktree a session is working in: re-link the shared",
       "audience": "adopter",
-      "content_hash": "1cbde99922b331672175d2110c022bb927c8d5ad0861fedd3e08714a71565464",
+      "content_hash": "6f53c18e137ee6473ce312c3e103926683c4f66566cb22f8e3d41620156acfdc",
       "excluded_from_docs": false
     },
     {
@@ -1382,7 +1382,7 @@
       "name": "audit-loop-write-scan.sh",
       "description": "The shell reading block-audit-loop-write.sh and its class libraries share:",
       "audience": "adopter",
-      "content_hash": "d3371264db3ee91868a5c9a64f45b140b8f12fab117eaed21c20e12dd27099aa",
+      "content_hash": "42911b27e92a6b2bc5cd15029af56dbb33f4ea8d619b3a6d3f4b97c93472e2db",
       "excluded_from_docs": false
     },
     {
@@ -1517,7 +1517,7 @@
       "name": "audit-scope.sh",
       "description": "audit-scope.sh: the shell reader of the audit's one path-class definition,",
       "audience": "adopter",
-      "content_hash": "055503789a25ddb748bc9be3ec40ad13bfc4177f64e60776139f1fa502ccfc91",
+      "content_hash": "522b6d9fca2faca4c29664b568259d88e37da06490367dc45eab456e2301182a",
       "excluded_from_docs": false
     },
     {
@@ -1670,7 +1670,7 @@
       "name": "main-git-guard-parse.sh",
       "description": "The main-branch destructive-git guard's denial, branch reads, and git word",
       "audience": "adopter",
-      "content_hash": "07cb4cceccdb3a255a37a4082b20e2630e81951d88d982d79d50c1d7f6e1315b",
+      "content_hash": "0711867cf8d728de464eb4bf2d2baf02acbbf0b7c5bd5afac71d392c979bdc28",
       "excluded_from_docs": false
     },
     {
@@ -1739,7 +1739,25 @@
       "name": "reader-operands.sh",
       "description": "Reader-operand extraction for the read-side secret guard.",
       "audience": "adopter",
-      "content_hash": "bf5d0fd79b56ab88c9606b4948c8f4883e970e8c0f9ea2aae3b9a2d4993c37c7",
+      "content_hash": "0b4b40273d35bb7bb915e920e2c5b5767eb371c0f12ecb392493e691e52d5226",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "hook-lib",
+      "path": ".claude/hooks/lib/reader-programs.sh",
+      "name": "reader-programs.sh",
+      "description": "The readers that take a program or a pattern beside their files (sed, awk,",
+      "audience": "adopter",
+      "content_hash": "e76f5b4cf844ab5cb5c5f5dbbfb29d6ebd96897bf079d9f7dcc63bcce2cd90f1",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "hook-lib",
+      "path": ".claude/hooks/lib/reader-quotes.sh",
+      "name": "reader-quotes.sh",
+      "description": "Quote and comment reading for the read-side secret guard.",
+      "audience": "adopter",
+      "content_hash": "fef84a7fa7b1949a0a39d62a50b7b13e572378e2adf95219bb5ac3169b1af6e2",
       "excluded_from_docs": false
     },
     {
@@ -1748,7 +1766,7 @@
       "name": "repo-scope-home.sh",
       "description": "The act-on-home half: the home repository's gh identity, the slug",
       "audience": "adopter",
-      "content_hash": "b3af5ae6a8b131700fd2954b40529d8cbbcdc25f3956d287bd6d0601e0e693a7",
+      "content_hash": "f58528cf23cf9dd7c7e0dc36b3ed28f617a3415a58db95655d24534a38409b8b",
       "excluded_from_docs": false
     },
     {
@@ -1757,7 +1775,7 @@
       "name": "repo-scope-scan.sh",
       "description": "The first-command word scan, and the gh pr merge scan built on it.",
       "audience": "adopter",
-      "content_hash": "91fccca247dc9d9d83fc2ef33ca70618d3209f6de610da846fd123de31f56305",
+      "content_hash": "4dce1701734a961ef4716e84201876d6937eb7abfb755dcfbcf8ff4e2c6f01e0",
       "excluded_from_docs": false
     },
     {
@@ -1775,7 +1793,7 @@
       "name": "repo-scope.sh",
       "description": "Shared helper: decide whether a Bash command acts on a DIFFERENT git repo",
       "audience": "adopter",
-      "content_hash": "517a7261c4e2c67f0c13e72190c9d2e734af0a65c459419626174874e09fe16f",
+      "content_hash": "82b0a63ac72828793a7e326de2eeada261d1c291e8d3105eab739fe69dffd4ef",
       "excluded_from_docs": false
     },
     {
@@ -1791,9 +1809,9 @@
       "kind": "hook-lib",
       "path": ".claude/hooks/lib/safe-read.sh",
       "name": "safe-read.sh",
-      "description": "The in-shell splits for the write readings (audit-loop-write-scan.sh,",
+      "description": "In-shell splits and strips of text. Except where one says otherwise, they run",
       "audience": "adopter",
-      "content_hash": "a2c4259eaa016e9eef052aef1e4494203dbe67991654c0032af9f4dcea0c92c3",
+      "content_hash": "f46e163adf9c0c980296c0e57bd27f45f6138b92e17a7dfd856426bfbb321cdf",
       "excluded_from_docs": false
     },
     {
@@ -1811,7 +1829,7 @@
       "name": "sensitive-paths.sh",
       "description": "Path predicates for the read-side secret guard: which paths are dotenv files",
       "audience": "adopter",
-      "content_hash": "8cdd812377e1f0bf0c9fed2801fdfc3fbed54e16148f368e026fc3eeafdbd5bd",
+      "content_hash": "587003d507c47cd77c13b1213e468846c032b92705219fbf8d147f61a1a20543",
       "excluded_from_docs": false
     },
     {
@@ -2046,7 +2064,7 @@
           140
         ]
       ],
-      "content_hash": "9cf7a2f24b4311a873dec563bd2ec64f14a28a16849d4d426162a53795097f55",
+      "content_hash": "2e20ba2c892950020b6abcc38001dcac71d39f526e8462e36684b3bdbad10c0e",
       "excluded_from_docs": false
     },
     {
@@ -2166,7 +2184,7 @@
           164
         ]
       ],
-      "content_hash": "1270110f07f6f6feea55a850886883d171104009dee50437fdff5631e54f6b3d",
+      "content_hash": "528e23551bb1781cb8a95a0d01f377607281b5e0831aad831cd8c5c16e082e3e",
       "excluded_from_docs": false
     },
     {
@@ -2262,7 +2280,7 @@
       "name": "setup/land-decisions",
       "description": "Contents: Land the decisions; The setup ping; The closing message.",
       "audience": "adopter",
-      "content_hash": "865ad8ef7e33dd21bb0dc5d8b2530b95448660ee1c382a58731494a078214eb7",
+      "content_hash": "9e59c2b932084042814df276260ba57f7453c2dd402d5ddef07b4f61d083e9af",
       "excluded_from_docs": false
     },
     {
@@ -2287,9 +2305,9 @@
       "kind": "reference",
       "path": ".claude/skills/gaia/references/setup/required-ci-checks.md",
       "name": "setup/required-ci-checks",
-      "description": "`/setup-gaia` Phase 5 and `/update-gaia` Step 9c run this for the `required-ci-checks` feature. It makes the jobs of `.github/workflows/tests.yml` required on the default branch, beside `GAIA-Audit`: `Vitest and Playwright`, `Shellcheck and bats` and `Value sets`. Never add `Run Chromatic`: it is optional, and a project out of snapshots could merge nothing.",
+      "description": "`/setup-gaia` Phase 5 runs this for the `required-ci-checks` feature. It makes the jobs of `.github/workflows/tests.yml` that the feature's `checks` list in `.gaia/setup-features.json` names required on the default branch, beside `GAIA-Audit`. Never add `Run Chromatic` to that list: it is optional, and a project out of snapshots could merge nothing.",
       "audience": "adopter",
-      "content_hash": "396343a4700103f232a8fd64657b16ecd17d10edefeef18c0451d74a6a7a613d",
+      "content_hash": "368337649aeb1d771cabad37e25112bbae346be63fa00c73127a367c9e7f2e7b",
       "excluded_from_docs": false
     },
     {
@@ -2334,7 +2352,7 @@
       "name": "setup/standalone-features",
       "description": "```bash",
       "audience": "adopter",
-      "content_hash": "e1c72d1ff23437ed1cf06a51133ae1cd4f303778652c445df28701d450dcdd94",
+      "content_hash": "ee31b5f8a318bf1c5622ad9485e3ebde5552d2f3441a79ff69dc071b926327a4",
       "excluded_from_docs": false
     },
     {
@@ -2427,7 +2445,7 @@
           9
         ]
       ],
-      "content_hash": "1dd5688ba8c4e69c1618096edea17f8edb07672f75c193a031d68c8e0ac74c43",
+      "content_hash": "e6e69a0ec31281c637b573a1e00ad6a1040ae1339e809ea40406f5b1cc28e030",
       "excluded_from_docs": false
     },
     {
@@ -2705,14 +2723,14 @@
       "marker_blocks": [
         [
           4,
-          6
+          7
         ],
         [
-          10,
-          12
+          11,
+          13
         ]
       ],
-      "content_hash": "732be83103bdab7a3641db4b77d95b3993c3516be040d7c3bfa4b492462b486f",
+      "content_hash": "369f89b3a07dfb9a6cf9327abe477d3e8c24b7a9a9795e06e1993ff020555179",
       "excluded_from_docs": false
     },
     {
@@ -2832,7 +2850,7 @@
           88
         ]
       ],
-      "content_hash": "f79c9be214770c03ca949a7c134c4fe5db352d63338b9af749443c0a1e5e7db2",
+      "content_hash": "7d976f0f1e93ca8ffe014398199b00a26846fe24d9401c3e965977aa852e40e6",
       "excluded_from_docs": false
     },
     {
@@ -2895,7 +2913,7 @@
       "name": "gaia-next",
       "description": "Does the next GAIA job, such as a parked or open pull request, a stopped debt fix, or the top tech-debt issue. Use when the user asks what to work on next, to continue GAIA work, or to run GAIA in a loop.",
       "audience": "adopter",
-      "content_hash": "875d8e0a13c957fd3591e4a531d0c9fb4a876c475e627beb448064e653d81380",
+      "content_hash": "5a2ed0e4492f8f2864ce706e806dcd87461884080fdbe038bc7a1ee368a640a0",
       "excluded_from_docs": false
     },
     {
@@ -2929,9 +2947,9 @@
       "kind": "skill",
       "path": ".claude/skills/gaia-truth/SKILL.md",
       "name": "gaia-truth",
-      "description": "Maintainer-only. Finds statements in GAIA's own text that the code no longer makes true, and wording that can work better for Claude, then fixes both, one pull request per area. Run before a release.",
+      "description": "Maintainer-only. Finds statements in GAIA's own text that the code no longer makes true, and wording that can work better for Claude, then fixes both, one pull request per area. Run before a release; `## Check a branch` runs once per pull request.",
       "audience": "contributor",
-      "content_hash": "071888b3413ee8753796f336fc941d12c80a3833be5c4ea49abc8de0187e7dbd",
+      "content_hash": "80b74e869923462a5ea6516ef92afe26da6461282acf166f8809b99d3106f90b",
       "excluded_from_docs": false
     },
     {
@@ -3012,7 +3030,7 @@
       "name": "setup-gaia",
       "description": "Runs the single post-init onboarding. Detects the situation and runs only the owed phases; safe to re-run. --reconfigure re-asks the sandbox (an admin's answer also sets the team sandbox-recommendation, asked on its own only when that answer cannot), isolation-policy, squash-only-merge, and statusline decisions.",
       "audience": "adopter",
-      "content_hash": "af053a748fd03b80907d390d838b02249423c1d9bf20860d3695c09429734ece",
+      "content_hash": "90040051d2a77deb818f79f90754f1b4f2ee30b6d1ca42b1caf948c6a40761e9",
       "excluded_from_docs": false
     },
     {
@@ -3040,7 +3058,7 @@
           139
         ]
       ],
-      "content_hash": "125f6b857370489ca6ac4db43534691f03afa7791c1d6b0a21646eea58aff5a1",
+      "content_hash": "a59e6136a408a9be4ed4833764a2aec5cc3ec506ea01bccc3d7d8a24d3eab791",
       "excluded_from_docs": false
     },
     {
@@ -3049,7 +3067,7 @@
       "name": "update-gaia",
       "description": "Pulls the latest GAIA release into this project without clobbering customizations, with a three-way merge per file using .gaia/manifest.json classes. Trigger when the user clicks the statusline `🚀 /update-gaia` indicator or asks \"update GAIA\", \"pull the latest GAIA\", \"apply the new GAIA release\".",
       "audience": "adopter",
-      "content_hash": "933921c688c435613e5e385c52df4944253b364ee2abc618a44c5c6973226f55",
+      "content_hash": "bc0b7529f1edb25b6baca1513e0d89d0e8352c8d1ebe693576945ce00b192b01",
       "excluded_from_docs": false
     },
     {
@@ -3064,7 +3082,7 @@
           39
         ]
       ],
-      "content_hash": "d667e5c2eae229a3ff379f522d7901e99a33d0cdd117d8326c325c28652a9825",
+      "content_hash": "2844aba24eb0af84d84f2b276561535fc44e45a3abb4a4c2e9f58cf9398b135e",
       "excluded_from_docs": false
     },
     {
@@ -3073,7 +3091,7 @@
       "name": ".claude/skills/update-deps/references/override-audit.md",
       "description": "An `overrides:` key in `pnpm-workspace.yaml` settles a peer-dependency conflict or holds a security floor. A key is obsolete only when removing it brings back neither. Test each key you were given; with no list, test every key.",
       "audience": "adopter",
-      "content_hash": "fffbd79ba1df6f539240454f2442a94bf3a5ec4ba5e49801eaa67f374e214766",
+      "content_hash": "9fc474d20298f4333f3565d22b1368374d6f058bf45c48c173f8fdc6066ff892",
       "excluded_from_docs": false
     },
     {
@@ -3092,7 +3110,7 @@
           36
         ]
       ],
-      "content_hash": "05934408627eea2bfd4c0a255b453276dc78d2ca94ccb710a27fd8508189c2d3",
+      "content_hash": "f3d9eeb0160e3482dcfd922c30fd5f01b2d54e488fd23f872f8936e6a7267de9",
       "excluded_from_docs": false
     },
     {
@@ -3125,7 +3143,7 @@
           8
         ]
       ],
-      "content_hash": "3c7591de17ca4510a1383756bf7be791109c174ef009781240779b3adfe99a45",
+      "content_hash": "7e07051a7cba0fc1bb6c16f395b0ed78ef63a1d96442713803ca832e01dc8deb",
       "excluded_from_docs": false
     },
     {
@@ -3387,7 +3405,7 @@
           33
         ]
       ],
-      "content_hash": "748f08fb4771ae613f37931919139d75a3015a183129c16f663aa36d20abea5f",
+      "content_hash": "83ca245033411b1f4f417c09f52faa9332a44de1b341b36f3c05099df7080447",
       "excluded_from_docs": false
     },
     {
@@ -3395,8 +3413,14 @@
       "path": "wiki/concepts/Audit Driver.md",
       "name": "wiki/concepts/Audit Driver.md",
       "description": "Audit Driver",
-      "audience": "adopter",
-      "content_hash": "0d39f87ee6a489e660ec86baed1abb721947020367f5c2af013a40445d55873c",
+      "audience": "mixed",
+      "marker_blocks": [
+        [
+          21,
+          23
+        ]
+      ],
+      "content_hash": "e8263eb4abb3b0484cd6a60087968fb1481a0194f06e18542e873f8a4ace444d",
       "excluded_from_docs": false
     },
     {
@@ -3405,7 +3429,7 @@
       "name": "wiki/concepts/Audit Reliability Floor.md",
       "description": "Audit Reliability Floor",
       "audience": "contributor",
-      "content_hash": "2bf0f8aa0f2820b77d3d58697d217180cc5aac7d614ec758e80ad27752538968",
+      "content_hash": "1a54ea2713a7014e66567b770cf749bad5db0194915dc1b1eaab14f44aa51287",
       "excluded_from_docs": false
     },
     {
@@ -3435,7 +3459,7 @@
           46
         ]
       ],
-      "content_hash": "4e932990fa23d4268805dd8c79e45d0a0ef6d57ddaed42da1765d2fdc2d30014",
+      "content_hash": "c7ca7e3d681fe30395b5e47c6ae1f8516e7b918122a415f7de9efd22beb07d23",
       "excluded_from_docs": false
     },
     {
@@ -3453,7 +3477,7 @@
       "name": "wiki/concepts/Claude Skills.md",
       "description": "Claude Skills",
       "audience": "adopter",
-      "content_hash": "5d27188b87253fade9f0a0fce818de80561438033fa0a3fab11f5f5eb40038dd",
+      "content_hash": "d99b922a945df7f147f6075b745578796b654fa479387a93754e537d0a1546d7",
       "excluded_from_docs": false
     },
     {
@@ -3606,7 +3630,7 @@
       "name": "wiki/concepts/Git Workflow.md",
       "description": "Git Workflow",
       "audience": "adopter",
-      "content_hash": "bf68762c4391e61f2df66aea194ab8fd89e16c7d995c7b19fe9b7f6ff96a05c9",
+      "content_hash": "657c09dc156eb5ea8ae0aaa33d86ebea1a07b0738c9e1ab0041be4399d69d2f0",
       "excluded_from_docs": false
     },
     {
@@ -3625,15 +3649,19 @@
           31
         ],
         [
-          101,
-          133
+          36,
+          39
         ],
         [
-          143,
-          168
+          109,
+          141
+        ],
+        [
+          151,
+          176
         ]
       ],
-      "content_hash": "174274338c6f770059d87082e7a7a95a7e7dfe6e05d11dfbe044d5fe808cd398",
+      "content_hash": "f92cd1e5e13e87d6bbe64e852e1df6200c04db6ccd07f1315f53509a33c3cbe2",
       "excluded_from_docs": false
     },
     {
@@ -3646,9 +3674,13 @@
         [
           20,
           24
+        ],
+        [
+          86,
+          98
         ]
       ],
-      "content_hash": "caad1b39915d180c8b36606a270cbbd8376cfc343f50fcc66467eb141e3f4804",
+      "content_hash": "f45e8b47422f64fa611b5827dc408fa538cd2995dd39b6e70fa147a8a29a1767",
       "excluded_from_docs": false
     },
     {
@@ -3663,7 +3695,7 @@
           52
         ]
       ],
-      "content_hash": "81500bef522b59d7cb998910f34137f8cf9d1e3af590583a4ca1b08ba5682396",
+      "content_hash": "5154dfb4117904d0aed336d243c1a18327c6f258f09a696d0db9581cc58bc170",
       "excluded_from_docs": false
     },
     {
@@ -3776,18 +3808,18 @@
         ],
         [
           58,
-          60
+          61
         ],
         [
-          102,
-          114
+          111,
+          123
         ],
         [
-          124,
-          137
+          133,
+          146
         ]
       ],
-      "content_hash": "54d26315813aa93454137f90675ee9d1dc75f974cacb8e1c1730e79d62d8e588",
+      "content_hash": "64f192aafd0c692a71231a64323259dca2fcadea4039ebf8a096fbaa72ad9d5f",
       "excluded_from_docs": false
     },
     {
@@ -3884,7 +3916,7 @@
       "name": "wiki/concepts/Setup Features.md",
       "description": "Setup Features",
       "audience": "adopter",
-      "content_hash": "7619ea5443891bec4d34bb61904b37b4d089d8b5dfbb3ff19a318dbfa3b9995d",
+      "content_hash": "fd0b12880bba3f75b69d61494bc25d952f06e9aa8587fe519044a894f1f522ae",
       "excluded_from_docs": false
     },
     {
@@ -3917,7 +3949,7 @@
       "name": "wiki/concepts/Token Cost Readout.md",
       "description": "Token Cost Readout",
       "audience": "adopter",
-      "content_hash": "7b33ea0b25e9f5533c068cbfe2023b5865c9c05f224d6cd070d61a4906c851ab",
+      "content_hash": "36e65f43c74ccb6a204afdcb2a30ad2ceaf99bac4575002fda93566f2003a8a0",
       "excluded_from_docs": false
     },
     {
@@ -3945,7 +3977,7 @@
           239
         ]
       ],
-      "content_hash": "3ee063c4caac85284fe236ff20fa9b5ddcd699438bf6c653b84237b36ece8c1d",
+      "content_hash": "af7c9a4614c6652776e0a7e4c02e9794cff470cc35408dcf2282a8ae2265a42d",
       "excluded_from_docs": false
     },
     {
@@ -3997,7 +4029,7 @@
           84
         ]
       ],
-      "content_hash": "c5aedbb4b14891b8935c2622c295a7bcb8d1f4f2f1cedd92d7b10d3c488557f8",
+      "content_hash": "8523128a04c045722304d832c9da1b860ca768a4b3091f99a9547a461248cd2a",
       "excluded_from_docs": false
     },
     {
@@ -4042,10 +4074,10 @@
       "marker_blocks": [
         [
           27,
-          35
+          48
         ]
       ],
-      "content_hash": "7be0273ec0a8f404126cf1bd595051027c379fbe1cbf2cac7ae392527599c7bb",
+      "content_hash": "e4d96048271c06591278f121d45c7d9a9626964d072aca1725e964301cf694bf",
       "excluded_from_docs": false
     },
     {
@@ -4157,7 +4189,7 @@
           93
         ]
       ],
-      "content_hash": "b6fbcaa8fb4aaac7042ecaefacf3f58eec9f955983a31e575d63c47f67923480",
+      "content_hash": "cb1f2a1d9c6c071d6783e75e1ff566d9a0c29679bed3455dc4d88b4c993f4340",
       "excluded_from_docs": false
     },
     {
@@ -4184,7 +4216,7 @@
       "name": "wiki/decisions/GAIA Next Give-Up Skip And Loop Pacing.md",
       "description": "GAIA Next Give-Up Skip and Loop Pacing",
       "audience": "adopter",
-      "content_hash": "8c562dcf5ee0bdfe76a4f3e1f8593b36ca2f52c45abcc5e035211c19f9813497",
+      "content_hash": "3934f53bc438be67fc06307a3a1bc58efb045bdfc3fd96bb72db9c191e32e666",
       "excluded_from_docs": false
     },
     {
@@ -4293,7 +4325,7 @@
       "name": "wiki/decisions/Sharded CI Test Matrix.md",
       "description": "Decision: Sharded CI Test Matrix",
       "audience": "contributor",
-      "content_hash": "6aaf34682c446d8be25a21e90f40609c28467814ec1c8ac95ebbe1383f5e69db",
+      "content_hash": "94d3de695a307fc26d45688e7d72c36599b3b7236b43837432509d76ed1d13c8",
       "excluded_from_docs": false
     },
     {
@@ -4550,7 +4582,7 @@
       "name": "wiki/dependencies/Playwright.md",
       "description": "Playwright",
       "audience": "adopter",
-      "content_hash": "9bd03f7d167296908e303574c570dd00e5b1b2f6cfe25c11a6b3093fc0a7bf01",
+      "content_hash": "fbe1f666c0a66b604fa2dadc8b5fe6a5cf384de5beb5ed023cb1a7e88249d287",
       "excluded_from_docs": false
     },
     {
@@ -4831,18 +4863,18 @@
       "kind": "wiki-page",
       "path": "wiki/meta/consolidate-report.md",
       "name": "wiki/meta/consolidate-report.md",
-      "description": "Consolidate Report, 2026-12-24",
+      "description": "Consolidate Report, 2026-12-25",
       "audience": "contributor",
-      "content_hash": "a93a387e81ea5829c0ea086096d22246e09d8a0a45496fc151226918f41dbb66",
+      "content_hash": "a8c193bc3bb542dab127cb327d5431ccdfaa8b157a23f702f16581c5e59fb95d",
       "excluded_from_docs": false
     },
     {
       "kind": "wiki-page",
       "path": "wiki/meta/lint-report.md",
       "name": "wiki/meta/lint-report.md",
-      "description": "Lint Report: 2026-12-24",
+      "description": "Lint Report: 2026-12-25",
       "audience": "contributor",
-      "content_hash": "ff360cb847eb75229f5f785a39d718b5cc1fa12ef7f2f92b7c072c1d6f3bc7c1",
+      "content_hash": "84037411c053c2dfe418330524a037d5a3e0c9735e212829f5b7c8d5b63ac684",
       "excluded_from_docs": false
     },
     {
@@ -4866,7 +4898,7 @@
           67
         ]
       ],
-      "content_hash": "1b697a900e7a709f886ccd063a418abb3c61e62a68fcb8cce5e1112cbe2b2f6a",
+      "content_hash": "48dd012d2cb280839217bc8937fe022495a0caa184fd3d4348a080808bd542d0",
       "excluded_from_docs": false
     },
     {
@@ -5028,7 +5060,7 @@
       "name": "audit-ci-tests.yml",
       "description": "GAIA: Audit CI Tests",
       "audience": "contributor",
-      "content_hash": "5450665fa3fc43ed533ddae720109b4e279135dfa545db13ba17131de1087e1b",
+      "content_hash": "585cae77baf957e303d6f386a3c7e97e2c5f0f4e4cc5b0915478ace67f35c385",
       "excluded_from_docs": false
     },
     {
@@ -5064,7 +5096,7 @@
       "name": "cli-tests.yml",
       "description": "GAIA: CLI Tests",
       "audience": "contributor",
-      "content_hash": "96a4eef57f4513857adc66c0c9113535871181c68fa7b34c02ca401ec6fa76c2",
+      "content_hash": "a535cb7c45b2fdf04a998fafc9c7c1c3d79534fa3a02955f5335f7d07f9f1922",
       "excluded_from_docs": false
     },
     {
@@ -5073,7 +5105,7 @@
       "name": "distribution-harness.yml",
       "description": "GAIA: Distribution Harness",
       "audience": "contributor",
-      "content_hash": "2a84d074e84c3fef740ad9525d8018d239479b941eae5967cff90e8eb4c4cd62",
+      "content_hash": "b76c2d8b5c0fadd3293b31cc7c8e5c91170d0c76158c3210e6b0422865890655",
       "excluded_from_docs": false
     },
     {
@@ -5091,7 +5123,7 @@
       "name": "harness-split-issues.yml",
       "description": "GAIA: Harness Split Issues",
       "audience": "contributor",
-      "content_hash": "cfbf599c97bad570e615181a82f6d0d27414656af12f984f7098368177b9fa84",
+      "content_hash": "e79e5fa6f32e1568f127567ce229a93715857960012779bc071fbe78d1fb3702",
       "excluded_from_docs": false
     },
     {
@@ -5138,27 +5170,27 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          38,
-          41
-        ],
-        [
           56,
-          62
+          58
         ],
         [
-          71,
-          73
+          73,
+          79
         ],
         [
-          78,
-          80
+          88,
+          90
         ],
         [
-          470,
-          472
+          95,
+          97
+        ],
+        [
+          533,
+          535
         ]
       ],
-      "content_hash": "0476f70353762b4b5eb44807e0abddc352671e3cea55da59f89a5eeac9b7fb24",
+      "content_hash": "8ec78ec56353cd4fab05717b56dfca93885d0649448856ce9d805f3ed88dd034",
       "excluded_from_docs": false
     }
   ]

@@ -37,10 +37,12 @@ The required <check name> check is missing on PR #<N>. Start its workflow on the
 They compare the whole pull request when:
 
 - It comes from a fork.
-- It has no green run yet.
+- It has no green run yet, or CI cannot find one in the last 20 commits.
 - It changes how CI picks the commit to compare with.
 
-In `audit-ci-tests.yml`, that last case runs every bats shard in full. Its sandbox, concurrency, commitlint, and protected-test jobs always read the whole pull request. Each job's log says what it compared with and why.
+In [`audit-ci-tests.yml`](#audit-ci-testsyml), that last case runs every shard (one of the parallel test jobs) in full. The workflow's sandbox, concurrency, commitlint, and protected-test jobs always go by the whole pull request.
+
+Each job's log says what it compared with.
 
 ## Release fast path
 
@@ -113,7 +115,7 @@ On a pull request, most steps run only when the change touches the files they co
 
 ### The 400-line limit
 
-The fitness step keeps GAIA's own harness code in small files. It covers scripts under `.claude/`, `.gaia/`, `.github/`, and `apps/web/.claude/`, plus the workflow and action YAML under `.github/`. Fixtures are left out, and it never runs in a project.
+The fitness step keeps GAIA's own harness code in small files. It covers scripts under `.claude/`, `.gaia/`, `.github/`, and `apps/web/.claude/`, plus the workflow and action YAML under `.github/`. Fixture folders are left out, and it never runs in a project.
 
 It judges only what the change added, against each file's size at the pull request's base:
 
@@ -123,7 +125,7 @@ It judges only what the change added, against each file's size at the pull reque
 | Grows a file by a quarter or less, to over 400 lines | Warning (`authoring.harness.max-lines`) |
 | Grows a file by more than a quarter, to over 400 lines | Failure (`authoring.harness.growth`) |
 
-Test files follow the same limits, under `authoring.harness.tests.*`.
+Test files follow the same limits. Their findings are named `authoring.harness.tests.*` instead.
 
 A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split the file, unless it is a test. To fix a failure, ask:
 
@@ -135,7 +137,7 @@ Run the fitness check the way the cli-tests.yml workflow does and fix any author
 
 The [verification runner](/contributors/#what-runs-while-you-work) checks the same limit before the push. Three cases still reach CI:
 
-- **Growth in two parts.** After an audit fix, the runner measures a shell script or workflow from the commit the audit started on. The branch and the fix can each stay under the limit and pass it together. TypeScript is measured as in CI.
+- **Growth in two parts.** After an audit fix, the runner measures a shell script or workflow from the commit the audit started on. The branch and the fix can each stay under the limit but go over it together. TypeScript has no such gap.
 - **Missing tools.** The runner skips the check, with a warning, without `node` or the built `.gaia/cli/gaia`.
 - **A new suppression.** The runner reads the branch's `.claude/gaia-fitness.json`. CI reads the base branch's, so a pull request cannot suppress its own breach.
 

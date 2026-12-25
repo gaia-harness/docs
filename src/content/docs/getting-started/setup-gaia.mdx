@@ -97,7 +97,7 @@ These apply even when someone merges on github.com, though repo admins can still
 
 ##### When a release adds a check
 
-A GAIA release can add a check to this list. On a project that already set up its required checks, setup asks a repo admin before it adds one:
+A GAIA release can add a check to this list. On a project that already set up its required checks, setup asks a repo admin who runs it on `main` before it adds one:
 
 - **Make them required** (recommended). A pull request opened before the check existed must merge `main` in before it can merge.
 - **Skip.** Setup stops offering required CI checks for this project, later ones included. The ones you have stay.

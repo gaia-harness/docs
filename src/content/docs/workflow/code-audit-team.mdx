@@ -79,7 +79,7 @@ Your application code gets the full security review. Hooks, scripts, and setting
 
 Each fix stays the size of its finding. It can change the files in your pull request and those closely tied to the finding, such as its tests and direct callers.
 
-- A Critical or Major finding whose fix needs more than that parks the pull request.
+- A Critical or Major finding whose fix needs more than that parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - The same defect in a file the pull request did not change is recorded, not fixed.
 - A fix never deletes a test or removes an assertion, unless the finding names that test.
 
@@ -105,14 +105,21 @@ An audit parks when:
 
 #### Security problems `main` already has
 
-A pull request does not wait on a serious security problem it did not cause. When a Critical or Major security finding is left unfixed, the audit runs a small sandboxed check on the code before and after your change.
+A pull request need not wait on a serious security problem that was there before it. When a Critical or Major security finding is left unfixed, the audit runs a small sandboxed check on the code before and after your change.
 
 - **The problem was already there.** The audit records it on your machine and goes on. Claude tells you how many there are and where the record is.
 - **The check cannot prove it.** The audit parks, as for any other serious finding.
 
+A finding that conflicts with something you asked for, or a security test that fails, always parks.
+
 The pull request comment gives only the count, and GAIA never files the finding as a public issue.
 
-The check needs git 2.41 or later. On Linux and WSL2, it also needs [bubblewrap](https://github.com/containers/bubblewrap) and unprivileged user namespaces, which Ubuntu 24.04 and later restrict by default. Without them, these findings park.
+##### What the check needs
+
+- **git 2.41 or later.**
+- **On Linux and WSL2**, also [bubblewrap](https://github.com/containers/bubblewrap) and unprivileged user namespaces, the Linux feature that lets it build a sandbox without root. Ubuntu 24.04 and later restrict that feature by default.
+
+If anything is missing, the audit parks on these findings.
 
 #### New commits after a clean verdict
 
@@ -120,12 +127,16 @@ The verdict covers the exact commit the audit ran on, so any later commit needs 
 
 #### What a rerun covers
 
-A rerun is usually smaller. It reviews only what changed since the last review, and re-checks the findings that review left. That includes a small wording fix to a rule, a skill, or a `CLAUDE.md` file, once one audit has reviewed the whole pull request.
+A rerun is usually smaller. It reviews only what changed since the last review, and re-checks the findings that review left.
 
-These still get the full audit:
+Once one audit has reviewed the whole pull request, a change to a rule, a skill, or a `CLAUDE.md` file gets the smaller rerun too.
+
+The main cases that still get the full audit:
 
 - A pull request that has ever raised a security finding.
-- A new change to GAIA's scripts, hooks, agent definitions, or settings, or to the audit's own files.
+- A new change to hooks, agent definitions, or settings, yours or GAIA's.
+- A new change to the audit's own files, or to the GAIA scripts its checks rely on.
+- The first [specialist audit](#the-specialist-audit) after a default one.
 
 ### Accepting a parked finding
 
