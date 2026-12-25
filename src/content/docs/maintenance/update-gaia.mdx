@@ -45,9 +45,13 @@ Run `/update-gaia` again for a fresh download. If that one doesn't match either,
 The summary lists every file by outcome, every answer you gave, and every item you put off. It also lists what is left for you:
 
 - **Changed and Removed entries** in the release notes, such as a dependency GAIA dropped. Nothing is removed for you. Ask Claude to carry out any of them.
-- **Setup steps that need a repo admin**, such as the [required CI checks](/getting-started/setup-gaia/#recommended-defaults-admin-only), when you are not one.
+- **Setup steps that need a repo admin**, when you are not one.
+- **A CI check that `main` does not require yet.** Once the update merges, a repo admin runs `/setup-gaia` to [make it required](/getting-started/setup-gaia/#when-a-release-adds-a-check).
 
-It leaves out anything the changelog's Added entries ask you to do, so look for those in the changelog itself.
+The summary leaves out two things:
+
+- **Anything the changelog's Added entries ask you to do.** Look for those in the changelog itself.
+- **A CI check that `main` does not require yet, when you update from a version before 2.4.2.** Have a repo admin run `/setup-gaia` once after the update merges.
 
 If the update combined your edits with GAIA's in any harness files, the statusline later suggests [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge) to review them.
 
@@ -179,7 +183,7 @@ GAIA 2.4.0 moves the app from `frontend/` to `apps/web/`. A blocking note carrie
 2. Check your `.env` files for the old `frontend/` path. Claude never opens them.
 3. On every other clone, pull the update, then move the `.env` files from `frontend/` to `apps/web/`.
 4. Ask Claude to run the [duplicate value set check](/reference/gates/#duplicate-value-sets) once and fix what it finds.
-5. Have a repo admin add `Value sets` to the required status checks in the repository settings. The update does not add it to a project that already set up its required checks.
+5. Have a repo admin run `/setup-gaia`, which offers to [make the `Value sets` check required](/getting-started/setup-gaia/#when-a-release-adds-a-check).
 
 ### Stories in 2.3.0
 

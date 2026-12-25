@@ -95,7 +95,14 @@ These apply even when someone merges on github.com, though repo admins can still
 | `Shellcheck and bats` | Shell script checks and tests |
 | `Value sets` | [Duplicate value sets](/reference/gates/#duplicate-value-sets) |
 
-If your project set up its required checks before GAIA 2.4.0, setup does not add `Value sets`. A repo admin adds it in the repository settings.
+##### When a release adds a check
+
+A GAIA release can add a check to this list. On a project that already set up its required checks, setup asks a repo admin who runs it on `main` before it adds one:
+
+- **Make them required** (recommended). A pull request opened before the check existed must merge `main` in before it can merge.
+- **Skip.** Setup stops offering required CI checks for this project, later ones included. The ones you have stay.
+
+If GAIA cannot read required checks from `main`'s branch protection rule, it asks nothing. It tells the admin to add the check in the repository settings.
 
 ### 4. Team settings
 

@@ -35,6 +35,20 @@ Every page says only what the reader needs, in the fewest words. Draft short, th
 - **A link beats a sentence.** Point at the section that explains why instead of summarizing it.
 - **Same shape across pages.** Command pages walk through numbered steps under `## The flow`.
 
+## Page shape (load-bearing)
+
+Tight pages cuts words. This section breaks up what is left, so a reader can scan it.
+
+- **One idea per paragraph**, in one to three short sentences.
+- **Three or more parallel facts, cases, or steps become a list.** Facts that share the same fields become a small table.
+- **A list item opens with a short bold lead** when the items are cases or choices.
+- **A section that covers two things gets `###` subsections**, each named for what the reader wants to know.
+- **Every gate keeps one layout**: what it stops, why, what Claude does, what you do.
+
+`scripts/page-shape.mjs` holds the word limits for a paragraph, a list item, a table cell, and a section, and `pnpm build` fails on a page over one. Split or cut the text. Never raise a limit, and never drop a fact the reader needs.
+
+The limits are a ceiling, not a target. After any change, reread the whole section as a new reader, and rewrite it instead of adding a sentence to it.
+
 ## Prompts over terminal commands (load-bearing)
 
 Readers work by asking Claude. They never read GAIA's source or scripts. Every page holds to these rules:

@@ -166,7 +166,7 @@ Your project may already hold duplicates. Ask Claude to find and fix them:
 Run the value-sets check on the whole project and fix each finding.
 ```
 
-If your project had already set up its required checks, a repository admin then adds `Value sets` to them in the GitHub repository settings. Running `/setup-gaia` again does not add it.
+If your project had already set up its required checks, a repository admin then runs `/setup-gaia`, which offers to [make `Value sets` required](/getting-started/setup-gaia/#when-a-release-adds-a-check).
 
 ## Pull requests and merge
 
@@ -289,7 +289,7 @@ The review's record stays in the checkout that ran it, so merging from another c
 
 #### Reading secrets
 
-- **Stops:** reading `.env` files (except `.env.example`), keys, certificates, files with `credential` in the name (except TypeScript source), and anything under a `secrets` directory. It also stops a bare `env`, and `printenv`, which print your environment variables.
+- **Stops:** reading `.env` files (except `.env.example`), keys, certificates, files with `credential` in the name (except TypeScript source), and anything under a `secrets` directory. It also stops `printenv`, and `env` when it would print your environment variables, even into a file.
 - **Why:** anything Claude reads goes into the session transcript and is sent to the model.
 - **Claude:** refers to variables by name, reads `.env.example` for the list, and asks you for any value that is not secret.
 - **You:** if a file with a secret-like name holds no secret, rename it or read it out when Claude asks.
@@ -485,10 +485,10 @@ The two install rules are [pnpm](https://pnpm.io/) settings, so they also apply 
 
 ### Audit path classes
 
-- **Stops:** the audit, and any merge that would skip it, when `.gaia/audit/path-classes.json` on `main` is missing or broken. A misspelled list name counts as broken.
-- **Why:** this file tells GAIA [which files the audit covers](/workflow/code-audit-team/#what-the-audit-covers).
-- **Claude:** reports what is wrong with the file.
-- **You:** ask Claude to repair it, and confirm any path patterns you added:
+- **Stops:** the audit, when `.gaia/audit/path-classes.json` on `main` is broken, and any merge that would skip the audit, when that file is missing or broken. It also stops merging a pull request that breaks or removes the file.
+- **Why:** the file's lists of path patterns tell GAIA [which files the audit covers](/workflow/code-audit-team/#what-the-audit-covers). A misspelled list name counts as broken.
+- **Claude:** fixes the file on the branch when the pull request broke it, and runs the audit again. When the copy on `main` is broken, Claude reports what is wrong.
+- **You:** when `main`'s copy is the broken one, ask Claude to repair it, and confirm any path patterns you added:
 
   ```text
   .gaia/audit/path-classes.json on main is missing or broken. Restore it from the GAIA release this project is on, keeping any path patterns I added.

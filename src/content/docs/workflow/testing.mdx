@@ -11,12 +11,12 @@ GAIA's rule is to test what matters, after the code exists. Every session follow
 
 ## What gets a test
 
-Claude tests what you asked for: what your issue or request states, your answers to questions, and what the audit calls for. An edge case nobody named gets no test.
+Claude tests what you asked for: what your issue or request states, your answers to questions, and what the audit calls for. An edge case nobody named gets no test, apart from the [combinations around a bug](#cases-a-test-holds).
 
 Claude writes:
 
 - **A test for each guard**, meaning code that refuses something, such as an access check. The test makes the guard refuse. Watching it pass cannot show that it works.
-- **A test that reproduces the bug**, for each bug fix.
+- **A test that reproduces the bug**, for each bug fix. When the bug is in code that picks one of several outcomes from its inputs, that test covers [every combination](#cases-a-test-holds) of them.
 - **A unit test** for [tricky logic](#when-logic-gets-a-unit-test).
 
 ### How many tests
@@ -37,6 +37,7 @@ Formatting helpers, thin wrappers, and small utilities are covered by the tests 
 - **Every case a requirement lists.** "An open, unlocked account" needs a closed account and a locked account.
 - **The order of checks**, when a requirement states one. Each case fails two neighboring checks, to show the earlier one refused.
 - **Every combination of a rule.** A rule about roles, statuses, or moves between them keeps all its cases in one table, allowed and not allowed.
+- **Every combination around a bug**, when the code picks one of several outcomes from its inputs. Claude writes down what each combination must give before it changes the code, so a fix that breaks a neighboring case fails its own test.
 - **Stated wording, as you stated it.** The test never compares the app's text with the app's own copy of it.
 - **Each value of a mapping**, such as a stored `2` shown as `Shipped`, tested where the mapping runs.
 
@@ -103,6 +104,8 @@ Real-server and browser tests live in `apps/web/.playwright/e2e/`. Each parallel
 
 Tests add the records they need through builders. Keep yours in a file you own, such as `apps/web/.playwright/project-fixtures.ts`, because GAIA replaces its own `fixtures.ts` on update.
 
+Only one Playwright run (`pnpm pw` or `pnpm pw-ui`) or Storybook build (`pnpm build-storybook`) goes at a time in each checkout, because each one rebuilds the Storybook the tests use. A second one stops before it builds and says why. Start it again when the first ends.
+
 ### Your real backend
 
 GAIA's tests run against the mock API, never your backend. Anything only a real backend can show, such as data surviving a restart, is yours to test end to end.
@@ -149,7 +152,7 @@ The test must cover your code, and something no other test covers. These do not 
 - A parent component's test that repeats its children's tests.
 - A unit test for something a route test, a story test, the type checker, or lint already proves.
 - Several tests that could share one table of cases.
-- On a bug fix, any new test beyond the one that reproduces each bug, unless it is the only proof of a security check or a guard.
+- On a bug fix, any new test beyond the one that reproduces each bug, with its [table of combinations](#cases-a-test-holds). A test that is the only proof of a security check or a guard stays.
 
 #### Keyboard and focus
 

@@ -24,11 +24,11 @@ The [statusline](/workflow/statusline/#nudges) suggests `/gaia-fitness` for the 
 
 | Nudge | Shows when | Clears when |
 | --- | --- | --- |
-| `💪 /gaia-fitness (grade B+)` | The check finds something in a file your project owns. | You fix or [suppress](#suppressing-a-finding) the finding. |
+| `💪 /gaia-fitness (grade B+)` | Files your project owns have findings, and the overall grade is B+ or below. Informational findings alone never bring it that low. | You fix or [suppress](#suppressing-a-finding) enough findings to reach A- or better. |
 | `💪 /gaia-fitness (3 blended files)` | [`/update-gaia`](/maintenance/update-gaia/) combined your edits with GAIA's in harness files. | You run `/gaia-fitness`. |
 | `💪 /gaia-fitness (15 harness commits)` | Your team has made 15 commits that change harness files since the last run. | You run `/gaia-fitness`. |
 
-Harness files are the files this command checks, except wiki pages and third-party files. An oversized `CLAUDE.md` belongs to [`/gaia-cleanse`](/maintenance/cleanse/) and never shows this nudge.
+Harness files are the files this command checks, except wiki pages and third-party files. An oversized `CLAUDE.md` belongs to [`/gaia-cleanse`](/maintenance/cleanse/) and never shows this nudge on its own.
 
 To change the commit count for your team, ask Claude:
 

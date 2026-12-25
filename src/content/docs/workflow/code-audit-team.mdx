@@ -67,7 +67,7 @@ Your application code gets the full security review. Hooks, scripts, and setting
 
 | Finding | What the audit does |
 |---|---|
-| Critical or Major | Fixes it. One still open after the fix parks the pull request. |
+| Critical or Major | Fixes it. One still open after the fix parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has). |
 | Minor, on a line the pull request wrote | Fixes it. |
 | Any other Minor, or one it could not fix | Records it. It does not stop the merge. |
 | Security-related Minor | Records it on your machine only. The pull request comment just counts it. |
@@ -79,7 +79,7 @@ Your application code gets the full security review. Hooks, scripts, and setting
 
 Each fix stays the size of its finding. It can change the files in your pull request and those closely tied to the finding, such as its tests and direct callers.
 
-- A Critical or Major finding whose fix needs more than that parks the pull request.
+- A Critical or Major finding whose fix needs more than that parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - The same defect in a file the pull request did not change is recorded, not fixed.
 - A fix never deletes a test or removes an assertion, unless the finding names that test.
 
@@ -97,13 +97,46 @@ The fixer can dispute a finding instead of fixing it. A separate check then sett
 - **Parked.** Claude does not merge. It gives you the reason and [asks what to do next](#accepting-a-parked-finding).
 - **Interrupted.** The run was stopped before it finished. Ask Claude to run it again.
 
-An audit parks when a Critical or Major finding is still open, a finding conflicts with something you asked for, or CI is still red after its fix.
+An audit parks when:
+
+- A Critical or Major finding is still open, unless it is a [security problem `main` already has](#security-problems-main-already-has).
+- A finding conflicts with something you asked for.
+- CI is still red after its fix.
+
+#### Security problems `main` already has
+
+A pull request need not wait on a serious security problem that was there before it. When a Critical or Major security finding is left unfixed, the audit runs a small sandboxed check on the code before and after your change.
+
+- **The problem was already there.** The audit records it on your machine and goes on. Claude tells you how many there are and where the record is.
+- **The check cannot prove it.** The audit parks, as for any other serious finding.
+
+A finding that conflicts with something you asked for, or a security test that fails, always parks.
+
+The pull request comment gives only the count, and GAIA never files the finding as a public issue.
+
+##### What the check needs
+
+- **git 2.41 or later.**
+- **On Linux and WSL2**, also [bubblewrap](https://github.com/containers/bubblewrap) and unprivileged user namespaces, the Linux feature that lets it build a sandbox without root. Ubuntu 24.04 and later restrict that feature by default.
+
+If anything is missing, the audit parks on these findings.
 
 #### New commits after a clean verdict
 
 The verdict covers the exact commit the audit ran on, so any later commit needs another audit. Fix recorded findings in a follow-up pull request, unless you pick [**Fix these first**](/workflow/work-lifecycle/#fix-these-first) when Claude asks about the merge.
 
-A rerun is usually smaller. It reviews only what changed since the last review and re-checks the findings that review left. A pull request that has ever raised a security finding, or that changes the audit's own files, always gets the full audit.
+#### What a rerun covers
+
+A rerun is usually smaller. It reviews only what changed since the last review, and re-checks the findings that review left.
+
+Once one audit has reviewed the whole pull request, a change to a rule, a skill, or a `CLAUDE.md` file gets the smaller rerun too.
+
+The main cases that still get the full audit:
+
+- A pull request that has ever raised a security finding.
+- A new change to hooks, agent definitions, or settings, yours or GAIA's.
+- A new change to the audit's own files, or to the GAIA scripts its checks rely on.
+- The first [specialist audit](#the-specialist-audit) after a default one.
 
 ### Accepting a parked finding
 
