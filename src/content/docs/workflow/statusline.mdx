@@ -119,7 +119,7 @@ Nudges always appear in this order, which is also their priority when space runs
 | <code style={{ background: '#1a1b26' }}><S c="#22d3ee">🚀 /update-gaia (2.1.0)</S></code> | A newer GAIA release is out. See [`/update-gaia`](/maintenance/update-gaia/). |
 | <code style={{ background: '#1a1b26' }}><S c="#facc15">📦 /update-deps (4 outdated, 1 security)</S></code> | Packages are outdated or have open security advisories. See [`/update-deps`](/maintenance/update-deps/). |
 | <code style={{ background: '#1a1b26' }}><S c="#4ade80">🔎 /gaia-cleanse (12 new memories)</S></code> | Claude's memory or startup files need a review. See [`/gaia-cleanse`](/maintenance/cleanse/). |
-| <code style={{ background: '#1a1b26' }}><S c="#93c5fd">💪 /gaia-fitness (grade B+)</S></code> | Your Claude setup has something to improve, or its files have changed a lot since the last check. See [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge). |
+| <code style={{ background: '#1a1b26' }}><S c="#93c5fd">💪 /gaia-fitness (grade B+)</S></code> | Your Claude setup is graded B+ or below, or its files have changed a lot since the last check. See [`/gaia-fitness`](/maintenance/fitness/#the-statusline-nudge). |
 | <code style={{ background: '#1a1b26' }}><S c="#e879f9">🔨 /gaia-codify (2 recurring patterns)</S></code> | The audit keeps finding the same kind of problem. See [`/gaia-codify`](/maintenance/codify/). |
 | <code style={{ background: '#1a1b26' }}><S c="#fca5a5">🐛 /gaia-debt (3 issues)</S></code> | Open `tech-debt` issues are waiting. See [`/gaia-debt`](/workflow/debt/). |
 | <code style={{ background: '#1a1b26' }}><S>🧹 /gaia-residue (6 residuals)</S></code> | Findings the [audit](/workflow/code-audit-team/) left unfixed have piled up. See [`/gaia-residue`](/maintenance/residue/). |
@@ -169,7 +169,7 @@ A teammate's GAIA update in progress never shrinks past <code style={{ backgroun
 ## When it updates
 
 - **Every 15 seconds**, Claude Code redraws the statusline.
-- **Every 6 hours at most**, the main checkout refreshes the nudges in the background.
+- **At least every 6 hours**, the main checkout refreshes the nudges in the background while Claude Code is open. It refreshes sooner once a GAIA or dependency update lands there.
 - **When a command finishes**, it clears or refreshes its own nudge.
 - **The `/gaia-debt` count** also refreshes when Claude files, claims, or closes an issue, and at the start of each session.
 

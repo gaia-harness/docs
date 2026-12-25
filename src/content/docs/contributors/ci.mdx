@@ -30,6 +30,18 @@ A commit that a workflow pushes with its own `GITHUB_TOKEN` starts no pull-reque
 The required <check name> check is missing on PR #<N>. Start its workflow on the PR's branch with workflow_dispatch and wait for it to report.
 ```
 
+## Later pushes to a pull request
+
+`cli-tests.yml` and `audit-ci-tests.yml` do not test the whole pull request again on every push. They test what changed since its last green run, including what `main` gained, and never more than a first run of the same commit would.
+
+They compare the whole pull request when:
+
+- It comes from a fork.
+- It has no green run yet.
+- It changes how CI picks the commit to compare with.
+
+In `audit-ci-tests.yml`, that last case runs every bats shard in full. Its sandbox, concurrency, commitlint, and protected-test jobs always read the whole pull request. Each job's log says what it compared with and why.
+
 ## Release fast path
 
 A release pull request from [`/gaia-release`](/contributors/release/) usually changes only version bookkeeping, over a tree `main` has already tested. In that case, one release consistency check of about a minute replaces the full suites.
@@ -83,7 +95,12 @@ Start a dry run of the GAIA: Release workflow for tag <vX.Y.Z> and tell me wheth
 
 ## cli-tests.yml
 
-Runs on pull requests to `main`, and by hand (`workflow_dispatch`). Its one job, **Vitest (`.gaia/cli`)**, is required. On a pull request, most steps run only when the change touches the files they cover. A run started by hand runs every step.
+Runs on pull requests to `main`, and by hand (`workflow_dispatch`). The required check, **Vitest (`.gaia/cli`)**, passes only when both of its jobs do:
+
+- **CLI suite (Node pinned)** runs [every check below](#what-it-checks).
+- **CLI suite (Node 26)** runs only the Vitest tests.
+
+On a pull request, most steps run only when the change touches the files they cover, and [a later push](#later-pushes-to-a-pull-request) tests less. A run started by hand runs every step.
 
 ### What it checks
 
@@ -96,33 +113,35 @@ Runs on pull requests to `main`, and by hand (`workflow_dispatch`). Its one job,
 
 ### The 400-line limit
 
-The fitness step keeps GAIA's own harness code in small files. It covers scripts under `.claude/`, `.gaia/`, `.github/`, and `apps/web/.claude/`, plus the workflow and action YAML under `.github/`. Tests and fixtures are left out, and it never runs in a project.
+The fitness step keeps GAIA's own harness code in small files. It covers scripts under `.claude/`, `.gaia/`, `.github/`, and `apps/web/.claude/`, plus the workflow and action YAML under `.github/`. Fixtures are left out, and it never runs in a project.
 
 It judges only what the change added, against each file's size at the pull request's base:
 
 | The change | Result |
 |---|---|
-| Adds a file over 400 lines | Warning (`authoring.harness.max-lines`) |
+| Adds a file over 400 lines | Failure (`authoring.harness.new-file`) |
 | Grows a file by a quarter or less, to over 400 lines | Warning (`authoring.harness.max-lines`) |
 | Grows a file by more than a quarter, to over 400 lines | Failure (`authoring.harness.growth`) |
 
-A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split the file. To fix a failure, ask:
+Test files follow the same limits, under `authoring.harness.tests.*`.
+
+A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split the file, unless it is a test. To fix a failure, ask:
 
 ```text
-Run the fitness check the way the cli-tests.yml workflow does and fix any authoring.harness.growth finding: move the new code to a new file, or split the file first.
+Run the fitness check the way the cli-tests.yml workflow does and fix any authoring.harness failure: move the new code to a new file, or split the file first.
 ```
 
 #### Passes locally, fails in CI
 
 The [verification runner](/contributors/#what-runs-while-you-work) checks the same limit before the push. Three cases still reach CI:
 
-- **Growth in two parts.** After an audit fix, the runner measures from the commit the audit started on. The branch and the fix can each stay under the limit and pass it together.
+- **Growth in two parts.** After an audit fix, the runner measures a shell script or workflow from the commit the audit started on. The branch and the fix can each stay under the limit and pass it together. TypeScript is measured as in CI.
 - **Missing tools.** The runner skips the check, with a warning, without `node` or the built `.gaia/cli/gaia`.
 - **A new suppression.** The runner reads the branch's `.claude/gaia-fitness.json`. CI reads the base branch's, so a pull request cannot suppress its own breach.
 
 ## harness-split-issues.yml
 
-Runs on every push to `main`, and by hand. For each harness file over the [400-line limit](#the-400-line-limit) that the push added or grew, it files one `tech-debt` issue to split the file, or updates the open issue's line count.
+Runs on every push to `main`, and by hand. For each existing harness file, tests aside, that the push grew to over the [400-line limit](#the-400-line-limit), it files one `tech-debt` issue to split the file, or updates the open issue's line count.
 
 ## shipped-surface-leak-check.yml
 
@@ -151,7 +170,7 @@ A final `Audit CI Tests` job passes only when every shard passes, so one require
 
 ### Which suites run
 
-- **On a pull request**, each shard runs the suites the change can affect, plus the tests marked to run on every change. A change to the test machinery runs the whole shard.
+- **On a pull request**, each shard runs the suites the change can affect, plus the tests marked to run on every change. A change to the test machinery runs the whole shard. [A later push](#later-pushes-to-a-pull-request) tests less.
 - **On a push to `main`**, or by hand, every shard runs in full. A push run uses at most six jobs at a time, to leave job slots for other branches.
 
 ### Protected tests

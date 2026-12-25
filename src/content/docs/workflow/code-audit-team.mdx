@@ -67,7 +67,7 @@ Your application code gets the full security review. Hooks, scripts, and setting
 
 | Finding | What the audit does |
 |---|---|
-| Critical or Major | Fixes it. One still open after the fix parks the pull request. |
+| Critical or Major | Fixes it. One still open after the fix parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has). |
 | Minor, on a line the pull request wrote | Fixes it. |
 | Any other Minor, or one it could not fix | Records it. It does not stop the merge. |
 | Security-related Minor | Records it on your machine only. The pull request comment just counts it. |
@@ -97,13 +97,35 @@ The fixer can dispute a finding instead of fixing it. A separate check then sett
 - **Parked.** Claude does not merge. It gives you the reason and [asks what to do next](#accepting-a-parked-finding).
 - **Interrupted.** The run was stopped before it finished. Ask Claude to run it again.
 
-An audit parks when a Critical or Major finding is still open, a finding conflicts with something you asked for, or CI is still red after its fix.
+An audit parks when:
+
+- A Critical or Major finding is still open, unless it is a [security problem `main` already has](#security-problems-main-already-has).
+- A finding conflicts with something you asked for.
+- CI is still red after its fix.
+
+#### Security problems `main` already has
+
+A pull request does not wait on a serious security problem it did not cause. When a Critical or Major security finding is left unfixed, the audit runs a small sandboxed check on the code before and after your change.
+
+- **The problem was already there.** The audit records it on your machine and goes on. Claude tells you how many there are and where the record is.
+- **The check cannot prove it.** The audit parks, as for any other serious finding.
+
+The pull request comment gives only the count, and GAIA never files the finding as a public issue.
+
+The check needs git 2.41 or later. On Linux and WSL2, it also needs [bubblewrap](https://github.com/containers/bubblewrap) and unprivileged user namespaces, which Ubuntu 24.04 and later restrict by default. Without them, these findings park.
 
 #### New commits after a clean verdict
 
 The verdict covers the exact commit the audit ran on, so any later commit needs another audit. Fix recorded findings in a follow-up pull request, unless you pick [**Fix these first**](/workflow/work-lifecycle/#fix-these-first) when Claude asks about the merge.
 
-A rerun is usually smaller. It reviews only what changed since the last review and re-checks the findings that review left. A pull request that has ever raised a security finding, or that changes the audit's own files, always gets the full audit.
+#### What a rerun covers
+
+A rerun is usually smaller. It reviews only what changed since the last review, and re-checks the findings that review left. That includes a small wording fix to a rule, a skill, or a `CLAUDE.md` file, once one audit has reviewed the whole pull request.
+
+These still get the full audit:
+
+- A pull request that has ever raised a security finding.
+- A new change to GAIA's scripts, hooks, agent definitions, or settings, or to the audit's own files.
 
 ### Accepting a parked finding
 

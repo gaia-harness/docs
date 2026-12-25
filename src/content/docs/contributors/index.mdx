@@ -40,7 +40,7 @@ GAIA and Claude run all of this. You don't start any of it by hand.
 
 1. **Commit.** GAIA runs the [Quality Gate](/reference/gates/#quality-gate) first, with the CLI's typecheck and lint when you touch `.gaia/cli/`. The pre-commit hook [rebuilds the CLI binaries](/contributors/cli/#build-layout) when CLI source changed.
 2. **Self-review.** Claude reviews the branch the way the audit will, fixes what is in scope, and files the rest as tech debt. Before a later audit, it reviews only the new commits.
-3. **Verify.** Claude runs the [verification runner](#the-verification-runner) once per pull request.
+3. **Verify.** Once per pull request, Claude checks for statements in GAIA's own text that the branch made false, then runs the [verification runner](#the-verification-runner).
 4. **Push.** The pre-push hook runs the release-bundle checks, plus Knip on the web app or the CLI when the branch changes it.
 5. **CI.** Every [required check](/contributors/ci/) on the pushed commit must pass before an audit starts.
 6. **Audit.** Claude runs [`gaia audit run`](/contributors/cli/#gaia-audit) locally. It reviews the pull request, fixes what it finds, and publishes one verdict.
@@ -85,7 +85,7 @@ The release removes both in one step, the bundle-time scrub. It works on a copy 
 Only the maintainer runs these, so the pages above do not cover them in depth:
 
 - **`/distribution-vet`** decides whether a file that would ship for the first time ships or is withheld.
-- **`/gaia-truth`** finds statements in GAIA's own text that the code no longer makes true, and wording that could work better for Claude. It fixes them, one pull request per area.
+- **`/gaia-truth`** finds statements in GAIA's own text that the code no longer makes true, and wording that could work better for Claude. It fixes them, one pull request per area. Its branch check is the one part that runs on every pull request.
 - **`release-notes`** turns a version's CHANGELOG entries into the release notes on gaiaharness.com.
 
 Two maintainer-only checklists in `.gaia/audit/checklists/` join the audit when your change touches the files they cover. One is for the CLI's TypeScript, the other for GAIA's shell scripts and bats tests.

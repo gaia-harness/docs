@@ -109,6 +109,14 @@ This check runs when a pull request changes anything under `apps/` or `packages/
 
 It skips a `chore(deps)` pull request that changes only package manifests.
 
+The unit tests run on both ends of the Node range GAIA supports, in two jobs named `App suite (Node pinned)` and `App suite (Node 26)`. The first job also runs everything else in the list. GitHub lists `Vitest and Playwright` only once both end.
+
+If a script of yours waits for this check with `gh pr checks --required --watch`, it can finish too early. Ask Claude to fix it:
+
+```text
+Change <script> to wait for pull request checks with .gaia/scripts/pr-wait-merge.sh --until-green instead of gh pr checks --required --watch.
+```
+
 If Knip reports a file you use as an entry point, ask Claude to add its folder to `apps/web/knip.config.ts`.
 
 #### Shellcheck and bats

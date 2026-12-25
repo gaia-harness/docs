@@ -36,7 +36,7 @@ It previews every update, asks what to skip, then applies the rest.
 ## The flow
 
 1. **Previews** the [security fixes](#security-advisories-first) and [updates](#preview-and-decision), and asks what to skip.
-2. **Checks your `overrides:` entries.** One is removed only when nothing breaks and no advisory reaches a new version or dependency path without it.
+2. **Checks your `overrides:` entries.** One is removed only when nothing breaks and no advisory reaches a new version or dependency path without it. If this check cannot run, every entry stays and the final report says why.
 3. **Applies minor and patch updates.**
 4. **Applies major updates**, one group at a time, each with its migration. A group that still fails the quality gate after one fix attempt is undone and reported as skipped.
 5. **Refreshes sub-dependencies**, the packages your packages depend on. If the quality gate fails, this step is undone and the run goes on.
