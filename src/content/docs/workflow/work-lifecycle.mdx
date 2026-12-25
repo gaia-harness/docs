@@ -7,7 +7,13 @@ sidebar:
 
 import { Aside, FileTree } from '@astrojs/starlight/components';
 
-Every task follows the same steps, whether a command drives it or you just asked for a fix:
+The work lifecycle is the set of steps GAIA takes a task through, from the first edit to a merged pull request and the cleanup afterward.
+
+- **When you need it.** You want to know what happens to your work, whether a command drives it or you just asked for a fix.
+- **What you do.** Describe the task, approve the commit, and [say when to merge](#6-merge). Some commands commit and merge for you.
+- **What Claude does for you.** Claude writes the code and any tests it needs. GAIA [keeps the task apart](#3-isolate) from your other work, opens a draft pull request, [audits it](#5-audit), and [cleans up](#7-clean-up) after the merge.
+
+## The steps
 
 1. **[Claim](#1-claim)** the GitHub issue, if there is one, so nobody else starts it.
 2. **[Name](#2-name)** the branch.
@@ -18,25 +24,6 @@ Every task follows the same steps, whether a command drives it or you just asked
 7. **[Clean up](#7-clean-up)** the worktree and branch.
 
 Every task gets a draft pull request, even when you did not ask for one. If you say you will review or commit an edit yourself, GAIA leaves it uncommitted on your current branch and none of these steps apply.
-
-## Who does what
-
-When a task is big enough to hand off, GAIA splits it across sub-agents. These are separate Claude instances, each with a fresh context, that report back to your session. Each gets one role:
-
-| Role | Who | What it does |
-|---|---|---|
-| Advisor | A read-only sub-agent | Investigates and writes its findings to a file. |
-| Decider | Your session | Reads the findings, decides what to do, and asks you when the choice is yours. |
-| Executor | A sub-agent | Edits files, and nothing else. |
-| Verifier | A check after the executors | Compares the changes with the plan before anything is committed. |
-
-**Why:**
-
-- Advisors do the wide reading, so your session's context holds the decision instead of the search.
-- Executors share one working copy, so one executor's git command could discard another's edits. GAIA [turns back git that changes state](/reference/gates/#sub-agents-running-git-that-changes-state) from a sub-agent there, and your session commits.
-- One [Quality Gate](/workflow/code-audit-team/#quality-gate) per commit avoids repeating slow checks on half-finished work.
-
-Smaller work stays in your session. See [How GAIA picks a model](/models-and-context/model-choice/#how-gaia-picks-a-model).
 
 ## 1. Claim
 
@@ -156,7 +143,7 @@ The pull request opens as a [draft](/reference/gates/#draft-pull-requests), whic
 
 ## 5. Audit
 
-GAIA audits every pull request before merge, including small ones:
+GAIA audits pull requests before merge, including small ones. One that [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) gets a lighter review instead.
 
 1. The [worthiness step](/workflow/testing/#the-worthiness-step) judges the tests that need it.
 2. Claude reviews its own branch and fixes what it finds.
@@ -210,6 +197,25 @@ GAIA leaves the branch and worktree in place when removing them would lose work:
 - Your main checkout is on that branch with uncommitted changes.
 
 Claude tells you what is left and how to keep or discard it. Each new session lists worktrees that nobody is using, and Claude removes one only when you name it.
+
+## Who does what
+
+When a task is big enough to hand off, GAIA splits it across sub-agents. These are separate Claude instances, each with a fresh context, that report back to your session. Each gets one role:
+
+| Role | Who | What it does |
+|---|---|---|
+| Advisor | A read-only sub-agent | Investigates and writes its findings to a file. |
+| Decider | Your session | Reads the findings, decides what to do, and asks you when the choice is yours. |
+| Executor | A sub-agent | Edits files, and nothing else. |
+| Verifier | A check after the executors | Compares the changes with the plan before anything is committed. |
+
+**Why:**
+
+- Advisors do the wide reading, so your session's context holds the decision instead of the search.
+- Executors share one working copy, so one executor's git command could discard another's edits. GAIA [turns back git that changes state](/reference/gates/#sub-agents-running-git-that-changes-state) from a sub-agent there, and your session commits.
+- One [Quality Gate](/workflow/code-audit-team/#quality-gate) per commit avoids repeating slow checks on half-finished work.
+
+Smaller work stays in your session. See [How GAIA picks a model](/models-and-context/model-choice/#how-gaia-picks-a-model).
 
 ## Resuming long work
 
