@@ -3,19 +3,13 @@ title: /gaia-cleanse
 description: Clean up Claude's memory and the files it loads at every session start (CLAUDE.md, rules), removing what repeats the wiki, disagrees with it, or is out of date. Nothing changes until you approve.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+`/gaia-cleanse` compares Claude's memory, and the files Claude loads at every session start, with the wiki, the project's source of truth. Those files are your `CLAUDE.md` files and rules.
 
-`/gaia-cleanse` checks what Claude remembers and what it loads at every session start against the wiki, the project's source of truth. It finds:
-
-- Entries that repeat the wiki or disagree with it.
-- Entries that point at things that no longer exist.
-- Files that make the always-loaded context too large.
+- **When you need it.** You finished a stretch of work, or Claude's starting context feels heavy. The [statusline](#when-to-use-it) also says when a review is due.
+- **What you do.** Run `/gaia-cleanse`, read what it found, and choose [apply, refine, or decline](#the-flow). Nothing in memory, rules, or the wiki changes until you choose Apply.
+- **What Claude does for you.** Claude finds entries that repeat the wiki, disagree with it, or point at things that no longer exist. It also finds files that make the always-loaded context too large. On Apply, it [makes the changes](#what-apply-changes).
 
 It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on a branch of its own, ending in a pull request.
-
-<Aside type="tip" title="Safe by default">
-Running `/gaia-cleanse` researches and reports. Nothing in memory, rules, or the wiki changes until you choose Apply.
-</Aside>
 
 ## Why it helps
 
@@ -23,7 +17,7 @@ Memory and `CLAUDE.md` files load into every session as instructions. A stale en
 
 ## When to use it
 
-Run it after a stretch of work, or when Claude's starting context feels heavy. The statusline nudges you with `🔎 /gaia-cleanse (<reason>)`, showing the highest-priority reason:
+The statusline nudges you with `🔎 /gaia-cleanse (<reason>)`, showing the highest-priority reason:
 
 | Reason | Meaning |
 | --- | --- |

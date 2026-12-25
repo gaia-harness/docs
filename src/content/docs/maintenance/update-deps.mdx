@@ -8,6 +8,10 @@ import Nudge from '../../../components/Nudge.astro';
 
 `/update-deps` keeps your dependencies current and your security advisories resolved, in place of [Dependabot](https://docs.github.com/en/code-security/dependabot)'s pull requests. Everything passes one quality gate and lands as one `chore(deps)` pull request.
 
+- **When you need it.** Packages are outdated or security advisories are open. The [statusline](#when-to-use-it) counts both.
+- **What you do.** Run `/update-deps`, look over the preview, and choose [what to skip](#preview-and-decision).
+- **What Claude does for you.** Claude applies the rest, migrates your code for each major version, and picks the smallest fix for each [advisory](#security-advisories-first). GAIA runs the [Quality Gate](/workflow/code-audit-team/#quality-gate) and merges once the checks are green.
+
 It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, in a worktree of its own cut from `main`.
 
 ## Why not Dependabot pull requests
@@ -23,15 +27,13 @@ The trade-off is that nothing fixes an advisory until someone runs `/update-deps
 
 ## When to use it
 
-The statusline shows <Nudge cmd="update-deps" text="📦 /update-deps (N outdated, M security)" /> when packages are outdated or advisories are open. Click it, or ask "update dependencies", "bump deps", or "fix Dependabot alerts".
+The statusline shows <Nudge cmd="update-deps" text="📦 /update-deps (N outdated, M security)" />. Click it, or ask in plain language, such as "update dependencies" or "fix Dependabot alerts".
 
 ## How to invoke
 
 ```
 /update-deps
 ```
-
-It previews every update, asks what to skip, then applies the rest.
 
 ## The flow
 

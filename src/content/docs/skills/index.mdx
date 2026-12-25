@@ -7,6 +7,10 @@ sidebar:
 
 A [skill](https://code.claude.com/docs/en/skills) is a folder of instructions that Claude loads when the task matches it. Until then, only its short description sits in Claude's context, so GAIA can ship detailed guidance without filling every session.
 
+- **When you need it.** You want to see which skills GAIA ships for [your app](#frontend-skills) and [your project](#project-skills), or [add your own](#adding-your-own).
+- **What you do.** Describe the task in plain language. A few commands [start only when you type them](#commands-you-type).
+- **What Claude does for you.** Claude [loads the skill that fits](#how-triggering-works), whether the task comes from you or from work it is already doing.
+
 ## Frontend skills
 
 These live in `apps/web/.claude/skills/` and load in sessions working on the app.
@@ -36,7 +40,7 @@ GAIA's other commands (`/gaia-debt`, `/gaia-next`, `/setup-gaia`, and the rest) 
 
 ## How triggering works
 
-Claude loads a skill when its description fits the task, whether the task comes from you or from work Claude is already doing. "Scaffold a card called price-card" loads `new-component`. "Why does this list re-render" loads `gaia-react-perf`.
+For example, "Scaffold a card called price-card" loads `new-component`, and "Why does this list re-render" loads `gaia-react-perf`.
 
 ### Commands Claude can start
 

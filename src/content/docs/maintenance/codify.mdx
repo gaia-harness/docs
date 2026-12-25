@@ -3,9 +3,13 @@ title: /gaia-codify
 description: Turn a problem the audit keeps finding into a guard, such as an automated check, a skill, or a rule, with your approval.
 ---
 
-`/gaia-codify` looks at what [the audit](/workflow/code-audit-team/) keeps finding across merged pull requests and proposes a guard, so the problem stops coming back. For each one it recommends the lightest fix that works, the one that adds least to what Claude reads. Nothing is written until you accept the plan.
+`/gaia-codify` looks at what [the audit](/workflow/code-audit-team/) keeps finding across merged pull requests and proposes a guard, such as an automated check, a skill, or a rule, so the problem stops coming back.
 
-It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on a branch of its own, ending in a pull request. Only you start it, by typing it.
+- **When you need it.** The audit keeps making the same kind of finding. The [statusline](#when-to-use-it) tells you once it has [recurred enough](#what-counts-as-recurring).
+- **What you do.** Type `/gaia-codify`, since only you can start it. Accept the plan, or [change, decline, or defer](#the-flow) any item in it. Nothing is written until you accept.
+- **What Claude does for you.** Claude recommends the [lightest guard that works](#how-it-judges-the-form), meaning the one that adds least to what Claude reads. When you accept, it writes the rules and edits, and outlines any new check or skill for you to have Claude finish.
+
+It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on a branch of its own, ending in a pull request.
 
 ## Why it helps
 

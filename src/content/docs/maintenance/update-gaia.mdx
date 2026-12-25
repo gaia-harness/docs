@@ -5,7 +5,11 @@ description: Pull the latest GAIA release into your project without overwriting 
 
 import Nudge from '../../../components/Nudge.astro';
 
-`/update-gaia` pulls the latest GAIA release into your project with a [three-way merge](#the-three-way-merge). GAIA's changes come in, your customizations stay, and you answer one question per real conflict.
+`/update-gaia` pulls the latest GAIA release into your project with a [three-way merge](#the-three-way-merge). GAIA's changes come in, and your customizations stay.
+
+- **When you need it.** A new GAIA release is out. The [statusline](#how-to-invoke) names it.
+- **What you do.** Read the changelog and choose whether to proceed. Answer one question for each conflict between your changes and GAIA's, approve the commit, and say when to merge.
+- **What Claude does for you.** Claude merges every file, checks that your changes and GAIA's still agree, and follows any [migration notes](#migration-notes). GAIA runs the [Quality Gate](/workflow/code-audit-team/#quality-gate) and [sums up](#the-summary) what is left for you.
 
 It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, in a worktree of its own, ending in a pull request.
 

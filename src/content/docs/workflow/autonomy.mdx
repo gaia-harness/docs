@@ -3,9 +3,11 @@ title: Autonomy switch
 description: Let Claude keep working while you are away. One file you write turns it on, and GAIA parks the run whenever a decision needs you.
 ---
 
-By default, Claude stops and asks whenever a decision is yours. The autonomy switch is for when you are away, such as during a long [`/loop`](https://code.claude.com/docs/en/scheduled-tasks) run.
+By default, Claude stops and asks whenever a decision is yours. The autonomy switch lets a run carry on without you, and it is off until you turn it on.
 
-While it is on, GAIA answers the questions it safely can and parks the run when something needs you. It is off until you turn it on.
+- **When you need it.** You will be away during a long run, such as a [`/loop`](https://code.claude.com/docs/en/scheduled-tasks) that [works through your open jobs](#run-it-in-a-loop).
+- **What you do.** [Turn it on](#turn-it-on-and-off) from your own terminal and choose whether the run [may merge](#merging). When you are back, [answer what it stopped on](#pick-up-a-parked-run).
+- **What Claude does for you.** Claude keeps working. GAIA picks the recommended answer when a question has exactly one, and [logs it](#the-decision-log). When something needs you, GAIA [parks the run](#when-it-parks), meaning Claude saves its place and stops.
 
 ## Turn it on and off
 
@@ -39,7 +41,7 @@ The switch covers every session in your main checkout and its [worktrees](/workf
 |---|---|
 | `enabled` | `true` turns the switch on. |
 | `expires_at` | When the switch turns off, as a UTC time such as `2026-11-25T18:00:00Z`. |
-| `may_merge` | `true` lets the run [merge](#merging) a pull request the audit has cleared. |
+| `may_merge` | `true` lets the run [merge](#merging) a pull request that passes the merge gate. |
 | `usage_line_five_hour` | Optional. The 5-hour [usage limit](#usage-limits-for-a-loop) for a loop. Default `90`. |
 | `usage_line_seven_day` | Optional. The same for 7-day usage. Default `90`. |
 
@@ -93,7 +95,7 @@ Claude cannot edit the log. GAIA clears a branch's entries once the branch is go
 ## Merging
 
 - **`may_merge: false`** parks the run before every merge, so you merge.
-- **`may_merge: true`** lets the run merge once the audit has cleared the pull request's latest commit. This is the same [audit gate](/reference/gates/#merge-without-the-audit) that applies when you are there.
+- **`may_merge: true`** lets the run merge once the audit has cleared the pull request's latest commit. A pull request [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) needs a [PR review](/workflow/code-audit-team/#the-pr-review) instead. The same [merge gate](/reference/gates/#merge-without-the-audit) applies when you are there.
 
 ## Run it in a loop
 

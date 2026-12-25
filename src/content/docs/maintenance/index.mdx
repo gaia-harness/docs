@@ -3,7 +3,11 @@ title: Maintenance
 description: The GAIA commands that keep a project in shape as it grows, when to run each one, and how they all run.
 ---
 
-Dependencies, the wiki, and Claude's memory drift a little with every change. These commands keep each one cheap to fix with small, regular passes. The statusline tells you when one has work to do.
+Dependencies, the wiki, and Claude's memory fall a little further out of date with every change. Run these commands regularly, and each catch-up stays small.
+
+- **When you need it.** The [statusline](#the-statusline) names a command, or you notice a [symptom](#which-one-to-run), such as a skill that is not triggering.
+- **What you do.** Start Claude Code in your main checkout, run the command, and answer its questions.
+- **What Claude does for you.** Claude does the upkeep on [a branch of its own](#how-maintenance-commands-run). GAIA opens a draft pull request, reviews it, and cleans up after the merge. `/gaia-forensics` only writes a report.
 
 ## Commands
 

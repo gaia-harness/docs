@@ -7,7 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-GAIA checks commits and pull requests in three places: git hooks on every commit, Claude Code hooks that check a command before Claude runs it, and GitHub workflows on pull requests.
+GAIA checks commits and pull requests in three places. Git hooks run on every commit and push, Claude Code hooks check a command before Claude runs it, and GitHub workflows run on pull requests.
+
+- **When you need it.** A hook stopped your commit or push, or you want to know the format for [commit messages](#conventional-commits) and [pull request titles](#pull-request-titles).
+- **What you do.** When a hook stops you, ask Claude to fix the problem and commit. On a new clone, run [`/setup-gaia`](/getting-started/setup-gaia/), which [checks that the hooks are on](#checking-a-clone).
+- **What Claude does for you.** When a hook stops Claude, Claude fixes the problem and tries again. GAIA keeps Claude's work [on a branch](#branches-and-worktrees), checks each pull request's title, and opens it [as a draft](#draft-pull-requests).
 
 ## Native git hooks
 
@@ -19,8 +23,6 @@ The hooks live in `.githooks/`, and `pnpm install` turns them on. They also run 
 | `commit-msg` | Checks the message against [Conventional Commits](#conventional-commits). |
 | [`pre-push`](#pre-push) | Finds unused files, exports, and dependencies in the web app. |
 | `post-commit` | Links the session's [record of your prompts](/reference/gaia-folder/#session-records) to the branch, after a commit Claude makes. It never stops a commit. |
-
-When a hook stops Claude, Claude fixes the problem and tries again. When one stops you, ask Claude to fix it and commit.
 
 ### `pre-commit`
 

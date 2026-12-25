@@ -9,9 +9,13 @@ import { Aside } from '@astrojs/starlight/components';
 
 `/gaia-forensics` turns a problem with GAIA itself into a bug report with secrets removed, ready to file. It only reads. It never changes, installs, or fixes anything.
 
+- **When you need it.** A GAIA command, hook, or setting went wrong. It is [not for failures in your own code](#when-to-use-it).
+- **What you do.** Type `/gaia-forensics`, since only you can start it, and describe what happened. If it looks like a GAIA bug, choose whether to file the report.
+- **What Claude does for you.** Claude works out whether the cause is your setup or GAIA, and writes [the report](#the-report). For a setup problem, it gives you the steps to fix it.
+
 ## When to use it
 
-Run it when something GAIA-related goes wrong, such as:
+Common cases:
 
 - A GAIA command that stopped partway through, such as a stuck `/update-gaia`.
 - A hook that blocked a commit or tool call you expected to pass.
@@ -23,8 +27,6 @@ Forensics covers only GAIA's own commands, hooks, and configuration. It is the w
 </Aside>
 
 ## How to invoke
-
-Type it yourself. Claude cannot start it.
 
 ```
 /gaia-forensics [optional one-line description]

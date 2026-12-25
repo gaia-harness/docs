@@ -11,12 +11,13 @@ export const Row = ({ children }) => (
 	</pre>
 );
 
-GAIA adds a [statusline](https://code.claude.com/docs/en/statusline) to Claude Code, the row under the prompt. It has two sides:
+GAIA adds a [statusline](https://code.claude.com/docs/en/statusline), the row under the prompt, to Claude Code. [The left side](#the-left-side) is about your session, and [the right side](#the-right-side) names the GAIA commands that are due and why.
 
-- **The left side** is about your session, with the project, branch, model, context, and usage limits.
-- **The right side** is about the project, with the GAIA commands that are due and why.
+- **When you need it.** You want to know how full Claude's context is, how close you are to a usage limit, or which GAIA command to run next.
+- **What you do.** When [the context bar](#the-context-bar) shows Claude's context filling up, [clear and resume](/workflow/work-lifecycle/#resuming-long-work). When a [nudge](#nudges) appears, run its command.
+- **What Claude does for you.** GAIA keeps the row [up to date](#when-it-updates). It also tells Claude when the context fills up or [a limit runs high](#when-a-limit-runs-high), so Claude can save its place or split the work.
 
-Both share one row. They are shown separately below.
+The two sides are shown separately below.
 
 ## The left side
 

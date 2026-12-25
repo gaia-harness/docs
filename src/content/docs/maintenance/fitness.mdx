@@ -5,18 +5,15 @@ description: Check your project's Claude setup against a fixed list of rules and
 
 `/gaia-fitness` checks your project's Claude setup (skills, commands, agents, rules, hooks, settings, `CLAUDE.md` files, and the wiki) and grades it F to A+.
 
-- **A linter grades.** It is a script, so the same setup always gets the same grade.
-- **Claude advises.** A separate review covers what a script can't judge, and never changes the grade.
+- **When you need it.** You added or edited skills, rules, commands, or agents, or Claude started ignoring guidance you know is there. The statusline also [suggests it](#the-statusline-nudge).
+- **What you do.** Type `/gaia-fitness`, since only you can start it. Read [the report](#reading-the-report), then apply or skip the fix for each of your files.
+- **What Claude does for you.** GAIA grades the setup with a script, against [fixed rules](#what-it-checks), so the same setup always gets the same grade. Claude proposes the fixes, and adds [advice](#the-judgment-pass) that never changes the grade.
 
-It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, with any fixes on a branch of its own, ending in a pull request. Only you start it, by typing it.
+It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, with any fixes on a branch of its own, ending in a pull request.
 
 ## Why it helps
 
 Claude picks a skill by its description and reads every always-loaded file before you type anything. A vague description, an oversized file, or a broken path makes it worse at following your guidance. Most of the rules follow Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
-
-## When to use it
-
-Run it after adding or editing skills, rules, commands, or agents, or when Claude starts ignoring guidance you know is there.
 
 ## The statusline nudge
 
