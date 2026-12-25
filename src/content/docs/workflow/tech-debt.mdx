@@ -6,14 +6,13 @@ description: How GAIA records real problems it finds outside the change at hand,
 import { Aside } from '@astrojs/starlight/components';
 import Nudge from '../../../components/Nudge.astro';
 
-While Claude works on one change, it often notices a real problem somewhere else, such as in a caller of the function it edited. Fixing it in the same pull request would mix in unrelated work. Ignoring it loses it.
+While Claude works on one change, it often notices a real problem somewhere else, such as in a caller of the function it edited. GAIA records the problem as a `tech-debt` issue on GitHub, so it gets fixed later, on its own branch, with its own review.
 
-GAIA records the problem as a `tech-debt` issue on GitHub instead, so it gets fixed later, on its own branch, with its own review. An older defect in the code Claude is already changing can be fixed right there, when the change needs it or the fix is easy.
+- **When you need it.** Claude says it filed an issue, or you want to [work through](#working-through-the-debt) the ones you have.
+- **What you do.** Run [`/gaia-debt`](/workflow/debt/) to fix the issues. Run [`/gaia-residue`](/maintenance/residue/) to review findings that were [recorded without being filed](#what-gets-recorded-instead-of-filed) and turn the ones that matter into issues.
+- **What Claude does for you.** Claude carries on with your change while GAIA files the problem. GAIA [skips duplicates and labels the issue](#how-an-issue-is-filed), and keeps [security findings](#security-findings) out of public issues.
 
-Two commands work through the debt:
-
-- [`/gaia-debt`](/workflow/debt/) fixes `tech-debt` issues.
-- [`/gaia-residue`](/maintenance/residue/) reviews findings that were recorded without being filed, and turns the ones that matter into issues.
+Fixing the problem in the same pull request would mix in unrelated work, and ignoring it would lose it. An older defect in the code Claude is already changing can be fixed right there, when the change needs it or the fix is easy.
 
 ## Where debt comes from
 

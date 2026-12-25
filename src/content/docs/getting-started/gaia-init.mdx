@@ -7,11 +7,15 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-`/gaia-init` runs automatically during `npx create-gaia`. It asks a few questions about your project, sets it up to match, and checks that everything passes. Then it continues straight into [`/setup-gaia`](/getting-started/setup-gaia/), which connects the project to GitHub.
+`/gaia-init` sets up a new project to match your answers to a few questions. It then continues straight into [`/setup-gaia`](/getting-started/setup-gaia/), which connects the project to GitHub.
 
-It runs only at the root of a project created by `npx create-gaia`.
+- **When you need it.** You are creating a project. `npx create-gaia` runs `/gaia-init` for you as its last step.
+- **What you do.** Answer the [questions about your project](#2-questions-about-your-project), such as its language and title, or let GAIA pick the recommended answers.
+- **What Claude does for you.** Claude runs GAIA's setup. It installs the [dependencies](#1-dependencies), configures the app to match your answers, fixes anything the [build check](#3-build-check) finds, and commits the result.
 
 ## The flow
+
+`/gaia-init` runs only at the root of a project created by `npx create-gaia`.
 
 First, init asks how you want to answer:
 

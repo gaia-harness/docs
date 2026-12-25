@@ -9,19 +9,16 @@ tableOfContents:
 
 import Nudge from '../../../components/Nudge.astro';
 
-`/setup-gaia` sets up a GAIA project on your machine and connects it to GitHub. On a new project, `/gaia-init` runs it for you. You can run it again any time, and it runs only the steps still needed.
+`/setup-gaia` sets up a GAIA project on your machine and connects it to GitHub. You can run it again any time, and it runs only the steps still needed.
 
-It covers three things:
-
-- **This machine**: tools, a plugin, and whether to use Claude Code's sandbox.
-- **The GitHub repository**: creating or connecting it, and, if you are a repo admin, applying GAIA's recommended repo settings.
-- **Team settings**: shared defaults your whole team uses.
-
-Type `/setup-gaia` yourself. Claude does not start it when you ask in plain language. Run it from your main checkout, not a worktree.
+- **When you need it.** You cloned a project that already uses GAIA, or the statusline says [setup is due](#when-to-use-this). On a new project, `/gaia-init` runs it for you.
+- **What you do.** Type `/setup-gaia` yourself, since asking in plain language does not start it. Run it in your main checkout, not a [worktree](/workflow/work-lifecycle/#isolation-policy). Then answer its questions, such as which [GitHub repository](#3-github-repository) a new project should use.
+- **What Claude does for you.** Claude runs GAIA's setup. It installs the tools [this machine](#2-per-machine-setup) needs and connects the project to GitHub. If you are a repo admin, it also applies GAIA's [recommended repo settings](#recommended-defaults-admin-only) and shares the [team settings](#4-team-settings).
 
 ## When to use this
 
-- After cloning an existing GAIA project, once per machine.
+Run it once on each machine where you clone the project. Run it again:
+
 - When the statusline shows <Nudge cmd="setup-gaia" text="⚙️ /setup-gaia" />.
 - To connect GitHub to a project that skipped it.
 - On a new project, only if `/gaia-init` stopped before setup finished.

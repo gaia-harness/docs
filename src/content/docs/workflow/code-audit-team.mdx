@@ -7,12 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every change in a GAIA project is checked twice:
+GAIA checks your code twice. The [Quality Gate](#quality-gate) runs typecheck, lint, tests, and the build before Claude commits code, and [the audit](#the-audit) reviews the whole pull request before it merges.
 
-- **The [Quality Gate](#quality-gate)** runs typecheck, lint, tests, and the build before each commit.
-- **[The audit](#the-audit)** reviews the whole pull request before it merges, and fixes what it finds.
-
-Both run in your Claude Code session, not on GitHub Actions ([why](#why-the-audit-runs-locally)). GAIA keeps Claude from merging until the audit has cleared the pull request's latest commit.
+- **When you need it.** You want to know what your code has to pass, or an audit has parked, meaning it [stopped and needs your decision](#accepting-a-parked-finding).
+- **What you do.** Usually nothing, because GAIA runs both checks on its own. When an audit parks, settle what stopped it. You can have a finding fixed, dispute it, or accept it.
+- **What Claude does for you.** Claude fixes what the checks find, in your session and [not on GitHub Actions](#why-the-audit-runs-locally). GAIA holds the merge until the audit clears the latest commit. A pull request [the audit skips](#what-the-audit-covers) needs a lighter [PR review](#the-pr-review) instead.
 
 ## The audit
 
@@ -20,7 +19,7 @@ The audit reviews a pull request against what you asked for, fixes the problems 
 
 ### Run it
 
-GAIA audits pull requests as part of the [work lifecycle](/workflow/work-lifecycle/#5-audit), so you rarely ask for it. One that [the audit skips](#what-the-audit-covers) gets a lighter review instead.
+GAIA audits pull requests as part of the [work lifecycle](/workflow/work-lifecycle/#5-audit), so you rarely ask for it.
 
 To run the audit yourself:
 

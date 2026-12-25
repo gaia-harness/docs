@@ -45,6 +45,23 @@ Tight pages cuts words. This section breaks up what is left, so a reader can sca
 - **A section that covers two things gets `###` subsections**, each named for what the reader wants to know.
 - **Every gate keeps one layout**: what it stops, why, what Claude does, what you do.
 
+### Page opening
+
+A page about a command, a workflow, or a feature opens with one or two sentences on what it is, then three bullets with links into the sections below:
+
+- **When you need it.** The situation that brings the reader here.
+- **What you do.** The reader's part, decisions included.
+- **What Claude does for you.** The rest, with GAIA or Claude as the actor by who drives it.
+
+Rules for the opening:
+
+- Every bullet says something specific to its page. "You are doing any work in a GAIA project" says nothing.
+- No edge cases and no version numbers, so it cannot go stale.
+- The page says each fact once. Where a "When to use it" section repeats the first bullet, the section keeps only what the bullet leaves out.
+- Keep every heading that another page or the website links to.
+
+Leave the three bullets off a page the reader looks things up in or reads to understand how something works: everything under `reference/` and `contributors/`, `getting-started/project-layout`, `models-and-context/token-efficiency`, and `skills/code`.
+
 `scripts/page-shape.mjs` holds the word limits for a paragraph, a list item, a table cell, and a section, and `pnpm build` fails on a page over one. Split or cut the text. Never raise a limit, and never drop a fact the reader needs.
 
 The limits are a ceiling, not a target. After any change, reread the whole section as a new reader, and rewrite it instead of adding a sentence to it.

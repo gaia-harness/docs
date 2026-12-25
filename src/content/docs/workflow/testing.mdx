@@ -3,11 +3,11 @@ title: Testing
 description: What GAIA has Claude test once the code exists, where each kind of test goes, and how GAIA judges every test.
 ---
 
-GAIA's rule is to test what matters, after the code exists. Every session follows it, so you don't need to ask for tests.
+GAIA's rule is to test what matters, after the code exists.
 
-- **Claude writes the tests**, following GAIA's rules for [what gets one](#what-gets-a-test) and [where it goes](#where-tests-go).
-- **A separate reviewer judges each one** in the React app, in the [worthiness review](#the-worthiness-review).
-- **GAIA checks before the merge** that every changed test was judged.
+- **When you need it.** Claude wrote a test you did not expect, or left one out, and you want to know [why](#what-gets-a-test).
+- **What you do.** You don't need to ask for tests. Say how the feature should behave, because that is what gets tested. If GAIA's [test review](#the-worthiness-review) recommends deleting a test, Claude [asks you first](#the-worthiness-step).
+- **What Claude does for you.** Claude writes each test [where it belongs](#where-tests-go). A separate reviewer [judges every test](#the-worthiness-review) the change touched in the React app, and GAIA checks before the merge that every one was judged.
 
 ## What gets a test
 

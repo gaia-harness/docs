@@ -7,7 +7,13 @@ sidebar:
 
 import Nudge from '../../../components/Nudge.astro';
 
-The wiki at `wiki/` is for Claude, not for reading. It records the important facts about your project once, such as services, hook contracts, and past decisions. Claude reads them there instead of working them out from the source on every request, which saves tokens.
+`/gaia-wiki` brings the project wiki at `wiki/` up to date and cleans it up. The wiki is written for Claude, so you don't need to read it.
+
+- **When you need it.** Commits have landed that the wiki does not cover yet. The [statusline](#when-to-use-it) counts them.
+- **What you do.** Run `/gaia-wiki`, or ask Claude to "sync the wiki". When pages overlap or contradict each other, choose [what to do with them](#consolidate).
+- **What Claude does for you.** Claude [updates the pages](#sync) your commits affect, finds redundant ones, and [fixes](#lint) problems such as broken links. GAIA reviews the pull request and merges it without asking you.
+
+The wiki records the important facts about your project once, such as its services, how its hooks behave, and past decisions. Claude reads them there instead of working them out from the source on every request, which saves tokens.
 
 ## When to use it
 
@@ -16,8 +22,6 @@ Claude may update a wiki page when it learns something lasting, but nothing make
 When the wiki is 20 or more commits behind, the statusline shows:
 
 <Nudge cmd="gaia-wiki" text="🧠 /gaia-wiki (N commits)" block />
-
-Run `/gaia-wiki` then, or ask in plain language, such as "sync the wiki".
 
 ## How to invoke
 

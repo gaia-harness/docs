@@ -7,7 +7,11 @@ import Nudge from '../../../components/Nudge.astro';
 
 `/gaia-residue` goes through the findings the audit left unfixed when a pull request merged, and you decide what happens to each one. It never changes code.
 
-It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on its own branch, ending in one pull request. Only you start it, by typing it.
+- **When you need it.** Problems the [audit](/workflow/code-audit-team/) found but did not fix have piled up. The [statusline](#the-statusline-nudge) tells you when enough of them have waited 30 days.
+- **What you do.** Type `/gaia-residue`, since only you can start it. Then [dismiss, keep, or promote](#what-a-residual-is) each finding, and choose whether to merge the pull request that records your decisions.
+- **What Claude does for you.** Claude shows each finding with what could go wrong, what the code says now, and a recommended answer. It files the ones you promote as [tech debt](/workflow/tech-debt/).
+
+It runs like every [maintenance command](/maintenance/#how-maintenance-commands-run), from the main checkout, on its own branch, ending in one pull request.
 
 ## Why it helps
 

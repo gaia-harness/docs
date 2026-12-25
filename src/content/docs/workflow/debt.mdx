@@ -7,11 +7,13 @@ import Nudge from '../../../components/Nudge.astro';
 
 `/gaia-debt` fixes the `tech-debt` backlog, the GitHub issues GAIA files for real problems found outside the change at hand ([how they are filed](/workflow/tech-debt/)).
 
-Each run fixes a single issue or one batch, on its own branch, through the same audit as any feature. The merge closes the issues.
+- **When you need it.** Open `tech-debt` issues are waiting. The [statusline](#when-to-use-it) shows how many.
+- **What you do.** Run `/gaia-debt` and pick from the menu, or [name the issues](#how-to-invoke) to fix. When an issue [needs a design](#issues-that-need-a-design), Claude may ask you to make a call.
+- **What Claude does for you.** Claude checks each issue against your code, then fixes a single issue or one batch on its own branch. GAIA [audits](/workflow/code-audit-team/) the fix like any other change, then merges it without asking you. The merge closes the issues.
 
 ## When to use it
 
-When open `tech-debt` issues exist, the statusline shows:
+While `tech-debt` issues are open, the statusline shows:
 
 <Nudge cmd="gaia-debt" text="🐛 /gaia-debt (N issues)" block />
 

@@ -7,6 +7,10 @@ import { Aside } from '@astrojs/starlight/components';
 
 Your session's model handles the conversation, the decisions, and every step that needs you. When a GAIA workflow hands a step to a [sub-agent](https://code.claude.com/docs/en/sub-agents) (a separate Claude instance with its own context), GAIA picks the model for that kind of work.
 
+- **When you need it.** You want to know [which model runs a step](#model-at-each-step), or what changes when you switch your session's model.
+- **What you do.** Pick your session's model with `/model` and its effort with `/effort`. Sub-agents [follow your effort](#effort). When GAIA does not name a model for a step, the step runs on yours.
+- **What Claude does for you.** GAIA picks the model that [fits each handed-off step](#how-gaia-picks-a-model). Claude keeps the steps that need your answer [in your session](#what-stays-in-your-session).
+
 ## How GAIA picks a model
 
 GAIA picks the model that best fits the work, by how much reasoning it needs and how closely it has to follow instructions. Price decides only between two models that fit equally well.

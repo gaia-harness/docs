@@ -5,11 +5,15 @@ description: Where a GAIA app can run, how to build and start it, and the enviro
 
 import { Aside } from '@astrojs/starlight/components';
 
-GAIA builds a [React Router 8](https://reactrouter.com/) app with server rendering on, so it deploys wherever React Router does. GAIA does not ship a deployment workflow or pick a host for you. Ask Claude to set up deployment for the host you choose.
+GAIA builds a [React Router](https://reactrouter.com/) app with server rendering on, so it deploys wherever React Router does. GAIA does not ship a deployment workflow or pick a host for you.
+
+- **When you need it.** Your app is ready to go live, or you want to know [where it can run](#where-it-can-run) before you choose a host.
+- **What you do.** Choose the host, ask Claude to set up deployment for it, and set the [environment variables](#environment-variables) there.
+- **What Claude does for you.** Claude writes the deployment setup your host needs. If you deploy a container, it also adapts [the Dockerfile](#the-dockerfile) GAIA ships.
 
 ## Where it can run
 
-React Router isn't tied to one hosting platform. You can deploy it to:
+The app runs on React Router 8. You can deploy it to:
 
 - Any Node.js server
 - Any platform that runs [Docker](https://www.docker.com/) containers, such as [AWS ECS](https://aws.amazon.com/ecs/), [Google Cloud Run](https://cloud.google.com/run), [Azure Container Apps](https://azure.microsoft.com/products/container-apps), or [Fly.io](https://fly.io/)
