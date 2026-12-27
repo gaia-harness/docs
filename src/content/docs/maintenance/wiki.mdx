@@ -37,7 +37,7 @@ It takes no arguments. It runs like every [maintenance command](/maintenance/#ho
 2. **[Consolidate](#consolidate)** finds redundant or contradicting pages and asks you about each one.
 3. **[Lint](#lint)** checks the wiki's health and fixes what it finds.
 4. **Publishes** all three stages' edits as one commit and one pull request.
-5. **Merges on its own** after the [PR review](/workflow/code-audit-team/#the-pr-review). A pull request that edits a wiki page your `CLAUDE.md`, a rule, or a skill names goes through the full [audit](/workflow/code-audit-team/) first. `wiki/index.md` and `wiki/meta/` don't count.
+5. **Merges on its own** after the [PR review](/workflow/code-audit-team/#the-pr-review). A pull request that edits a wiki page your `CLAUDE.md`, a rule, or a skill names goes through the [audit](/workflow/code-audit-team/) first, which may [check only the wording](/workflow/code-audit-team/#wiki-wording). `wiki/index.md` and `wiki/meta/` don't count.
 6. **Cleans up** after the merge, pulls `main`, and clears the nudge.
 
 If sync stops partway, consolidate and lint are skipped. What sync finished still lands, and the next run continues from there.

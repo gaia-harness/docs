@@ -266,10 +266,15 @@ The review's record stays in the checkout that ran it, so merging from another c
 
 #### Worthiness verdict
 
-- **Stops:** a merge when a test the pull request changed in the React app has no record from the [worthiness review](/workflow/testing/#the-worthiness-review). A story file in the format used before GAIA 2.3.0 also stops it.
+- **Stops:** a merge when a test the pull request changed in the React app has no record from the [worthiness review](/workflow/testing/#the-worthiness-review).
 - **Why:** the review judges whether each test can fail for a real reason and is worth keeping. This gate checks only that the review happened, not its verdict.
-- **Claude:** runs the review, or converts the story file, and tries again.
+- **Claude:** runs the review and tries again.
 - **You:** decide when a verdict needs you, such as deleting a test.
+
+Two things keep GAIA from reading the tests, and also stop the merge. Claude fixes what the message names.
+
+- A story file is in the format used before GAIA 2.3.0.
+- The tools that read the tests cannot run, such as when TypeScript is not installed or is a 7.x release.
 
 #### Tech debt on the branch's own code
 

@@ -63,8 +63,8 @@ These two work only while you have turned on the [autonomy switch](/workflow/aut
 
 | Hook | What it does |
 |---|---|
-| `autonomy-gate` | Answers a question that has exactly one recommended option. [Parks the run](/workflow/autonomy/#when-it-parks) on any other, and on decisions reserved for you. It also turns back edits to [GAIA's own rules](/workflow/autonomy/#gaias-own-rules-stay-put). |
-| `autonomy-sweep` | Restores one of those files when it was changed another way, such as by a shell command, and parks the run. |
+| `autonomy-gate` | Answers a question that has exactly one recommended option. Any other one [waits for you](/workflow/autonomy/#when-it-parks), as does a decision reserved for you. It also turns back edits to [GAIA's own rules](/workflow/autonomy/#gaias-own-rules-stay-put). |
+| `autonomy-sweep` | Restores one of those files when it was changed another way, such as by a shell command. The run then [parks](/workflow/autonomy/#when-it-parks), or goes on without the change if a sub-agent made it. |
 
 ### Scheduling and messages
 

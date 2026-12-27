@@ -104,7 +104,22 @@ Real-server and browser tests live in `apps/web/.playwright/e2e/`. Each parallel
 
 Tests add the records they need through builders. Keep yours in a file you own, such as `apps/web/.playwright/project-fixtures.ts`, because GAIA replaces its own `fixtures.ts` on update.
 
-Only one Playwright run (`pnpm pw` or `pnpm pw-ui`) or Storybook build (`pnpm build-storybook`) goes at a time in each checkout, because each one rebuilds the Storybook the tests use. A second one stops before it builds and says why. Start it again when the first ends.
+#### One run at a time
+
+Only one Playwright run (`pnpm pw` or `pnpm pw-ui`) or Storybook build (`pnpm build-storybook`) goes at a time in each checkout, because they share one built Storybook. A second one stops and says why. Start it again when the first ends.
+
+`pnpm pw` skips the Storybook build when you limit it to tests that don't use Storybook. It then deletes `apps/web/storybook-static`, so build Storybook again before you use that folder.
+
+A run that was killed can leave part of itself running:
+
+- **Its Storybook server.** The next run stops and names the port.
+- **Its Storybook build.** The next run starts anyway, and both write to the same folder.
+
+To clear either one, ask:
+
+```text
+A killed Playwright run left Storybook running in this checkout. Find its server and any storybook build process, and stop only those.
+```
 
 ### Your real backend
 

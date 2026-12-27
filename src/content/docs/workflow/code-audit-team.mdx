@@ -29,6 +29,14 @@ Run the audit on this pull request.
 
 It runs in the background and can take a while, because it waits for CI. A pending `GAIA-Audit progress` status on the pull request shows the current step, the minutes, and the cost so far. Claude reports the verdict when it ends.
 
+#### While it runs
+
+Leave the branch alone until the audit ends:
+
+- **A commit, a reset, or a branch switch** parks the audit, because no review has read what changed.
+- **An edit to a file git tracks** can be lost when the audit undoes one of its fixes.
+- **A new file** can be moved to a `set-aside` folder on your machine. The pull request comment says so. Ask Claude to copy it back before the merge, because the cleanup deletes that folder.
+
 ### What it does
 
 The audit starts once the branch is pushed and its required checks have passed. Then it:
@@ -83,6 +91,7 @@ Each fix stays the size of its finding. It can change the files in your pull req
 - A Critical or Major finding whose fix needs more than that parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - The same defect in a file the pull request did not change is recorded, not fixed.
 - A fix never deletes a test or removes an assertion, unless the finding names that test.
+- A fix the audit had to drop is saved as a patch on your machine. If its finding is still open, the audit's output names the file, so Claude can apply it.
 
 #### When the fixer disagrees
 
@@ -103,6 +112,8 @@ An audit parks when:
 - A Critical or Major finding is still open, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - A finding conflicts with something you asked for.
 - CI is still red after its fix.
+- `main` requires no CI check. A repo admin runs [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) to set them up.
+- [The branch moved](#while-it-runs) during the audit. Look at what differs before you run it again.
 
 #### Security problems `main` already has
 
@@ -184,19 +195,20 @@ On a rerun that reviews only part of the pull request, **Carried** marks a probl
 
 ## The specialist audit
 
-The specialist audit is a deeper pass for riskier changes. After a clean audit in an interactive session, Claude asks once whether to run one, and recommends an answer.
+The specialist audit is a deeper pass for riskier changes. In an interactive session, Claude asks whether to run one, and recommends an answer.
 
-Running it is recommended when:
+### When Claude asks
 
-- The change touches a [path you marked as risky](#tuning-the-offer), or a file that runs or enforces the audit.
-- The review raised a security-related finding.
-- The review left a Critical or Major finding neither fixed nor refuted.
+- **Before the first audit**, when the change touches a [path you marked as risky](#tuning-the-offer), or a file that runs or enforces the audit. If you say yes, you don't pay for a default audit first.
+- **After a clean audit**, when the review raised a security-related finding, or left a Critical or Major finding neither fixed nor refuted. Claude also asks when nothing called for one, and recommends skipping it.
 
-With the [autonomy switch](/workflow/autonomy/) on, a run outside an interactive terminal session starts a recommended specialist audit without asking.
+GAIA keeps your answer for that pull request. A yes covers later runs too. After a no, Claude asks again only when another risky path changes or the review itself calls for one.
+
+With the [autonomy switch](/workflow/autonomy/) on, a run outside an interactive terminal session doesn't ask. It starts a specialist audit when a risky path or the review calls for one.
 
 ### What it adds
 
-Its verdict replaces the first one. On top of the review and fix, it adds:
+When it follows a default audit, its verdict replaces the first one. On top of the review and fix, it adds:
 
 - A challenger that tries to disprove each Critical or Major finding before it is fixed.
 - Up to two reviews of what the fix changed.
@@ -212,7 +224,7 @@ When the changes are small and purely visual, such as copy edits or static class
 
 ### Tuning the offer
 
-The `specialist` list in `.gaia/audit/path-classes.json` holds the file patterns that always prompt a specialist audit. GAIA ships patterns for workflows, `package.json` files, the lockfile, and folders such as `migrations`, `auth`, `middleware`, `permissions`, and `secrets`. Add the paths where a mistake costs you the most:
+The `specialist` list in `.gaia/audit/path-classes.json` holds the file patterns that make Claude ask about a specialist audit. GAIA ships patterns for workflows, `package.json` files, the lockfile, and folders such as `migrations`, `auth`, `middleware`, `permissions`, and `secrets`. Add the paths where a mistake costs you the most:
 
 ```text
 Add <your pattern> to the specialist list in .gaia/audit/path-classes.json so changes there always offer a specialist audit.
@@ -222,7 +234,7 @@ The edit takes effect once it merges.
 
 ### The PR review
 
-The PR review reads the whole pull request once, without seeing the audit's findings. It checks that the change does what its issue asks, that its tests are worth having, and that its description and changelog are true.
+The PR review reads the pull request as a whole, without seeing the audit's findings. It checks that the change does what its issue asks, that its tests are worth having, and that its description and changelog are true.
 
 It runs in two places:
 
@@ -273,11 +285,21 @@ The audit covers your application code, including everything under `apps/` and `
 
 It skips a pull request that changes only:
 
-- Wiki pages, `docs/`, and root Markdown. A wiki page that `CLAUDE.md`, a rule, or a skill points to is still audited, because Claude follows it as instructions.
+- Wiki pages, `docs/`, and root Markdown. A wiki page that `CLAUDE.md`, a rule, or a skill points to is still audited, because Claude may follow it as instructions. See [Wiki wording](#wiki-wording).
 - Other GAIA files in `.claude/` and `.gaia/`.
 - Dependency versions, when the title starts with `chore(deps):` or `chore(deps-dev):`.
 
 A skipped pull request gets the [PR review](#the-pr-review) instead.
+
+### Wiki wording
+
+When an audited pull request changes only the wording of existing wiki pages, the audit checks that the changed sentences are true instead of reviewing code. It parks when one of them is false and could not be fixed. A rerun checks the whole branch's wording again.
+
+A page whose steps Claude carries out still gets the usual audit. GAIA lists its own such pages. Add yours:
+
+```text
+Add <wiki page> to the executedWiki list in .gaia/audit/path-classes.json, because you follow it step by step.
+```
 
 <span id="members"></span>
 <span id="adding-a-member"></span>

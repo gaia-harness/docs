@@ -51,6 +51,7 @@ The pre-merge audit. For what it does for a reader, see [The Audit](/workflow/co
 ```
 gaia audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--progress] [--keep-temp]
 gaia audit gate-paths < <changed paths>
+gaia audit specialist-question --pr <n> [--root <abs worktree>] [--answer yes|no]
 ```
 
 #### `run`
@@ -104,6 +105,16 @@ The default audit offers it when a changed path is one of these:
 - One of the audit's own files
 
 It also offers it when the review raises a security finding, or leaves a Critical or Major neither fixed nor refuted.
+
+#### `specialist-question`
+
+`specialist-question` decides whether Claude asks about the specialist audit, from the changed paths alone. It prints one JSON line whose `question` is one of these:
+
+- **`ask`** means a path calls for it, and no earlier answer covers that path.
+- **`yes` or `no`** is an earlier answer that still holds.
+- **`none`** means no path calls for it.
+
+`--answer` records the answer for the pull request first. It exits 0, or 2 when it cannot say.
 
 #### `gate-paths`
 
@@ -216,7 +227,7 @@ Converts a project's Storybook stories from CSF3 to CSF Next (2.3.0). It runs St
 | Exit | Meaning |
 |---|---|
 | 0 | Converted and verified |
-| 1 | Verification failed |
+| 1 | Verification failed, or a story built by a factory function was left for you to convert. The report names it, and a rerun does not. |
 | 2 | Usage error |
 | 3 | Refused before writing anything |
 

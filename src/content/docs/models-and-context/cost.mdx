@@ -103,7 +103,11 @@ Costs from before the ledger's first entry are not recorded.
 
 Prices come from `.gaia/scripts/token-rates.json`, which ships with GAIA and covers current Claude models. `/update-gaia` brings new versions.
 
-GAIA applies prices each time it shows figures, so a corrected rate changes every past figure the next time you look.
+GAIA applies prices each time it shows figures, so a corrected rate changes past figures the next time you look. The audit's cost and `## Build cost` are the exceptions, because they are priced once, when written.
+
+### Models that charge more for long prompts
+
+Claude Haiku 5.5 costs more per token when a prompt is over 100,000 tokens. GAIA notes which calls were over the limit as it records them, so a price limit applies only to usage recorded after it was set. Long Haiku 5.5 prompts recorded before GAIA 2.4.3 keep their old, lower figure.
 
 ### Set your own prices
 
@@ -121,5 +125,6 @@ Claude writes them to `.gaia/local/telemetry/token-rates.override.json` in the m
 
 - **`input` and `output`** are dollars per million tokens.
 - **`cache_read_multiplier`** is the price of a cache read as a share of the input price. Without it, GAIA uses 0.1.
+- **`prompt_tokens_through`** is the longest prompt, in tokens, that a price covers. Give the model a second price without it for longer prompts.
 
 Each model you list replaces its whole shipped entry, and the rest keep theirs. GAIA ignores an invalid file, says so at each cost readout, and never deletes it.
