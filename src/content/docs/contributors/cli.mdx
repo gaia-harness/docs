@@ -51,6 +51,7 @@ The pre-merge audit. For what it does for a reader, see [The Audit](/workflow/co
 ```
 gaia audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--progress] [--keep-temp]
 gaia audit gate-paths < <changed paths>
+gaia audit specialist-question --pr <n> [--root <abs worktree>] [--answer yes|no]
 ```
 
 #### `run`
@@ -97,13 +98,23 @@ The branch's copy of the audit is code under review. So Claude runs the main che
 
 #### When the specialist audit is offered
 
-The default audit offers it when a changed path is one of these:
+Claude asks about it before an audit when a changed path is one of these:
 
 - A match for the `specialist` or `maintainerSpecialist` list in `.gaia/audit/path-classes.json`
 - An enforcement path (`ENFORCEMENT_PATHS` in `.gaia/scripts/audit-fix-verify-state-lib.sh`)
 - One of the audit's own files
 
-It also offers it when the review raises a security finding, or leaves a Critical or Major neither fixed nor refuted.
+After a clean default audit, Claude recommends it when the review raised a security finding, or left a Critical or Major neither fixed nor refuted.
+
+#### `specialist-question`
+
+`specialist-question` decides whether Claude asks about the specialist audit, from the changed paths alone. It prints one JSON line whose `question` is one of these:
+
+- **`ask`** means a path calls for it and no earlier answer covers that path, or the paths could not be read.
+- **`yes` or `no`** is an earlier answer that still holds.
+- **`none`** means no path calls for it.
+
+With `--answer`, it records that answer for the pull request before it decides. It exits 0 when it prints a result, and 2 when it cannot decide.
 
 #### `gate-paths`
 
@@ -216,7 +227,7 @@ Converts a project's Storybook stories from CSF3 to CSF Next (2.3.0). It runs St
 | Exit | Meaning |
 |---|---|
 | 0 | Converted and verified |
-| 1 | Verification failed |
+| 1 | Verification failed, or a story built by a factory function was left unconverted. Ask Claude to convert it. Only the first run's report names it. |
 | 2 | Usage error |
 | 3 | Refused before writing anything |
 

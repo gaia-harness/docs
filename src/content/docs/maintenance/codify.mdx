@@ -24,8 +24,9 @@ The statusline nudges you with `🔨 /gaia-codify (<reason>)`:
 
 ## What counts as recurring
 
-A kind of finding becomes a candidate once it appears on **3 or more merged pull requests within 90 days**, at any severity, fixed or not. These are left out:
+When the audit can match a finding to a known root cause, it names that cause. A cause becomes a candidate once it appears on **3 or more merged pull requests within 90 days**, at any severity, fixed or not. These are left out:
 
+- Findings with only a broad category, such as `defect`. They share no cause, so the run only counts them.
 - Problems a rule from an earlier run already covers.
 - Findings the audit showed to be wrong.
 - Security findings, which the audit's pull request comment shows only as a count.
@@ -34,19 +35,20 @@ The count comes from the summary comment the audit posts on each pull request. O
 
 ## Finding classes
 
-Each finding carries a finding class, a fixed name for the kind of problem. Findings are counted per class, so the same problem in different files is one pattern.
+A finding class is a fixed name for a root cause. Findings are counted per class, so the same problem in different files is one pattern.
 
 | Class | Where it comes from |
 | --- | --- |
-| `audit/<category>` | The audit, with the category its review gave the finding. `audit/defect` when it gave none. |
-| Your own | [Classes you register](#your-own-finding-classes). |
-| `holistic/unclassified` | A finding that fits no class. |
+| `holistic/<cause>`, `rule/<cause>`, `workflow/<cause>` | GAIA's built-in root causes, such as `holistic/swallowed-error` or `rule/switch-statement`. |
+| Your own | [Classes you register](#your-own-finding-classes). The audit uses them too. |
+| `audit/<category>` | A finding with only a broad category, such as `audit/defect`. |
+| `holistic/unclassified` | An [older finding](#unclassified-findings) whose class GAIA does not know. |
 
-Pull requests reviewed before GAIA 2.4.0 carry older classes, such as `holistic/swallowed-error`, `rule/switch-statement`, or `react-doctor/<rule>`. They still count.
+Pull requests reviewed before GAIA 2.4.0 can also carry a check tool's own id, such as `react-doctor/<rule>`. Those still count.
 
 ### Your own finding classes
 
-Your project may need classes of its own, such as for tech-debt issues about your code or findings from a check tool you added. Ask Claude:
+Your project may need classes of its own, such as for tech-debt issues about your code. Ask Claude:
 
 ```text
 Register <class> as a finding class in .gaia/finding-classes.json.
@@ -55,13 +57,13 @@ Register <class> as a finding class in .gaia/finding-classes.json.
 The file ships empty, and `/update-gaia` never overwrites it. It holds two lists:
 
 - **`classes`** holds new kinds of problem, each named `<prefix>/<slug>` in lowercase words joined by hyphens, such as `api/missing-rate-limit`.
-- **`oracle_prefixes`** holds the prefix of a check tool of yours, such as `ruff`. Any finding id after that prefix is accepted.
+- **`oracle_prefixes`** holds the prefix of a check tool of yours, such as `ruff`. It counts only in pull requests reviewed before GAIA 2.4.0, because the audit no longer records a tool's own id.
 
-Register a class before a finding uses it, or the finding counts as unclassified. Name a real kind of problem, not a place in the code.
+Register a class before a finding uses it, or the finding never becomes a candidate. The audit knows your class only by its name, so name a real kind of problem, not a place in the code.
 
 ### Unclassified findings
 
-Unclassified findings are never candidates, because there is no single problem to guard against. When they recur on 3 or more pull requests, the run shows them as one extra row, which you can quiet like a [decline](#decline-and-defer). If the same problem keeps landing there, register a class for it.
+These come from pull requests reviewed before GAIA 2.4.0, and nothing new joins them. They are never candidates, because there is no single problem to guard against. When they recur on 3 or more pull requests, the run shows them as one extra row, which you can quiet like a [decline](#decline-and-defer).
 
 ## How it judges the form
 

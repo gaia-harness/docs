@@ -98,20 +98,20 @@ Three workflows ship in `.github/workflows/`. None of them runs Claude. The audi
 
 ### Tests
 
-`tests.yml` has three checks you can require. GitHub also lists the two jobs behind the first one.
+`tests.yml` has three checks you can require. GitHub also lists the job behind the first one.
 
 #### Vitest and Playwright
 
 This check runs when a pull request changes anything under `apps/` or `packages/`, or the shared workspace files. It covers:
 
 - Typecheck and unit tests for every workspace package
-- Lint on the web app's changed files, or the whole app when a lint config, tsconfig, `package.json`, or the lockfile changes
+- Lint on the web app's changed files, or the whole app when a change can affect other files, such as a lint or formatter setting, the styles, `package.json`, or the lockfile
 - [Knip](https://knip.dev/) on the web app, for unused files, exports, and dependencies
 - The web app's [Playwright](https://playwright.dev/) tests
 
 It skips a `chore(deps)` pull request that changes only package manifests.
 
-The unit tests run on both ends of the Node range GAIA supports, in two jobs named `App suite (Node pinned)` and `App suite (Node 26)`. The first job also runs everything else in the list. GitHub lists `Vitest and Playwright` only once both end.
+The work runs in a job named `App suite (Node pinned)`, on the Node version in `.node-version`. GitHub lists `Vitest and Playwright` only once that job ends.
 
 Until then, `gh pr checks --required --watch` does not see that check, so a script of yours that waits with it can finish too early. Ask Claude to fix it:
 

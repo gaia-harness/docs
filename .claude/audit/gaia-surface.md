@@ -1,6 +1,6 @@
 # GAIA's actual surface
 
-Verified against gaia `0180ab14e` (the 2.4.2 release), 2026-12-25. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
+Verified against gaia `8fccda0d8` (2.4.3, before its release commit), 2026-12-27. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
 
 Read by the `docs-audit` agent and the `source-survey` skill at start, and by anyone checking whether something ships.
 
@@ -18,7 +18,7 @@ User-only commands set `disable-model-invocation`: `/gaia-init`, `/setup-gaia`, 
 
 **Layer 3: workflow references** at `gaia/.claude/skills/gaia/references/`: `cleanse.md` (+`cleanse/`), `codify.md`, `debt.md` (+`debt/`), `fitness.md`, `forensics.md` (+`forensics/`), `residue.md`, `wiki.md` (+`wiki/`), `setup/`, `cost-record.md`, `isolation.md`, `pr-review.md`, `toolchain.md`, `work-lifecycle.md`, `worthiness-step.md`. Contributor-only blocks inside them are marked `gaia:maintainer-only`. Specs, plans and research live in the gitignored `.notebook/` at the main checkout.
 
-**Layer 4: bundled CLI** at `gaia/.gaia/cli/gaia` (ships): `audit` (run, gate-paths), `scaffold`, `react-perf reduce`, `wiki` (state, commit-classify, state-init, state-bump, page-index, orphans, near-collisions, dead-paths, frontmatter, empty-sections, broken-links, chain), `fitness`, `labels sync`, `migrate-csf4`, `packages sync-settings`, `codify-ledger`, `codify-tally`, `finding-class`, `update`, `update-deps`, `init`, `setup`, `sandbox`, `ping`, `residue-tally`, `residue-cursor`, `residue-record`, `value-sets`. `gaia --help` is authoritative. The release namespace lives only in `.gaia/cli/gaia-maintainer` (contributor-only). CLI source (`.gaia/cli/src/`, `test-fixtures/`, configs) and `.gaia/cli/health/` are contributor-only.
+**Layer 4: bundled CLI** at `gaia/.gaia/cli/gaia` (ships): `audit` (run, gate-paths, specialist-question), `scaffold`, `react-perf reduce`, `wiki` (state, commit-classify, state-init, state-bump, page-index, orphans, near-collisions, dead-paths, frontmatter, empty-sections, broken-links, chain), `fitness`, `labels sync`, `migrate-csf4`, `packages sync-settings`, `codify-ledger`, `codify-tally`, `finding-class`, `update`, `update-deps`, `init`, `setup`, `sandbox`, `ping`, `residue-tally`, `residue-cursor`, `residue-record`, `value-sets`. `gaia --help` is authoritative. The release namespace lives only in `.gaia/cli/gaia-maintainer` (contributor-only). CLI source (`.gaia/cli/src/`, `test-fixtures/`, configs) and `.gaia/cli/health/` are contributor-only.
 
 **Layer 5: supporting machinery**:
 

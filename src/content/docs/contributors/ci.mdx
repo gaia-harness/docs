@@ -72,7 +72,7 @@ Builds and publishes the release bundle when a `v*.*.*` tag is pushed.
 
 1. **Check out** the tag with full history.
 2. **Verify `.gaia/VERSION` matches the tag**, so a stray tag cannot publish.
-3. **Extract the CHANGELOG section** for the release. It fails when the heading is missing.
+3. **Extract the CHANGELOG section** for the release. It fails when the heading is missing. A section too long for a release page becomes a link to `CHANGELOG.md`.
 4. **Verify the manifest** is up to date.
 5. **Verify the committed CLI bundles** match a fresh build from `.gaia/cli/src`.
 6. **Stage the release tree** from `git ls-files`, minus `.gaia/release-exclude`.
@@ -124,26 +124,47 @@ It judges only what the change added, against each file's size at the pull reque
 | Adds a file over 400 lines | Failure (`authoring.harness.new-file`) |
 | Grows a file by a quarter or less, to over 400 lines | Warning (`authoring.harness.max-lines`) |
 | Grows a file by more than a quarter, to over 400 lines | Failure (`authoring.harness.growth`) |
+| Adds or grows a file over 400 lines that has an [exemption comment](#the-exemption-comment) | Warning (`authoring.harness.exempt`) |
 
 Test files follow the same limits. Their findings are named `authoring.harness.tests.*` instead.
 
-A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split the file, unless it is a test. To fix a failure, ask:
+A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split each file over the limit, except a test with no exemption comment.
+
+To fix a failure, ask:
 
 ```text
 Run the fitness check the way the cli-tests.yml workflow does and fix any authoring.harness failure: move the new code to a new file, or split the file first.
 ```
 
+#### The exemption comment
+
+The audit can leave a file over the limit rather than drop a good fix. It splits a TypeScript file when it can. Any other file, or one whose split failed, gets this comment at the top:
+
+```text
+gaia-line-limit: exempt until this file is split
+```
+
+A TypeScript file left over ESLint's `max-lines` limit gets this one instead, or as well:
+
+```text
+/* eslint-disable max-lines -- gaia-line-limit: this file is due a split */
+```
+
+The audit writes these comments. Never add one by hand to get past the limit. Once the file is short enough, a leftover comment is a warning too (`authoring.harness.stale-exemption`).
+
 #### Passes locally, fails in CI
 
-The [verification runner](/contributors/#what-runs-while-you-work) checks the same limit before the push. Three cases still reach CI:
+The [verification runner](/contributors/#what-runs-while-you-work) checks the same limit before the push. Two cases still reach CI:
 
-- **Growth in two parts.** After an audit fix, the runner measures a shell script or workflow from the commit the audit started on. The branch and the fix can each stay under the limit but go over it together. TypeScript has no such gap.
 - **Missing tools.** The runner skips the check, with a warning, without `node` or the built `.gaia/cli/gaia`.
 - **A new suppression.** The runner reads the branch's `.claude/gaia-fitness.json`. CI reads the base branch's, so a pull request cannot suppress its own breach.
 
 ## harness-split-issues.yml
 
-Runs on every push to `main`, and by hand. For each existing harness file, tests aside, that the push grew to over the [400-line limit](#the-400-line-limit), it files one `tech-debt` issue to split the file, or updates the open issue's line count.
+Runs on every push to `main`, and by hand. It files one `tech-debt` issue to split each of these files, or updates the open issue's line count:
+
+- An existing harness file, tests aside, that the push grew to over the [400-line limit](#the-400-line-limit)
+- Any file, tests included, that the push added, grew, or newly exempted under an [exemption comment](#the-exemption-comment)
 
 ## shipped-surface-leak-check.yml
 

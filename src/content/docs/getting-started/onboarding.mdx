@@ -25,7 +25,7 @@ Everything GAIA installs is on from your first session. Each part steps in the f
 
 - **Draft and title.** The pull request opens as a draft ([why](/reference/gates/#draft-pull-requests)) with a title in commit-message format, since a squash merge uses it as the commit message ([why](/reference/gates/#pull-request-title)).
 - **The audit.** GAIA [audits](/workflow/code-audit-team/) the change against what you asked for, fixes what it finds, runs the checks, and waits for CI. Then it clears the pull request or stops with a one-line reason ([why](/reference/gates/#merge-without-the-audit)).
-- **The specialist audit.** After a clean audit, GAIA asks once whether to run a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit), and recommends it for riskier changes.
+- **The specialist audit.** When the change touches riskier files, Claude asks up front whether to run a deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit) instead. Otherwise it asks once the audit has cleared the pull request.
 - **GAIA-Audit.** GAIA posts this status check when the audit clears. After a repo admin runs [`/setup-gaia`](/getting-started/setup-gaia/), GitHub requires it to merge ([why](/reference/gates/#gaia-audit-required-check)).
 - **Merge.** GAIA merges when you ask, and shows what the pull request [cost](/models-and-context/cost/).
 
