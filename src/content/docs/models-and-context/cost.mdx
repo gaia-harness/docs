@@ -107,7 +107,7 @@ GAIA applies prices each time it shows figures, so a corrected rate changes past
 
 ### Models that charge more for long prompts
 
-Claude Haiku 5.5 costs more per token when a prompt is over 100,000 tokens. GAIA notes which calls were over the limit as it records them, so a price limit applies only to usage recorded after it was set. Long Haiku 5.5 prompts recorded before GAIA 2.4.3 keep their old, lower figure.
+Claude Haiku 5.5 costs more per token when a prompt is over 100,000 tokens. Long prompts recorded before GAIA 2.4.3 keep their old, lower figure.
 
 ### Set your own prices
 
@@ -125,6 +125,6 @@ Claude writes them to `.gaia/local/telemetry/token-rates.override.json` in the m
 
 - **`input` and `output`** are dollars per million tokens.
 - **`cache_read_multiplier`** is the price of a cache read as a share of the input price. Without it, GAIA uses 0.1.
-- **`prompt_tokens_through`** is the longest prompt, in tokens, that a price covers. Give the model a second price without it for longer prompts.
+- **`prompt_tokens_through`** is the longest prompt, in tokens, that a price covers. For a model that charges more above a limit, tell Claude the limit and both prices. The limit applies only to usage recorded after you set it.
 
 Each model you list replaces its whole shipped entry, and the rest keep theirs. GAIA ignores an invalid file, says so at each cost readout, and never deletes it.

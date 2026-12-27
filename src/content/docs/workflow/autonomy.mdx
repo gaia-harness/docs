@@ -61,9 +61,9 @@ GAIA parks the run instead of guessing when:
 - A pull request is ready to merge and `may_merge` is `false`.
 - The work would change [GAIA's own rules](#gaias-own-rules-stay-put).
 
-To park, Claude saves its place, pushes the branch, and comments on the pull request, if there is one, with what is waiting and how to resume. On `main`, it only saves its place. The comment writes your home folder as `~`, so it does not show your local paths.
+To park, Claude saves its place, pushes the branch, and comments on the pull request, if there is one, with what is waiting and how to resume. On `main`, it only saves its place.
 
-Only your main session parks. A sub-agent that needs you stops and reports back, and the main session then parks or finishes the job without that step.
+When a sub-agent, a helper Claude starts for part of the job, needs you, your main session parks or finishes the job without that step. It always parks if the sub-agent changed one of GAIA's own rules in the checkout your main session works in.
 
 ### Pick up a parked run
 
@@ -131,7 +131,7 @@ Each run takes the first of these that exists:
 
 - A job another Claude session is working on.
 - A pull request this session gave up on, such as one waiting for a review. New activity on it puts it back.
-- A tech-debt issue that is security-sensitive, unless the repository is confirmed private. `/gaia-debt` [does not fix those](/workflow/debt/#issues-it-wont-fix), and you see only how many were left out.
+- A security-sensitive tech-debt issue, unless GAIA can confirm that the repository is private. `/gaia-debt` [does not fix those](/workflow/debt/#issues-it-wont-fix), and you see only how many were left out.
 - A tech-debt issue `/gaia-debt` gave back because it no longer matches the code. It returns when the issue or the file it cites changes, and `/gaia-debt <n>` still takes it.
 
 An unattended run also skips these, and leaves them for an interactive one:

@@ -128,7 +128,9 @@ It judges only what the change added, against each file's size at the pull reque
 
 Test files follow the same limits. Their findings are named `authoring.harness.tests.*` instead.
 
-A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split the file, unless it is a test with no exemption comment. To fix a failure, ask:
+A warning does not block the merge. Once the change is on `main`, [harness-split-issues.yml](#harness-split-issuesyml) files an issue to split each file over the limit, except a test with no exemption comment.
+
+To fix a failure, ask:
 
 ```text
 Run the fitness check the way the cli-tests.yml workflow does and fix any authoring.harness failure: move the new code to a new file, or split the file first.
@@ -140,6 +142,12 @@ The audit can leave a file over the limit rather than drop a good fix. It splits
 
 ```text
 gaia-line-limit: exempt until this file is split
+```
+
+A TypeScript file left over ESLint's `max-lines` limit gets this one instead, or as well:
+
+```text
+/* eslint-disable max-lines -- gaia-line-limit: this file is due a split */
 ```
 
 The audit writes these comments. Never add one by hand to get past the limit. Once the file is short enough, a leftover comment is a warning too (`authoring.harness.stale-exemption`).

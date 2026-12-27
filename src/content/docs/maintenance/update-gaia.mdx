@@ -85,7 +85,7 @@ Files the merge replaces or deletes are backed up in the update worktree, under 
 
 The two versions are merged line by line. Then Claude reads both changes side by side, because two edits on different lines can still duplicate or contradict each other.
 
-Separate changes that merged cleanly are written with no question, apart from the approval [the Claude settings file](#the-claude-settings-file) needs. Anything else becomes one question, with the recommended answer first:
+Separate changes that merged cleanly are written with no question, though Claude Code may ask you to approve [the Claude settings file](#the-claude-settings-file). Anything else becomes one question, with the recommended answer first:
 
 - **Combine** puts both changes in one version, shown to you first.
 - **Keep mine**
@@ -104,7 +104,7 @@ When your change covers something GAIA's misses, Claude suggests opening an issu
 | `shared` | Files you are expected to customize, such as `CLAUDE.md`, `.claude/settings.json`, `package.json`, the theme, and the CI workflows | Yours |
 | `wiki-owned` | Wiki pages GAIA ships | Yours, and sections you added are kept |
 
-- **A new file at a path you already use.** If yours differs, you are asked, and **Keep mine** is recommended. An update that starts from 2.4.0 still backs up and replaces yours when GAIA's file is `owned`.
+When a release adds a file at a path you already use and yours differs, you are asked, and **Keep mine** is recommended. An update that starts from 2.4.0 still backs up and replaces yours when GAIA's file is `owned`.
 
 ### The Claude settings file
 
@@ -115,6 +115,8 @@ If you refuse, your file stays as it is, and the update asks what to do with the
 - **Take GAIA's** (recommended) asks for the approval again, then writes the change. Your own edits stay.
 - **Keep mine** drops this change for good.
 - **Decide later** offers it again at the next update.
+
+If you refuse while the update is writing an answer you already gave, it does not ask again. It treats that answer as **Decide later** and says the file was not updated.
 
 ### `package.json` and `pnpm-workspace.yaml`
 
@@ -204,7 +206,7 @@ GAIA 2.3.0 moved Storybook stories to the CSF Next format. An update from an ear
 
 - **Each converted story test needs a new [worthiness review](/workflow/testing/#the-worthiness-review)** before the update merges. Claude runs it.
 - **Open branches that touch stories** need the conversion too. Update the branch, then ask Claude to convert its stories and redo their worthiness review.
-- **A story built by a factory function** is left as it was when it cannot be converted safely. Claude names each one and converts it by hand before the update goes on.
+- **A story built by a factory function**, a helper that returns the story, cannot always be converted automatically. Claude names each one left over and rewrites it before the update goes on.
 - **Stories in Storybook's oldest format** (`storiesOf` or `Template.bind`) stop the conversion. Convert them with Storybook's `csf-2-to-3` first.
 
 ## Test an unreleased build
