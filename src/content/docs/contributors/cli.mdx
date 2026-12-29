@@ -94,6 +94,8 @@ The last line printed is `audit <verdict> head <sha>`.
 - A bundle other than the main checkout's own
 - Required checks it cannot read with `gh`. Their results don't matter, except when accepted findings would end the run. Then every required check must already have passed.
 
+A private repository on GitHub Free cannot have required checks. The run goes ahead there and waits for [GAIA's own CI checks](/getting-started/setup-gaia/#private-repositories-on-github-free) instead.
+
 #### Why a branch cannot change its own audit
 
 The branch's copy of the audit is code under review. So Claude runs the main checkout's bundle, and the merge hook accepts a clean record only from that bundle. The audit's prompts, checklists, scripts, and agent definitions are copied from the merge base.

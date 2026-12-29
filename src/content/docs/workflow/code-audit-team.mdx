@@ -53,7 +53,9 @@ The audit starts as soon as the branch is pushed. Then it:
 
 #### Failing CI
 
-The audit waits for your required checks before its first fix, so one round covers everything.
+The audit waits for your required checks before its first fix, so one round covers everything. That includes any workflow a GitHub [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) requires.
+
+A private repository on GitHub Free cannot have required checks, so the audit waits for [GAIA's own CI checks](/getting-started/setup-gaia/#private-repositories-on-github-free) there.
 
 - **A failed GitHub Actions check** is rerun first, in case it was flaky. One that never finishes is restarted once.
 - **A failure your change caused** is fixed with the review's findings.
@@ -139,7 +141,7 @@ An audit parks when:
 - A finding conflicts with something you asked for.
 - The [Quality Gate](#quality-gate) or CI still fails after its fix, or CI fails for a reason [your change did not cause](#failing-ci).
 - Something [its own fix broke](#its-own-fixes) is still broken after one repair.
-- `main` has no required checks. Have a repo admin run [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) to set them up.
+- `main` has no required checks, on a GitHub plan that offers them. Have a repo admin run [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) to set them up.
 - The pull request conflicts with `main`. Ask Claude to merge `main` in and run the audit again.
 - [The branch moved](#while-it-runs) during the audit. Ask Claude what changed before you run it again.
 
@@ -400,7 +402,7 @@ Every reason is in the [gate reference](/reference/gates/).
 The audit posts its result as the `GAIA-Audit` status, which covers the merge button on github.com once it is a required check. A parked audit posts a failure, and a pull request the audit skips gets the status when Claude merges it.
 
 <Aside type="note">
-A pull request that never goes through Claude, such as one from [Dependabot](https://docs.github.com/en/code-security/dependabot), never gets the status and waits forever. Ask Claude to merge it.
+A pull request that never goes through Claude, such as one from [Dependabot](https://docs.github.com/en/code-security/dependabot), never gets the status. Where `GAIA-Audit` is required, it waits forever. Ask Claude to merge it.
 </Aside>
 
 ### Fork pull requests
@@ -415,7 +417,7 @@ GAIA runs review, lint, and tests on your machine first, and keeps CI as the bac
 - **It judges against what you asked for.** The record of your prompts and answers is on your machine.
 - **Fixing stays simple.** One command reviews, fixes, checks, and pushes. On CI, that takes extra machinery and another review.
 
-The [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship) still runs on every pull request, and the audit waits for your required checks.
+The [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship) still runs on every pull request, and the audit [waits for your required checks](#failing-ci).
 
 ## What GAIA adds to the built-in review
 

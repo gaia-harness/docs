@@ -77,7 +77,7 @@ If you are a repo admin, setup applies GAIA's recommended repo settings:
 | Auto-merge | GitHub merges a pull request once its checks pass. |
 | Security fixes | GAIA's [`/update-deps`](/maintenance/update-deps/#why-not-dependabot-pull-requests) fixes vulnerable packages. [Dependabot](https://docs.github.com/en/code-security/dependabot) alerts stay on, but its fix pull requests are turned off. |
 
-On a repo setup just created, it applies them all without asking. On an existing repo, it asks before turning on branch deletion and auto-merge.
+On a repo setup just created, it applies them without asking, though [GitHub Free offers fewer for a private repository](#private-repositories-on-github-free). On an existing repo, it asks before turning on branch deletion and auto-merge.
 
 If you are not an admin, setup skips these, tells you what an admin needs to do, and finishes the rest.
 
@@ -91,6 +91,14 @@ These apply even when someone merges on github.com, though repo admins can still
 | `Vitest and Playwright` | The app's tests |
 | `Shellcheck and bats` | Shell script checks and tests |
 | `Value sets` | [Duplicate value sets](/reference/gates/#duplicate-value-sets) |
+
+##### Private repositories on GitHub Free
+
+GitHub Free has no branch protection or required checks for private repositories ([compare plans](https://github.com/pricing#compare-features)), so setup cannot turn them on.
+
+- **GAIA still checks Claude's merges.** On a pull request into `main`, [the audit](/workflow/code-audit-team/#the-audit) waits for the CI checks in the table above, and Claude cannot merge until the audit is clean.
+- **A pull request [the audit skips](/workflow/code-audit-team/#what-the-audit-covers)** needs a [PR review](/workflow/code-audit-team/#the-pr-review) instead, which does not wait for CI.
+- **Nothing holds the merge button on github.com.** It can land a pull request with failing CI or no audit. Ask Claude to merge instead.
 
 ##### When a release adds a check
 

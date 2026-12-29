@@ -1,7 +1,7 @@
 {
   "version": 1,
   "captured_at": "2026-12-29",
-  "gaia_commit": "ab81d15d38a4df1cec28d12ed98a2e8324ff8928",
+  "gaia_commit": "4ebb96621a1fc2a5814f81613f378e299c80ebdd",
   "items": [
     {
       "kind": "agent",
@@ -2127,7 +2127,7 @@
           191
         ]
       ],
-      "content_hash": "c1d3d784bb8dc7bd777e58aa688d333456bc6e926f8667f181115613fafbecc0",
+      "content_hash": "4c0d60cc5542c5aa61b2386512109867613724d4f6dfbae3358311a85c44f5d1",
       "excluded_from_docs": false
     },
     {
@@ -2276,15 +2276,15 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          49,
-          51
+          55,
+          57
         ],
         [
-          118,
-          120
+          124,
+          126
         ]
       ],
-      "content_hash": "80360a014a900265592110e43010f41713357f29951e8beb494603ba67e43048",
+      "content_hash": "20aaa723f72137fc0df183bbd374099bde0c2a9253d35b5a419ca249343d6d01",
       "excluded_from_docs": false
     },
     {
@@ -3069,7 +3069,7 @@
       "name": "react-code",
       "description": "GAIA's conventions for React components, hooks, pages, routes, forms, state and data loading. Use before planning, writing or reviewing any code under `app/`, services, utils and middleware included, and when a manual memo or \"use no memo\" seems needed.",
       "audience": "adopter",
-      "content_hash": "f5cee9c2c8dd30b932918e4de8612433961b8515f0c162d7d5ea193c015767d5",
+      "content_hash": "9687677550311d668bbc34ebc5f7989735852bdf7f68e87b3200c923f37cd937",
       "excluded_from_docs": false
     },
     {
@@ -3578,8 +3578,14 @@
       "path": "wiki/concepts/Data Loading.md",
       "name": "wiki/concepts/Data Loading.md",
       "description": "Data Loading",
-      "audience": "adopter",
-      "content_hash": "1aeca5c1ce1ae7bd16ca3463288ccd0258acc20bed089184d46405e4e7102be3",
+      "audience": "mixed",
+      "marker_blocks": [
+        [
+          68,
+          70
+        ]
+      ],
+      "content_hash": "6ac5361c87f8f83c1d0f1edcd60280516938ddab006479dfe30496b0e1e7bb43",
       "excluded_from_docs": false
     },
     {
@@ -3896,7 +3902,7 @@
           172
         ]
       ],
-      "content_hash": "b452d0fab7cf47601300eb928f25a736e4b65351465704983cd1a01811d17649",
+      "content_hash": "2226e6b033ebcb993286a6cca639f8118709b97026ba3ad521ae4ca8841b0942",
       "excluded_from_docs": false
     },
     {
@@ -4393,7 +4399,7 @@
       "name": "wiki/decisions/React Compiler.md",
       "description": "Decision: React Compiler",
       "audience": "adopter",
-      "content_hash": "50fa64873735f5ffd900f0bdc3d7066762c201826e38ee8261f0eb4bbe8c00f7",
+      "content_hash": "78843a0eb85a42bf8ee50828e9bc64e6fd068ed6ba8f0f24cede95ab776f91dc",
       "excluded_from_docs": false
     },
     {
@@ -4942,7 +4948,7 @@
       "name": "wiki/meta/lint-report.md",
       "description": "Lint Report: 2026-12-29",
       "audience": "contributor",
-      "content_hash": "3c58f7684a45877abea54b1aac4c48102062620ee5e18b5cb0376dee873c8dc0",
+      "content_hash": "6697188e6730495a96fc4c4882aeea23dbef9bf1393cc2e586da7f81adcda353",
       "excluded_from_docs": false
     },
     {
