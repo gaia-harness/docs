@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "captured_at": "2026-12-27",
-  "gaia_commit": "8fccda0d8c4f6880eea18fef4e2803ee59fcefbe",
+  "captured_at": "2026-12-29",
+  "gaia_commit": "ab81d15d38a4df1cec28d12ed98a2e8324ff8928",
   "items": [
     {
       "kind": "agent",
       "path": ".claude/agents/audit-refuter.md",
       "name": "audit-refuter",
-      "description": "Dispatched only by the audit driver (`gaia audit run`): a read-only adversarial check that tries to refute one Critical or Major finding with concrete counter-evidence, or decides a disputed finding from the recorded requirements. Never invoked directly.",
+      "description": "Dispatched only by the audit driver (`gaia audit run`): a read-only adversarial check that tries to refute one Critical or Major finding with concrete counter-evidence, or decides from the recorded requirements whether a finding has to be repaired. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "fcca8675cce6c9c89c4a45bc136e843acea4b9a4e2b6a200d0b44c3d975ac72a",
+      "content_hash": "a0322b0ebd1081716b806505f49b267d5a729f09b6e7a517afe7febfd33a1649",
       "excluded_from_docs": false
     },
     {
@@ -27,7 +27,7 @@
       "name": "pr-reviewer",
       "description": "Dispatched by the PR Merge Workflow''s PR review step and by `gaia audit run`: one read-only, unanchored review of the whole pull request against its spec, written as a JSON array to the output file the dispatch names. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "35003da7384921de294ecb66d41cffe42d952fa910acb4923eefcced01e329ad",
+      "content_hash": "8d60ad689987469394d6890c2488608fdcbef206cc1d59f11665c3ee5e30dce7",
       "excluded_from_docs": false
     },
     {
@@ -36,16 +36,16 @@
       "name": "security-test-writer",
       "description": "Dispatched only by the audit driver''s fix step (`gaia audit run`): writes the tests of security and permission behaviors (access, forgery, secrets) from the stated rule, never from the code, and reports each test to the report file the dispatch names. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "e71e8797a5dd654fb6e95fbfb19c86fea459ed123bcec75a9f647c8f57e95d4a",
+      "content_hash": "18650559207442c89f80b1929e19bca8c9d7c69801f5d8c087a239d773ef4ade",
       "excluded_from_docs": false
     },
     {
       "kind": "agent",
       "path": ".claude/agents/worthiness-evaluator.md",
       "name": "worthiness-evaluator",
-      "description": "Dispatched by the shared worthiness step: a keep/fix/delete verdict per changed test, written to the verdict file the dispatch names; proposes only, edits no test or source file. Never invoked directly.",
+      "description": "Dispatched by `gaia audit run` and by the worthiness step: a keep/fix/delete verdict per changed test, written to the verdict file the dispatch names; proposes only, edits no test or source file. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "fd8bf43a5fbbe24eb1bc1c65a1f82e0929575ea0dd2afaecae43483c891b1a9e",
+      "content_hash": "95297662bf3818130496755c9110f6f11d0f393834bfb2ae61684307cbaac728",
       "excluded_from_docs": false
     },
     {
@@ -54,16 +54,16 @@
       "name": "path-classes.json",
       "description": null,
       "audience": "adopter",
-      "content_hash": "3fbb792c558b3af209021304772378c7d2fc65940de18284211772ad7c541702",
+      "content_hash": "1391248b24076e71f10275e3f015fa7fb4e3b6c101a4c85136923bfb9f7b5f0b",
       "excluded_from_docs": false
     },
     {
       "kind": "cli-subcommand",
       "path": ".gaia/cli/src/audit/index.ts",
       "name": "gaia audit",
-      "description": "audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--progress] [--keep-temp]",
+      "description": "audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--wording] [--progress] [--keep-temp]",
       "audience": "adopter",
-      "content_hash": "72deda3f0ed11eee4f6a51052e565a8cb3e56703c43161ab5ed4986cc7809160",
+      "content_hash": "f230fa4e0ea482de5837fce9fc67887cc8631ee081041ad19b60e3acfc164cc7",
       "excluded_from_docs": false
     },
     {
@@ -117,7 +117,7 @@
       "name": "gaia codify-tally",
       "description": "Tallies recurring Code Audit Team findings across the rolling 90-day merged-PR window and prints the candidate list as JSON. A class is a candidate when it recurs across >= 3 distinct PRs at any severity, no promoted rule covers it, and no decline suppresses it (a committed decline or a legacy machine-local one). A classless (unclassified) finding recurring the same way surfaces separately as the \\`unclassified\\` field instead of a candidate.",
       "audience": "adopter",
-      "content_hash": "ec35a8c500bcd022c59238f81dca4c4277f280dc33ab5d1d0fec9873ee7ae67d",
+      "content_hash": "e89e402b8af1c9f389cfa15968b09170b28e86a1d0e9ad128775fcc59a4b77ec",
       "excluded_from_docs": false
     },
     {
@@ -856,7 +856,7 @@
       "name": "testing-react",
       "description": "React Testing Reference (Storybook stories + Vitest projects + MSW)",
       "audience": "adopter",
-      "content_hash": "1b27ac682d93698f4d1b06cca2905fc1b0c14c2a9e1b7040a419876bc0219cbd",
+      "content_hash": "c55fc7f5f88acc15f806f44a34323ba841c2cbe059d5c09f20d958ff2218e61e",
       "excluded_from_docs": false
     },
     {
@@ -902,7 +902,7 @@
           65
         ]
       ],
-      "content_hash": "c665eb3d463b54ba16f21de5b603f8fc2cc210f5684d42bdd37a3196e9a33c40",
+      "content_hash": "952ffbde9199d4a122e88e596a854c668ac4c9093b7bc8acc66a6e32bbe25043",
       "excluded_from_docs": false
     },
     {
@@ -926,7 +926,7 @@
       "name": "audit-loop-grant.sh",
       "description": "UserPromptSubmit hook: record a human's `audit-accept <pr> <n>: <reason>`,",
       "audience": "adopter",
-      "content_hash": "b26f00cc2f4233de08eab9a570419fcc6a9a3bcb57671ed40811bd196cb584b6",
+      "content_hash": "4b4ae36dfbc7bc5c48f5219b8a20b9faf2790abc4239f465646e9ca70a1f7f72",
       "excluded_from_docs": false
     },
     {
@@ -1346,7 +1346,7 @@
       "name": "worthiness-presence-check.sh",
       "description": "PreToolUse Bash hook: DENY `gh pr merge` when a test in scope the PR changed",
       "audience": "adopter",
-      "content_hash": "00b64c7e978959651a03b803e9d10c96afbc46777d7fb9fdbac3deb944aee0f0",
+      "content_hash": "a5842f897cb5812b7e16164f1d4a6d3b41ac3645c7638a7071b025cca12820e5",
       "excluded_from_docs": false
     },
     {
@@ -1430,7 +1430,7 @@
           21
         ]
       ],
-      "content_hash": "a4c56e8e3d89584fbc1a136f15a83a04e18fd6e49d7932bc569893de864691ba",
+      "content_hash": "5fc9d78661b5c7680f96cff9487cc1574f54431e7c33beba5bc3ea9e319b6360",
       "excluded_from_docs": false
     },
     {
@@ -1439,7 +1439,7 @@
       "name": "audit-park-accept.sh",
       "description": "Records a typed `audit-accept <pr> <n>: <reason>` for audit-loop-grant.sh,",
       "audience": "adopter",
-      "content_hash": "eb69422d43baad5ecbe89acb3652fc63fde00def199c0069bc3365ddc21a7459",
+      "content_hash": "73dbdb9ae7d72e33297ba65d9b9facaa3835c18f9cad70f3985c4af7918d4944",
       "excluded_from_docs": false
     },
     {
@@ -2007,9 +2007,9 @@
       "kind": "instruction",
       "path": "apps/web/.claude/instructions/remove-i18n.md",
       "name": "remove-i18n",
-      "description": "Deterministic runbook that strips the entire i18next stack from a GAIA-derived project, packages, source wiring, tooling config, skill and rule text, manifest entries, and wiki pages.",
+      "description": "Runbook that strips the entire i18next stack from a GAIA-derived project, packages, source wiring, tooling config, skill and rule text, manifest entries, and wiki pages.",
       "audience": "adopter",
-      "content_hash": "f84da9d78d407a00baf533c3d60a3548930274e4f4d525f225cfa106c6753523",
+      "content_hash": "ec27aef90a9a5987b57bea91f718020b7549ad7656fc77750b10db277a2e6baa",
       "excluded_from_docs": false
     },
     {
@@ -2127,7 +2127,7 @@
           191
         ]
       ],
-      "content_hash": "427e36bc1ee69a05f4c7d6a532a393be32cf84c8575bdc22090316a67006ce6f",
+      "content_hash": "c1d3d784bb8dc7bd777e58aa688d333456bc6e926f8667f181115613fafbecc0",
       "excluded_from_docs": false
     },
     {
@@ -2155,7 +2155,7 @@
           176
         ]
       ],
-      "content_hash": "2ec3730fd56cc5e6ae70f1dbaa125790ade8ccaa9b0bb831e46d4ac296b19d98",
+      "content_hash": "2a5df3764ee0c76e218ea8faeeacee0dc8e2d373bf7da5a7fec1b8600bc1eef4",
       "excluded_from_docs": false
     },
     {
@@ -2256,7 +2256,7 @@
       "name": "forensics/taxonomy",
       "description": "The forensics classifier uses a closed set of eight classes. Every report carries exactly one class; the classifier never invents or extends this set at runtime.",
       "audience": "adopter",
-      "content_hash": "6daa5550af691fad91a75355440dde0c59b772c3193b79f112d6e88256a6995f",
+      "content_hash": "2b723ce79b8758f57f4e4bd6d8442b873483738484f3b237c4df15d5bcb21a90",
       "excluded_from_docs": false
     },
     {
@@ -2484,7 +2484,7 @@
       "name": "wiki/sync",
       "description": "Decide for every commit since the last sync whether the wiki needs a change, and make it. Commit nothing, and run no branch, push or `gh pr` command.",
       "audience": "adopter",
-      "content_hash": "ec711ef98d968fd73f3f4b9ce41657e4646d021f13b3206bc892043113e48555",
+      "content_hash": "f46a03a486842c6ed87db643373f5569359f16ee4b09212121005c89c6e1c41e",
       "excluded_from_docs": false
     },
     {
@@ -2493,22 +2493,16 @@
       "name": "work-lifecycle",
       "description": "How committed work goes from its first edit to a cleaned-up checkout. A session outside any GAIA skill follows all of it. A skill that sends you here takes the parts it names, and its own text wins where the two differ.",
       "audience": "adopter",
-      "content_hash": "4bb334aae2258475d42bb0d91f8c856b5a0ee064b53bd477ba6bd27b3f943623",
+      "content_hash": "cf412afd8f844de2ba94ddf80e8e8e302842887f868b57b0f8da9b014dc62b8f",
       "excluded_from_docs": false
     },
     {
       "kind": "reference",
       "path": ".claude/skills/gaia/references/worthiness-step.md",
       "name": "worthiness-step",
-      "description": "Contents: Defer or park; The step (route, evaluate, fix, judge again, delete, file, report); The late pass.",
-      "audience": "mixed",
-      "marker_blocks": [
-        [
-          7,
-          9
-        ]
-      ],
-      "content_hash": "e6e69a0ec31281c637b573a1e00ad6a1040ae1339e809ea40406f5b1cc28e030",
+      "description": "For a merge that `.claude/hooks/worthiness-presence-check.sh` refused: a test the branch changed has no verdict at its current content. `gaia audit run` judges the changed tests itself, so run this only after that refusal, on the main thread. It records verdicts and changes no test: a repair would move the head of a clean audit and cost another one.",
+      "audience": "adopter",
+      "content_hash": "3ff40e0e5942d7124eaef9f84c48ef463f154627dc228733a75c5880dabd3729",
       "excluded_from_docs": false
     },
     {
@@ -2566,7 +2560,7 @@
           30
         ]
       ],
-      "content_hash": "e806ccee59d2253bd95c2c22e30a59366986aafe799cdff34bcf430cb9ef8a24",
+      "content_hash": "88d26932b4f42ef2d72c0f562713061f3ae6b63418df82783abc35e61b58ab0f",
       "excluded_from_docs": false
     },
     {
@@ -2693,7 +2687,7 @@
       "name": "frontend:storybook",
       "description": "Storybook Conventions",
       "audience": "adopter",
-      "content_hash": "9044204fdfa8559b9b2f7ada1486956c781cdcd3ae30e51dc0358cca17cf0d45",
+      "content_hash": "6563e6d4a3d1d1e781cc9267f433db9c479b392a3dccd82b7abcd84726dd57b2",
       "excluded_from_docs": false
     },
     {
@@ -2847,7 +2841,7 @@
       "name": "user-questions",
       "description": "User Questions",
       "audience": "adopter",
-      "content_hash": "b38c4270ffbee7cccc80a4e2dc7f977df3aa08899ba67c2164b83e281c6d8ca6",
+      "content_hash": "f39e8d19d0ef66e5d1d232bf70a784da900a0a7c24a2982137dced236a695c4c",
       "excluded_from_docs": false
     },
     {
@@ -2858,11 +2852,11 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          19,
-          21
+          20,
+          22
         ]
       ],
-      "content_hash": "a2fd546703b90e7441bfc467e788da038cde5e47d6452e0922cf289aa4e7c936",
+      "content_hash": "2490fd7320f7e4211feeef158e41368704ddd929fb382334eab26fa1d2b35d3d",
       "excluded_from_docs": false
     },
     {
@@ -3075,7 +3069,7 @@
       "name": "react-code",
       "description": "GAIA's conventions for React components, hooks, pages, routes, forms, state and data loading. Use before planning, writing or reviewing any code under `app/`, services, utils and middleware included, and when a manual memo or \"use no memo\" seems needed.",
       "audience": "adopter",
-      "content_hash": "344b40ddcde2150e2b16887d4eabe9c52209bd18620b84050e878f6d4245b53c",
+      "content_hash": "f5cee9c2c8dd30b932918e4de8612433961b8515f0c162d7d5ea193c015767d5",
       "excluded_from_docs": false
     },
     {
@@ -3416,7 +3410,7 @@
       "name": "apps/web/.claude/skills/react-code/references/query-patterns.md",
       "description": "TanStack Query Patterns",
       "audience": "adopter",
-      "content_hash": "0d23af1f9aceb24deb6abe288fbec59b0eb445feedaa38378fa2ced4909a6613",
+      "content_hash": "120439710f3205ae2649ab585a8fc80c2fd632414cc032b4fcb3ff568cb6ff0e",
       "excluded_from_docs": false
     },
     {
@@ -3453,7 +3447,7 @@
       "name": "wiki/concepts/Accessibility.md",
       "description": "Accessibility",
       "audience": "adopter",
-      "content_hash": "fc568eef49f923e0cc9b0accb5c18ec56a0a5e7e7752289ac6d5d4423488ce13",
+      "content_hash": "fd8f422458bf17d554132233828413dd389fcefcba4085fa45851ead7eb5aba7",
       "excluded_from_docs": false
     },
     {
@@ -3468,7 +3462,7 @@
           33
         ]
       ],
-      "content_hash": "83ca245033411b1f4f417c09f52faa9332a44de1b341b36f3c05099df7080447",
+      "content_hash": "e37011862e1d249ed144ddba691fb2a7ebd19f905b0350f2b32a115a0f527c47",
       "excluded_from_docs": false
     },
     {
@@ -3479,19 +3473,19 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          28,
-          32
+          24,
+          26
         ],
         [
-          44,
-          71
+          38,
+          65
         ],
         [
-          116,
-          118
+          131,
+          133
         ]
       ],
-      "content_hash": "7b68bf0c62a335e872a668dd4f6c1622dc2bb60f490605a2d545eb43b9fed45a",
+      "content_hash": "d99ea6b878b8c6cc630b8b79f7a4adf43fe4ef7ae4b817b64911a15cbb64729b",
       "excluded_from_docs": false
     },
     {
@@ -3543,7 +3537,7 @@
       "name": "wiki/concepts/Claude Integration Conventions.md",
       "description": "Claude Integration Conventions",
       "audience": "adopter",
-      "content_hash": "f0bf66879a7971e639b80f2bc43c4ab33eb2bca33a2a0ed2451b14d960cc5c1e",
+      "content_hash": "adfd78c38f5906790ee85cfaabcf7568815cbde97aa99e2a880f125940e29b81",
       "excluded_from_docs": false
     },
     {
@@ -3585,7 +3579,7 @@
       "name": "wiki/concepts/Data Loading.md",
       "description": "Data Loading",
       "audience": "adopter",
-      "content_hash": "81919551eed29d6f0c21e5175344e5fc54ac843a4068ecbdef9b0cc34d74d81c",
+      "content_hash": "1aeca5c1ce1ae7bd16ca3463288ccd0258acc20bed089184d46405e4e7102be3",
       "excluded_from_docs": false
     },
     {
@@ -3651,7 +3645,7 @@
       "name": "wiki/concepts/GAIA Next.md",
       "description": "GAIA Next",
       "audience": "adopter",
-      "content_hash": "5b4fb87783b036793ce21c10279d315c3e1baaed76e77c054951a59153b7fe9b",
+      "content_hash": "ed4e47d0cd027441573306914b7a4de0b94f9d8d265194d574300f424f0af7ca",
       "excluded_from_docs": false
     },
     {
@@ -3759,7 +3753,7 @@
           104
         ]
       ],
-      "content_hash": "db0d6459c2b2580b8c2a8c3b7259f3113db325483b5cabc17bb75b00727dde9b",
+      "content_hash": "d7c57bea49c137f8a22c794fb4fc05dc4b5cd20b3785e4c9e159533f625891c4",
       "excluded_from_docs": false
     },
     {
@@ -3770,11 +3764,11 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          50,
-          52
+          51,
+          53
         ]
       ],
-      "content_hash": "5154dfb4117904d0aed336d243c1a18327c6f258f09a696d0db9581cc58bc170",
+      "content_hash": "879773b3a179c9836b5dd7e0b2d64bff2f67016b5b3e06a9b259d94c47755017",
       "excluded_from_docs": false
     },
     {
@@ -3813,7 +3807,7 @@
           56
         ]
       ],
-      "content_hash": "0b043ab3f43361b08fbb1317162a741c49bf9ff01d85c3d73ec32de8b3b721df",
+      "content_hash": "e6e59ff00cc705bbfd6038feed4ae63e1953571f19534fff74d24cac49ed45bb",
       "excluded_from_docs": false
     },
     {
@@ -3882,27 +3876,27 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          53,
-          55
+          54,
+          56
         ],
         [
-          56,
-          58
+          57,
+          59
         ],
         [
           61,
           64
         ],
         [
-          127,
-          139
+          137,
+          149
         ],
         [
-          149,
-          162
+          159,
+          172
         ]
       ],
-      "content_hash": "0d1ac5078ac38acf8c950b7200a1daac6d53f14bfc87ef565e2ba49a58a85677",
+      "content_hash": "b452d0fab7cf47601300eb928f25a736e4b65351465704983cd1a01811d17649",
       "excluded_from_docs": false
     },
     {
@@ -3911,7 +3905,7 @@
       "name": "wiki/concepts/Package Descriptor.md",
       "description": "Package Descriptor",
       "audience": "adopter",
-      "content_hash": "824863a8f31e874fa596a5c055d7987b69ba9b35c03012bac510d79bc070a5ff",
+      "content_hash": "e0c85b5729d8c1a719b53d76941671a78017d005306e07204bfc2e56113323c5",
       "excluded_from_docs": false
     },
     {
@@ -3929,7 +3923,7 @@
       "name": "wiki/concepts/Policy-Memory Loop.md",
       "description": "Policy-Memory Loop",
       "audience": "adopter",
-      "content_hash": "11c536c528a0d9900e1bb9d1bfca7671b63ec812bd0e71bc72ae4926eca742aa",
+      "content_hash": "bfe2727daef00019f8255b38f63560eb59c91f3b43e981f4fd06a81a7ec1d94c",
       "excluded_from_docs": false
     },
     {
@@ -3940,15 +3934,15 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          28,
-          31
+          36,
+          39
         ],
         [
-          36,
-          42
+          44,
+          50
         ]
       ],
-      "content_hash": "33c5be991f23603be4be32fc90e3065e7b730ecfae873790bc73def751eb8c40",
+      "content_hash": "4275046d23472e85a3626eacd5d5941cef3c41d3ff1e4e2f736ea56cb17ad2cb",
       "excluded_from_docs": false
     },
     {
@@ -4032,7 +4026,7 @@
       "name": "wiki/concepts/Token Cost Readout.md",
       "description": "Token Cost Readout",
       "audience": "adopter",
-      "content_hash": "428c6bf97540e5e1bfa88880a4adc2ab8167f7df617a92313e6ebf6af5cd4b00",
+      "content_hash": "83525543d08ce343751b309f133c67c8e725b05b9d7816509f9313cc4ce9fb3f",
       "excluded_from_docs": false
     },
     {
@@ -4069,7 +4063,7 @@
       "name": "wiki/concepts/Usage Ledger.md",
       "description": "Usage Ledger",
       "audience": "adopter",
-      "content_hash": "af4981b8d00b6581defd7cfaeacbfa542387a666a1f9fd0c5bbac7e65aefb469",
+      "content_hash": "a2de7c57da296ce4fdb73dacd92fb73abdcaa6b2c6d90d3a25f156d49343dbba",
       "excluded_from_docs": false
     },
     {
@@ -4112,7 +4106,7 @@
           84
         ]
       ],
-      "content_hash": "3f952202e96e1a74c084d4ad74cd7f2a797226de50bf3deff57ac860c0109abd",
+      "content_hash": "26a5f771709f5fc6f2b55f68ff0ba0c282330f314f9286b8a30d5d18a09b139a",
       "excluded_from_docs": false
     },
     {
@@ -4160,7 +4154,7 @@
           55
         ]
       ],
-      "content_hash": "677c1c9694407ed4602ef45093d5ef338c3a567c8bd7531aa2a41c15c3a11e00",
+      "content_hash": "7dca3e286332c2214a5e2f512734de6adde27c5cf5ff7ee5cdd9c7a62687c599",
       "excluded_from_docs": false
     },
     {
@@ -4226,7 +4220,7 @@
       "name": "wiki/decisions/Dark Mode Modernization.md",
       "description": "Decision: Modernize Dark Mode (Cookie + Optimistic UI)",
       "audience": "adopter",
-      "content_hash": "c83b3eac5001fac97d2bb63d4d770db1389f18638040129b73f78dd896bf1810",
+      "content_hash": "0f5b4dedede948552a5c6f09193e85c8cea2311c65e70918dee1f8d23851d3c1",
       "excluded_from_docs": false
     },
     {
@@ -4290,7 +4284,7 @@
       "name": "wiki/decisions/Forensics Triage Workflow.md",
       "description": "Decision: Forensics Triage Workflow",
       "audience": "contributor",
-      "content_hash": "9e16de4b22fe69e9e90b2e83e8317bb451fa102b2c7bc64541311c2700218f02",
+      "content_hash": "aef0d17ca30ae755936033bce1d38abcd9e9071862d852ebc02d0c0cb9c570f4",
       "excluded_from_docs": false
     },
     {
@@ -4382,15 +4376,15 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          38,
-          40
+          36,
+          38
         ],
         [
-          69,
-          77
+          66,
+          74
         ]
       ],
-      "content_hash": "39317f5f48ea5fefa46472ba19e562a79a6336eb22be41027d088b3bbea98a70",
+      "content_hash": "2da7b2ebf1eba85004348be7686784650e08a181ba0fc944f91d92790296e4c7",
       "excluded_from_docs": false
     },
     {
@@ -4417,7 +4411,7 @@
       "name": "wiki/decisions/Shared Codify Declines.md",
       "description": "Shared Codify Declines",
       "audience": "adopter",
-      "content_hash": "3c0928587feec309824b8d90a8b76ae20089065f1ddf59390d4b33bf91b4aca4",
+      "content_hash": "f8164862920662f0beca061808af0470c5a55cd7d13b1e769e8b5112fa72a46d",
       "excluded_from_docs": false
     },
     {
@@ -4462,7 +4456,7 @@
       "name": "wiki/decisions/Thin Routes.md",
       "description": "Decision: Thin Routes, Fat Pages",
       "audience": "adopter",
-      "content_hash": "d33d1e50cadfb9af4d850eedb2433b52a89263860b6b1164d1a37c761bdd1590",
+      "content_hash": "c4225606760e9fec4a2912f3ce5ea60031cfbe0a80696f495d4eb6205ca948c5",
       "excluded_from_docs": false
     },
     {
@@ -4548,16 +4542,7 @@
           34
         ]
       ],
-      "content_hash": "8769b938782e51e349a50e73ae3e0d84ec7b218fd71fffb92a9ccc4c5a164b78",
-      "excluded_from_docs": false
-    },
-    {
-      "kind": "wiki-page",
-      "path": "wiki/decisions/Worthiness And Wiki Before The Audit.md",
-      "name": "wiki/decisions/Worthiness And Wiki Before The Audit.md",
-      "description": "Worthiness And Wiki Before The Audit",
-      "audience": "adopter",
-      "content_hash": "13fe30a320adbc7404ae08fb72dcd5ab7297cf0bb781ef6e55038607c095b45c",
+      "content_hash": "f34df2d6f50b72869ecc1181136ab5b0184942cd038afd65b6f4ad24e2c08906",
       "excluded_from_docs": false
     },
     {
@@ -4566,7 +4551,7 @@
       "name": "wiki/decisions/Worthiness Audit.md",
       "description": "Worthiness Audit",
       "audience": "adopter",
-      "content_hash": "b7c897c2c0f15cc696f6509832222fcd7621a3214c24a313f3c77cf271a8c777",
+      "content_hash": "b0d5c17aa846d3542fd2f137566a5743d8ef6c155b0741e66c524a55ab64358c",
       "excluded_from_docs": false
     },
     {
@@ -4575,7 +4560,7 @@
       "name": "wiki/decisions/Worthiness Presence Gate.md",
       "description": "Worthiness Presence Gate",
       "audience": "adopter",
-      "content_hash": "04490851210031084e47df7e49c5f16f4dd873eb355ee25b14c125e53abcefad",
+      "content_hash": "eb5243e98920cdab92c714a389a6fe59810e1e24d0121104d10a18708c35165f",
       "excluded_from_docs": false
     },
     {
@@ -4614,7 +4599,7 @@
           96
         ]
       ],
-      "content_hash": "98f19af0ca45d96782c3391d28ed9dab97a3da542cae8c3cb012c58daa3ca654",
+      "content_hash": "d04c2d8d3bb8f1594bbbca7865b69fc5bb147e7bfd0f83406dd8249bafbfc400",
       "excluded_from_docs": false
     },
     {
@@ -4809,7 +4794,7 @@
       "name": "wiki/dependencies/pnpm-audit.md",
       "description": "pnpm-audit",
       "audience": "adopter",
-      "content_hash": "9e3e4566d4e79bc4225a6746e3249ce480bbf21947011cfe0350d4d0af73afc5",
+      "content_hash": "f3380ee57ae5073973aa4e944fdb0f6ef794552e0f3a0940aad2f02bf6efc40e",
       "excluded_from_docs": false
     },
     {
@@ -4890,7 +4875,7 @@
       "name": "wiki/flows/Form Submit Flow.md",
       "description": "Form Submit Flow",
       "audience": "adopter",
-      "content_hash": "2432f3dc16530afbbe1a6b2ded05525ea8a1c7b7cc526468a278d3d68185676e",
+      "content_hash": "8c92758cb28646237fb6a6a8f7e23aae5f5c6c6a014e6c418745af6da898f11d",
       "excluded_from_docs": false
     },
     {
@@ -4899,7 +4884,7 @@
       "name": "wiki/flows/Language Flow.md",
       "description": "Language Flow",
       "audience": "adopter",
-      "content_hash": "15471cac865f7b11082b0dccc624fdb309961c3c8971131ea7b92413309dc2f9",
+      "content_hash": "afd7fe3d0f56be8d2c631c7e7f812e81bb58bb03a3e35ed414571db23f3b1337",
       "excluded_from_docs": false
     },
     {
@@ -4908,7 +4893,7 @@
       "name": "wiki/flows/Theme Flow.md",
       "description": "Theme Flow (Dark Mode)",
       "audience": "adopter",
-      "content_hash": "15387989dd7316cd30a0ffee1934b0473f4c0b932672ac3680eba257e664429a",
+      "content_hash": "273e121ca58752212f7d7f8b660c4cd6fd3e29cf0847b024c8addea6527cfc0a",
       "excluded_from_docs": false
     },
     {
@@ -4931,33 +4916,33 @@
           118
         ],
         [
-          131,
-          134
+          130,
+          133
         ],
         [
-          177,
-          182
+          176,
+          181
         ]
       ],
-      "content_hash": "d4ed6a0b93a047a306b4bed2a2feee3d635d749a804ec2fa47ce339221b537b7",
+      "content_hash": "d8730aaf371c07380f3b2b9c3b23084bdc3a4ec40de1a3e4f8c30c6a17c645fc",
       "excluded_from_docs": false
     },
     {
       "kind": "wiki-page",
       "path": "wiki/meta/consolidate-report.md",
       "name": "wiki/meta/consolidate-report.md",
-      "description": "Consolidate Report, 2026-12-27",
+      "description": "Consolidate Report, 2026-12-29",
       "audience": "contributor",
-      "content_hash": "abae8188727d38fc1d26959a13f249eb2326925583f1a0bea6ec6eb6d32c977f",
+      "content_hash": "0742425984345e4e7357b6cb9c36cf4fe74bf9a9959b80ab95c97c7333dbf5b2",
       "excluded_from_docs": false
     },
     {
       "kind": "wiki-page",
       "path": "wiki/meta/lint-report.md",
       "name": "wiki/meta/lint-report.md",
-      "description": "Lint Report: 2026-12-27",
+      "description": "Lint Report: 2026-12-29",
       "audience": "contributor",
-      "content_hash": "92c4d6afa747f13f4abb5f75b230fa2a65bedb91dae0aa979f2aaa5e2d4105a8",
+      "content_hash": "3c58f7684a45877abea54b1aac4c48102062620ee5e18b5cb0376dee873c8dc0",
       "excluded_from_docs": false
     },
     {
@@ -4966,7 +4951,7 @@
       "name": "wiki/modules/CLI Scaffolding.md",
       "description": "CLI Scaffolding",
       "audience": "adopter",
-      "content_hash": "675f03f4933a916a52b1fd1e3c1cb3f3b81c2f66c9f0fb14ecf638a03e96aee6",
+      "content_hash": "0100e92cdbbf433f9f460314f36c4da198dda28d2fed986e5675311e4e63e59a",
       "excluded_from_docs": false
     },
     {
@@ -4981,7 +4966,7 @@
           67
         ]
       ],
-      "content_hash": "48dd012d2cb280839217bc8937fe022495a0caa184fd3d4348a080808bd542d0",
+      "content_hash": "b945ff29f88b2cd242aa8ecbceeea2538a863ff7f340ffbf408318fc9a6767af",
       "excluded_from_docs": false
     },
     {
@@ -5026,7 +5011,7 @@
       "name": "wiki/modules/MSW Handlers.md",
       "description": "MSW (Mock Service Worker)",
       "audience": "adopter",
-      "content_hash": "d1c234268f858ce805d12a1f8f3a3eacaa51a886d595e9d18c46ff41687e117a",
+      "content_hash": "bb15bd3ea967370ef9fc6ea5d596e7b188b851fc2ebdefae7c2c8ccb130282c7",
       "excluded_from_docs": false
     },
     {
@@ -5035,7 +5020,7 @@
       "name": "wiki/modules/Middleware.md",
       "description": "Middleware",
       "audience": "adopter",
-      "content_hash": "ceeb791f329d14d208a875caa2e88c46bcb91068617adb231626df5d300347f3",
+      "content_hash": "b50552ca5595db565c9916a2073cad883ad7f297ead06985eac90968c98ddfcf",
       "excluded_from_docs": false
     },
     {
@@ -5053,7 +5038,7 @@
       "name": "wiki/modules/Routing.md",
       "description": "Routing",
       "audience": "adopter",
-      "content_hash": "066cc00b94356a08b91c36fd0cdc4a9681e146157c56f52c70fd94a43a7fc1ee",
+      "content_hash": "06021081b1495e57217c5f0a268d760bf992cc2a5426a4400d7b2822b5dd9e0a",
       "excluded_from_docs": false
     },
     {
@@ -5080,7 +5065,7 @@
       "name": "wiki/modules/State.md",
       "description": "State",
       "audience": "adopter",
-      "content_hash": "cb1b631f13169df856dae617b6493d8678fcb34e2920398c75d2e19eba6f271b",
+      "content_hash": "1308f3cfcbca390a7a2a914a0e2b85ff8e5debace7bacbaa5e0d88844816e10f",
       "excluded_from_docs": false
     },
     {
@@ -5089,7 +5074,7 @@
       "name": "wiki/modules/Storybook Stories.md",
       "description": "Storybook Stories",
       "audience": "adopter",
-      "content_hash": "de34596cc17240de580c62727bba42ebf0910f8b80bb50f016f9f42dd70786ae",
+      "content_hash": "5de27c48758119ac0710022aa9ee4ee557fbe2007d59123e06e7b29e1c87f630",
       "excluded_from_docs": false
     },
     {
@@ -5098,7 +5083,7 @@
       "name": "wiki/modules/Styles.md",
       "description": "Styles",
       "audience": "adopter",
-      "content_hash": "07650ec4ecf786aece513a50e95ab1561e78808f38abcf9610de3b8b3c7759b3",
+      "content_hash": "0121f3dcd42ca7f7d28b75ee3a58f4167d55844dbcab600a3e7b76557c2cea44",
       "excluded_from_docs": false
     },
     {
@@ -5116,7 +5101,7 @@
       "name": "wiki/modules/Utils.md",
       "description": "Utils",
       "audience": "adopter",
-      "content_hash": "2bbc616cb747b25b81f261ab8400adbc28ec96ed73790988e8a7702100b1194f",
+      "content_hash": "521ccee9f7806b84815ca42a393b092ebe7ee1b81f27e1c2f1033dcbc9157ea7",
       "excluded_from_docs": false
     },
     {
@@ -5134,7 +5119,7 @@
       "name": "wiki/overview.md",
       "description": "GAIA",
       "audience": "adopter",
-      "content_hash": "480e48ac345d871db9069d66195d971196ccaaeae7f04bcf9817fef58e7037df",
+      "content_hash": "2c66e01f9add1ef3e0ddb2cbffc976016159a4c409cc78f4411fa81ec0839ab7",
       "excluded_from_docs": false
     },
     {
@@ -5179,7 +5164,7 @@
       "name": "cli-tests.yml",
       "description": "GAIA: CLI Tests",
       "audience": "contributor",
-      "content_hash": "1a4be1c7886718df3c0faa5704a5dfb288aca7bf430f58698dda6c3067de16fa",
+      "content_hash": "3a9e30bd5d5ddc5323873e5149e9ebb0c6d48dcb200f76d39373a93bed028c2c",
       "excluded_from_docs": false
     },
     {

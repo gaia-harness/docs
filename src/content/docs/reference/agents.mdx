@@ -14,7 +14,7 @@ Each sub-agent starts with a fresh context, so a reviewer judges the work withou
 | [`audit-refuter`](#audit-refuter) | Sonnet | The audit | No |
 | [`security-test-writer`](#security-test-writer) | Sonnet | The audit's fix step | Security tests only |
 | [`pr-reviewer`](#pr-reviewer) | Opus | The specialist audit, and the PR review of a pull request that skips the audit | No |
-| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | The audit | No |
+| [`worthiness-evaluator`](#worthiness-evaluator) | Opus | The audit, and Claude when the merge check finds a test nobody judged | No |
 | [`fitness-judge`](#fitness-judge) | Sonnet | `/gaia-fitness` | No |
 
 ## The audit
@@ -30,7 +30,7 @@ Tries to disprove one Critical or Major finding, so you don't spend time on a fa
 - **Reports a conflict** when every repair would break one of your stated requirements.
 - **Lets it stand.**
 
-It also decides, using only your recorded requirements, whether a finding the fixer declined has to be fixed, and whether a Minor really breaks something you asked for.
+It also decides, using only your recorded requirements, whether a finding [the audit's fixer disputed](/workflow/code-audit-team/#when-the-fixer-disagrees) has to be fixed, and whether a Minor really breaks something you asked for.
 
 ### security-test-writer
 
@@ -52,7 +52,7 @@ It does not see the audit's findings, so they cannot steer it.
 
 ### worthiness-evaluator
 
-Judges every test the work changed, always in a fresh context, since the session that wrote the tests would share their blind spots. The audit starts it beside its code review and [acts on its verdicts](/workflow/testing/#the-worthiness-step). It starts it again near the end for tests its fixes changed.
+Judges every test the work changed, always in a fresh context, since the session that wrote the tests would share their blind spots. The audit starts it beside its code review and [acts on its verdicts](/workflow/testing/#the-worthiness-step). Near the end, the audit starts it again for tests that the audit's fixes changed.
 
 Each test gets one verdict, `keep`, `fix`, or `delete`. A `fix` names the defect. A `delete` gives the reason, such as the test that already covers the same thing. See [the worthiness review](/workflow/testing/#the-worthiness-review) for how it judges, and the [worthiness verdict gate](/reference/gates/#worthiness-verdict) for the check at merge.
 

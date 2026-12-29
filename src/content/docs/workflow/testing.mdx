@@ -6,7 +6,7 @@ description: What GAIA has Claude test once the code exists, where each kind of 
 GAIA's rule is to test what matters, after the code exists.
 
 - **When you need it.** Claude wrote a test you did not expect, or left one out, and you want to know [why](#what-gets-a-test).
-- **What you do.** You don't need to ask for tests. Say how the feature should behave, because that is what gets tested. GAIA [never deletes a test](#the-worthiness-step) without your yes.
+- **What you do.** You don't need to ask for tests. Say how the feature should behave, because that is what gets tested. GAIA's [test review](#the-worthiness-step) can recommend deleting a test, but leaves that to you.
 - **What Claude does for you.** Claude writes each test [where it belongs](#where-tests-go). During the [audit](/workflow/code-audit-team/), a separate reviewer [judges every test](#the-worthiness-review) the change touched in the React app. GAIA checks before the merge that every one was judged.
 
 ## What gets a test
@@ -178,12 +178,12 @@ When a component handles keys or moves focus itself, such as a menu or a dialog,
 The audit runs this review beside its code review, then acts on each verdict:
 
 - **Keep.** Nothing more happens. The test is not reviewed again until it changes.
-- **Fix.** The audit tightens a test the pull request wrote, in the same round as its other fixes. It records any other as a [residual](/maintenance/residue/#what-a-residual-is).
+- **Fix.** The audit tightens a test the pull request wrote, in the same round as its other fixes. If the pull request only edited an older test, the audit records the verdict as a [residual](/maintenance/residue/#what-a-residual-is) for you to decide on later.
 - **Delete.** The audit records the verdict as a residual and leaves the test in place.
 
 A test that a fix changed is judged again at the end, and that verdict is only recorded.
 
-To remove a test marked for deletion, ask Claude, or decide later in [`/gaia-residue`](/maintenance/residue/).
+To remove a test marked for deletion, ask Claude. [`/gaia-residue`](/maintenance/residue/) also brings it up later, and can turn it into a tech debt issue.
 
 #### Before the merge
 

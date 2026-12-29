@@ -62,7 +62,9 @@ Claude also follows these rules, some of which keep one user's data from reachin
 
 ### Failed requests
 
-When a data request fails because the connection dropped or the server broke, the template keeps the page and anything typed, and shows a message. Claude handles the cases the template cannot see:
+When a save or a reload fails because the connection dropped or the server broke, the app GAIA ships keeps the page and anything typed, and shows a message. A new page that cannot load shows an error page.
+
+Claude follows these rules for what that handling cannot see:
 
 - Show "saved", close a dialog, or clear a form only when the server says it worked.
 - Never request again in a loop while the server is failing.

@@ -78,13 +78,15 @@ A `Note:` line under the figures explains the gap. It also tells you when usage 
 
 ## The Cost table
 
-GAIA writes a `## Cost` table into the pull request body. It has a row for the build, one for each audit run, and a total. Each row shows the cost, the active time, and the time on the clock.
+When an audit ends, GAIA writes a `## Cost` table into the pull request body. It has a row for the build, one for each audit run, and a total. A pull request [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) has no table.
 
-The total stays at `-` until an audit ends clean. A figure GAIA does not know says why, and the total names any row it leaves out:
+Each row shows the cost, the [active time, and the elapsed time](#what-you-see). An audit's active time is its whole run, including the wait for CI.
+
+The total stays at `-` until an audit ends clean, and it names any row it leaves out. When GAIA does not know a figure, the table says why:
 
 | You see | Why |
 |---|---|
-| `no price` | It used a model GAIA has no price for. |
+| `no price` | The work used a model GAIA has no price for. |
 | `not recorded` | The spend was never recorded. |
 | `unavailable` | The ledger could not be read. |
 | `not known` | The time could not be worked out. |
@@ -97,7 +99,7 @@ When Claude asks about an audit or a merge, it shows how many audits the pull re
 What have the audits on this pull request cost, and what would another one cost?
 ```
 
-The count covers audits run on this machine. The estimate comes from your repository's own past audits, and appears after five full runs of the same kind.
+The count covers audits run on this machine. The estimate comes from your repository's own past audits. The default audit and the [specialist audit](/workflow/code-audit-team/#the-specialist-audit) each get one, after five runs of that kind that covered a whole pull request.
 
 ## What an idea cost
 
@@ -123,7 +125,7 @@ Costs from before the ledger's first entry are not recorded.
 
 Prices come from `.gaia/scripts/token-rates.json`, which ships with GAIA and covers current Claude models. `/update-gaia` brings new versions.
 
-GAIA applies prices each time it shows figures, so a corrected rate changes past figures the next time you look. Each audit's cost and the build's row in the [`## Cost` table](#the-cost-table) are the exceptions, because they are priced once, when written.
+GAIA applies prices each time it shows figures, so a corrected rate changes past figures the next time you look. Each audit's cost is the exception, because it is priced once, when the audit runs. The [`## Cost` table](#the-cost-table) changes only when another audit rewrites it.
 
 ### Models that charge more for long prompts
 

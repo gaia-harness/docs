@@ -57,20 +57,20 @@ gaia audit runs --pr <n> [--root <abs worktree>]
 
 #### `run`
 
-`run` reviews the pull request while CI runs, fixes what the review and CI found in one round, runs the gates, and reviews its own fixes. It then publishes one verdict in three places:
+`run` reviews the pull request while CI runs, fixes in one round what the review and CI found, runs the gates, and reviews its own fixes. It then publishes one verdict in three places:
 
 - A record the merge hook reads
 - A [review on the pull request](/workflow/code-audit-team/#the-audits-review), whose body is the summary
 - The `GAIA-Audit` status
 
-It fixes Critical and Major findings, Minors and weak tests on the pull request's own lines within a fixed bound, and any Minor that breaks a stated requirement. Any other Minor is recorded.
+It fixes Critical and Major findings, Minors and weak tests on the pull request's own lines when the fix stays [within its limits](/workflow/code-audit-team/#how-far-a-fix-can-go), and any Minor that breaks a stated requirement. Any other Minor is recorded.
 
 | Flag | What it does |
 |---|---|
 | `--root` | Names the checkout that holds the pull request's branch. |
 | `--specialist` | Runs the [specialist audit](#when-the-specialist-audit-is-offered), which adds challengers, a judge, and a whole-pull-request review. |
 | `--loop` | Runs every specialist stage and settles every Minor on the pull request's own lines. Used only for evaluation, never yet as a merge gate. |
-| `--wording` | Also checks the wording the audit's own fixes wrote. Use it only when you want that check. |
+| `--wording` | Also checks the wording the audit's own fixes wrote. Off by default. |
 | `--progress` | Prints each stage to stderr. |
 | `--keep-temp` | Keeps the run's temp folder for debugging. |
 
