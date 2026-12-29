@@ -270,7 +270,7 @@ The review's record stays in the checkout that ran it, so merging from another c
 - **Also stops:** a merge when GAIA cannot read the tests. A story file may use the format from before GAIA 2.3.0 or a shape GAIA does not support, or TypeScript may be missing or a 7.x release.
 - **Why:** the review judges whether each test can fail for a real reason and is worth keeping. This gate checks only that the review happened, not its verdict.
 - **Claude:** runs the review, or fixes what kept GAIA from reading the tests, and tries again.
-- **You:** decide when a verdict needs you, such as deleting a test.
+- **You:** nothing for this merge. Claude tells you about a test the review would fix or delete, and deleting one is your decision.
 
 #### Tech debt on the branch's own code
 

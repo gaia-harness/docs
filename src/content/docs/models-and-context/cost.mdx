@@ -56,8 +56,8 @@ Some idle time still counts, such as your machine sleeping mid-turn, a long-runn
 | Where | What it shows |
 |---|---|
 | Every merge Claude runs | The pull request's Cost line |
-| The [audit](/workflow/code-audit-team/)'s pull request comment | The audit's total cost and time |
-| `## Build cost` in the pull request body | What the work on the branch cost, without the audit |
+| The [audit](/workflow/code-audit-team/)'s summary on the pull request | That run's cost and time |
+| [`## Cost`](#the-cost-table) in the pull request body | The build, each audit run, and the total |
 | The end of a maintenance command | The run's Cost line |
 | When you [ask what a piece of work cost](#what-an-idea-cost) | A box with a row per workflow, **Execute** (branches and pull requests), **Other work**, and **Total** |
 
@@ -73,11 +73,31 @@ GAIA never makes a figure up. It marks what it does not know:
 | `(6m39s+ active)` | Some spend has no activity data, so the active time is a minimum. |
 | No active time | None of the spend has activity data. |
 | `cost unavailable` | The price table cannot be read. |
-| `Not yet recorded` under `## Build cost` | The ledger shows no spend for the pull request, and it may be incomplete. |
 
 A `Note:` line under the figures explains the gap. It also tells you when usage was still being saved, with the command that shows the final numbers, or when a recovered run counts only one session. On a merge's Cost line, these notes start with `!` instead.
 
-`## Build cost` has no notes. A figure there that is known to be low starts with `At least`.
+## The Cost table
+
+GAIA writes a `## Cost` table into the pull request body. It has a row for the build, one for each audit run, and a total. Each row shows the cost, the active time, and the time on the clock.
+
+The total stays at `-` until an audit ends clean. A figure GAIA does not know says why, and the total names any row it leaves out:
+
+| You see | Why |
+|---|---|
+| `no price` | It used a model GAIA has no price for. |
+| `not recorded` | The spend was never recorded. |
+| `unavailable` | The ledger could not be read. |
+| `not known` | The time could not be worked out. |
+
+## What a pull request's audits cost
+
+When Claude asks about an audit or a merge, it shows how many audits the pull request has had, what they cost, how long they took, and an estimate for the next one. To see this at any time, ask:
+
+```text
+What have the audits on this pull request cost, and what would another one cost?
+```
+
+The count covers audits run on this machine. The estimate comes from your repository's own past audits, and appears after five full runs of the same kind.
 
 ## What an idea cost
 
@@ -103,7 +123,7 @@ Costs from before the ledger's first entry are not recorded.
 
 Prices come from `.gaia/scripts/token-rates.json`, which ships with GAIA and covers current Claude models. `/update-gaia` brings new versions.
 
-GAIA applies prices each time it shows figures, so a corrected rate changes past figures the next time you look. The audit's cost and `## Build cost` are the exceptions, because they are priced once, when written.
+GAIA applies prices each time it shows figures, so a corrected rate changes past figures the next time you look. Each audit's cost and the build's row in the [`## Cost` table](#the-cost-table) are the exceptions, because they are priced once, when written.
 
 ### Models that charge more for long prompts
 

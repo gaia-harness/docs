@@ -27,7 +27,9 @@ To run the audit yourself:
 Run the audit on this pull request.
 ```
 
-It runs in the background and can take a while, because it waits for CI. A pending `GAIA-Audit progress` status on the pull request shows the current step, the minutes, and the cost so far. Claude reports the verdict when it ends.
+It runs in the background and can take a while, because it waits for CI. A pending `GAIA-Audit progress` status on the pull request shows the current step, the model at work, the minutes, and the cost so far. Claude reports the verdict when it ends.
+
+Before an audit, Claude shows [what the next one is likely to cost](/models-and-context/cost/#what-a-pull-requests-audits-cost).
 
 #### While it runs
 
@@ -35,19 +37,39 @@ Leave the branch alone until the audit ends:
 
 - **A commit, a reset, or a branch switch** parks the audit, because no review has read what changed.
 - **An edit to a file git tracks** can park the audit, end up in one of its fix commits, or be lost when the audit undoes a fix.
-- **A new file** can be moved to a `set-aside` folder on your machine. The pull request comment says so. Ask Claude to copy it back before the merge, because GAIA deletes that folder when it cleans up afterward.
+- **A new file** can be moved to a `set-aside` folder on your machine. The audit's summary says so. Ask Claude to copy it back before the merge, because GAIA deletes that folder when it cleans up afterward.
 
 ### What it does
 
-The audit starts once the branch is pushed and its required checks have passed. Then it:
+The audit starts as soon as the branch is pushed. Then it:
 
 1. Works out [what you asked for](#what-it-checks-against).
-2. [Reviews](#the-code-review) the whole change.
-3. [Fixes](#what-happens-to-findings) what it can, then commits and pushes the fixes.
-4. Runs the [Quality Gate](#quality-gate) on the finished change.
-5. Runs the [worthiness step](/workflow/testing/#the-worthiness-step) on the tests.
-6. Waits for CI. A failure the audit caused gets one fix, and a GitHub Actions check that never finishes is restarted once.
+2. [Reviews](#the-code-review) the whole change and [judges its tests](/workflow/testing/#the-worthiness-review) while CI runs.
+3. Posts [what it found](#what-lands-in-the-pull-request) on the pull request.
+4. [Fixes](#what-happens-to-findings) what the review and [CI](#failing-ci) found in one round.
+5. Runs the [Quality Gate](#quality-gate) on the finished change.
+6. [Reviews its own fixes](#its-own-fixes) and waits for CI on them.
 7. Publishes [one verdict](#the-verdict).
+
+#### Failing CI
+
+The audit waits for your required checks before its first fix, so one round covers everything.
+
+- **A failed GitHub Actions check** is rerun first, in case it was flaky. One that never finishes is restarted once.
+- **A failure your change caused** is fixed with the review's findings.
+- **A failure your change did not cause** is reported, not fixed. Either `main` fails the same check, or the CI service broke. The audit parks and names the check.
+
+#### Its own fixes
+
+When a fix changes code, a separate session reviews it without seeing what the fixer said. This adds a few minutes. An audit that fixes nothing, or only comments and docs, skips it.
+
+If a fix broke something, the audit repairs it once and reviews the repair. If it is still broken, the audit parks and names it.
+
+The audit checks the wording of its fixes only when you ask:
+
+```text
+Run the audit on this pull request, and check the wording of its fixes too.
+```
 
 ### What it checks against
 
@@ -68,7 +90,7 @@ Two optional sections in the pull request description give you more control:
 
 The review is one read-only Claude Code `/code-review` session at its `high` level. GAIA adds your requirements, plus lists of known defects for shell scripts, hooks, settings, and GitHub workflows.
 
-Each finding is Critical, Major, or Minor, and may be marked security-related. Wording that could only be clearer is not a finding.
+Each finding is Critical, Major, or Minor, and may be marked security-related. Below those is the **Note**, a problem that is real but rare and harmless, where the worst outcome is trying again. Wording that could only be clearer is not a finding.
 
 Your application code gets the full security review. Hooks, scripts, and settings under `.claude/`, `.gaia/`, and `.githooks/` are reviewed for Claude's mistakes, not for an attacker, unless they read outside content such as a fork pull request.
 
@@ -78,18 +100,22 @@ Your application code gets the full security review. Hooks, scripts, and setting
 |---|---|
 | Critical or Major | Fixes it. One still open after the fix parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has). |
 | Minor, on a line the pull request wrote | Fixes it. |
+| Minor that breaks something you asked for | Fixes it, whoever wrote the line. |
+| Weak test the pull request wrote | [Tightens it](/workflow/testing/#the-worthiness-step). |
 | Any other Minor, or one it could not fix | Records it. It does not stop the merge. |
-| Security-related Minor | Records it on your machine only. The pull request comment just counts it. |
+| Security-related Minor | Records it on your machine only. The pull request just shows a count. |
 | Naming, wording, or style only | Records it. |
+| Note | Lists it in one line, at most five in a summary. Nothing else happens. |
 
 [`/gaia-residue`](/maintenance/residue/) goes through recorded findings with you after the merge.
 
 #### How far a fix can go
 
-Each fix stays the size of its finding. It can change the files in your pull request and those closely tied to the finding, such as its tests and direct callers.
+Each fix stays the size of its finding. It can change the files in your pull request, those closely tied to the finding, such as its tests and direct callers, and up to 8 others the review names for that fix.
 
 - A Critical or Major finding whose fix needs more than that parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - The same defect in a file the pull request did not change is recorded, not fixed.
+- A false sentence that only describes what code does is deleted, not reworded. Instructions, READMEs, and changelogs are corrected.
 - A fix never deletes a test or removes an assertion, unless the finding names that test.
 - A fix the audit could not keep is saved as a patch on your machine. If its finding is still open, ask Claude to apply the patch before the merge, because GAIA deletes it afterward.
 
@@ -111,7 +137,8 @@ An audit parks when:
 
 - A Critical or Major finding is still open, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - A finding conflicts with something you asked for.
-- The [Quality Gate](#quality-gate) or CI still fails after its fix.
+- The [Quality Gate](#quality-gate) or CI still fails after its fix, or CI fails for a reason [your change did not cause](#failing-ci).
+- Something [its own fix broke](#its-own-fixes) is still broken after one repair.
 - `main` has no required checks. Have a repo admin run [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) to set them up.
 - [The branch moved](#while-it-runs) during the audit. Ask Claude what changed before you run it again.
 
@@ -124,7 +151,7 @@ A pull request need not wait on a serious security problem that was there before
 
 A finding that conflicts with something you asked for, or a security test that fails, always parks.
 
-The pull request comment gives only the count, and GAIA never files the finding as a public issue.
+The pull request shows only the count, and GAIA never files the finding as a public issue.
 
 ##### What the check needs
 
@@ -156,17 +183,19 @@ When the audit parks on findings, Claude names them and asks what to do:
 
 - **Fix it** (recommended). Claude fixes them, pushes, and runs the audit again.
 - **I disagree.** Claude asks why, adds your reason to the pull request description, and runs the audit again. The next audit reads your reason but can still raise the finding.
-- **Accept as by design.** Claude asks for your reason and gives you one line to type for each finding.
+- **Accept as by design.** Claude asks for your reason and gives you a line to type. Findings with the same reason share one line.
 
 If it parked on something else, such as red CI, Claude gives the reason and offers to run it again. In an [unattended run](/workflow/autonomy/), the choices arrive as a comment on the pull request.
 
 #### Type the accept line yourself
 
-Type the line as the whole prompt, in an interactive Claude Code session on that branch:
+Type the line as the whole prompt, in an interactive Claude Code session on that branch. In another folder, GAIA records nothing and tells you where to type it.
 
 ```text
 audit-accept <pr> <n>: <reason>
 ```
+
+`<n>` is one number, a list (`1,3,5`), a range (`1-8`), or a mix (`1-3,7`), with no spaces. If one of the numbers is not in the park, GAIA records none of them.
 
 Only you can accept a finding, so Claude cannot send this line for you. Then ask Claude to run the audit again. If you accepted every finding that stopped it, a rerun on the same commit usually skips the code review and publishes clean.
 
@@ -177,21 +206,36 @@ Only you can accept a finding, so Claude cannot send this line for you. Then ask
 
 ## What lands in the pull request
 
-- **A summary comment**, updated on each rerun. It has the verdict, what was fixed, what stopped the merge, [what is left in the code](#what-is-left-in-the-code), and the audit's cost and time. Details of security findings never appear.
-- **`## Build cost`** in the description, with what the pull request cost to build, not counting the audit. See [Cost and usage ledger](/models-and-context/cost/).
+- **[One review per audit run](#the-audits-review)**, with its findings and its summary.
+- **`## Cost`** in the description, a table of what the build and each audit run cost. See [Cost and usage ledger](/models-and-context/cost/#the-cost-table).
 - **`## PR review`**, when the pull request got a [PR review](#the-pr-review), with its findings and what was done about each.
+
+### The audit's review
+
+Before its first fix, the audit posts a GitHub review with a short comment on each finding that sits on a changed line. It later replies to each comment with the commit that fixed it, or the reason it was left, and resolves it.
+
+When the run ends, the review's text becomes the summary. It has the verdict, what was fixed, what stopped the merge, [what is left in the code](#what-is-left-in-the-code), and the audit's cost and time. Until then it says **not final**.
+
+- **Security findings** get no comment. The review only counts them.
+- **Your replies change nothing.** Resolving a comment does not accept its finding. [Type the accept line](#type-the-accept-line-yourself) instead.
+- **A new run** posts a new review and collapses your earlier ones as outdated.
+- **If you have an unsubmitted review** of your own on the pull request, GitHub may refuse the audit's. The summary then arrives as an ordinary comment.
 
 ### What is left in the code
 
-The comment's **Residuals (found, not fixed)** list has a row for each problem the audit left in the code. Each row gives the severity, the problem, its impact, a suggested fix, and the file and line. Security findings are only counted.
+The summary's **Residuals (found, not fixed)** list has a row for each problem the audit left in the code, with its severity. Open a row for the impact, a suggested fix, and the file and line. Security findings are only counted.
 
 | Tag | Why it was left |
 |---|---|
 | Would need another audit run | Only another fix, and another audit of it, would settle it. |
 | Out of scope: needs its own issue | It is not on a line the pull request wrote, or its fix needs more than the audit may change. |
+| Breaks a stated requirement | It breaks something you asked for, and the tag says why the fix did not happen. |
+| Older than the audit's fix | The review of a fix found it, but the fix did not cause it. |
+| Written by the audit's fix | The fix added it, such as a weak test, and broke nothing. |
+| Rare and harmless | A fix broke it, but only in a rare case that costs nothing. |
 | Kept by decision | You [accepted it](#accepting-a-parked-finding). `/gaia-residue` never asks about it. |
 
-On a rerun that reviews only part of the pull request, **Carried** marks a problem an earlier run also found, and **New** marks one it did not. Tests the [worthiness step](/workflow/testing/#the-worthiness-step) left unfixed are listed too.
+On a rerun that reviews only part of the pull request, **Carried** marks a problem an earlier run also found, and **New** marks one it did not.
 
 ## The specialist audit
 
@@ -211,7 +255,6 @@ With the [autonomy switch](/workflow/autonomy/) on, a run outside an interactive
 On top of the default review and fix, it adds:
 
 - A challenger that tries to disprove each Critical or Major finding before it is fixed.
-- Up to two reviews of what the fix changed.
 - A final judge for any Critical or Major finding still standing.
 - The [PR review](#the-pr-review).
 - Advice from [React Doctor](https://github.com/millionco/react-doctor), [Knip](https://knip.dev/), and a dependency advisory check. These never block a merge.
@@ -220,7 +263,7 @@ Each step runs a set number of times, so the cost has a ceiling. When it follows
 
 ### Light review
 
-When the changes are small and purely visual, such as copy edits or static class changes in the web app, the specialist audit takes a cheaper route. It keeps the review and one fix, and skips the challengers, fix reviews, and PR review. A Critical or Major finding switches it back to the full route.
+When the changes are small and purely visual, such as copy edits or static class changes in the web app, the specialist audit takes a cheaper route. It keeps the review, one fix, and the review of that fix, and skips the challengers and the PR review. A Critical or Major finding switches it back to the full route.
 
 ### Tuning the offer
 
@@ -256,10 +299,9 @@ A commit of only Markdown, `.claude/` files, wiki pages, or images runs only the
 | Step | Passes when |
 |---|---|
 | Value sets (`gaia value-sets`) | No two lists in your TypeScript or shell hold the same three or more values, unless marked as meant. See [Duplicate value sets](/reference/gates/#duplicate-value-sets). |
-| Simplify | Claude has run the `simplify` skill on the change and applied what it recommends. |
 | Localization | No user-facing text is hardcoded, and every translation key has a value. |
 | Typecheck (`pnpm typecheck`) | Zero errors. |
-| Lint (`pnpm lint`) | Zero errors and zero warnings. Lint also fixes formatting. |
+| [Lint](#what-lint-covers) | Zero errors and zero warnings in what the branch changed. Lint also fixes formatting. |
 | Unit tests (`pnpm test:ci`) | Every test passes with zero console warnings. This includes story and hook tests. |
 | End-to-end tests (`pnpm pw`) | Every [Playwright](https://playwright.dev/) test passes. |
 | Dev server | The dev server starts and the home page loads. Skipped, and reported as skipped, when no app uses GAIA's dev [ports](/workflow/work-lifecycle/#ports-per-worktree). |
@@ -269,15 +311,21 @@ Claude fixes every warning, not only errors, and reruns only the steps a fix cou
 
 If something else is using the dev server's port, Claude asks whether to **Hold the commit** (recommended, since it may be another session's server) or **Stop it**.
 
+### What lint covers
+
+The gate and the audit lint the web app's files your branch changed, and every other package with a change. A change to the lint config or a dependency lints everything.
+
+They don't run the web app's own `lint` script on changed files. If you want a flag to apply there, ask Claude to put it in the ESLint config, not in that script.
+
 ### Packages you add
 
-Typecheck, lint, and unit tests run in every package with a `typecheck`, `lint`, or `test:ci` script, so a [backend you add](/getting-started/project-layout/#the-backend-is-left-to-you) joins through its own scripts. Claude warns you when a package looks like it is missing one. The end-to-end, dev server, and build steps check the web app only.
+Typecheck and unit tests run in every package with a `typecheck` or `test:ci` script, and lint runs in each changed package with a `lint` script, so a [backend you add](/getting-started/project-layout/#the-backend-is-left-to-you) joins through its own scripts. Claude warns you when a package looks like it is missing one. The end-to-end, dev server, and build steps check the web app only.
 
 ### When Claude asks before committing
 
 For a plain request, Claude shows you the results and asks whether to commit or hold the change.
 
-GAIA's own workflows commit a passing gate without asking, because each has its own point where you review. These are the audit's and [worthiness step](/workflow/testing/#the-worthiness-step)'s fixes, [`/gaia-debt`](/workflow/debt/), most [maintenance commands](/maintenance/), and setup.
+GAIA's own workflows commit a passing gate without asking, because each has its own point where you review. These are the audit's fixes, [`/gaia-debt`](/workflow/debt/), most [maintenance commands](/maintenance/), and setup.
 
 ## What the audit covers
 

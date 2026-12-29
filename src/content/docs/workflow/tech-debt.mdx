@@ -20,7 +20,6 @@ Fixing the problem in the same pull request would mix in unrelated work, and ign
 | --- | --- |
 | Claude, during any change | A real problem outside the change that it does not fix there |
 | The [PR review](/workflow/code-audit-team/#the-pr-review) on a pull request the audit skips | A finding Claude files, with its reason, instead of fixing |
-| The [worthiness step](/workflow/testing/#the-worthiness-step) | A test that needs work but is not one the branch wrote |
 | [`/gaia-cleanse`](/maintenance/cleanse/) | Problems outside what it may change, such as an instruction file that contradicts the wiki |
 | [`/gaia-wiki`](/maintenance/wiki/) | Lint findings in files outside the wiki, which a wiki branch cannot change |
 | [`/gaia-residue`](/maintenance/residue/) | A recorded residual you choose to **Promote** |
@@ -32,7 +31,7 @@ The [audit](/workflow/code-audit-team/) itself files nothing. What it leaves unf
 
 A finding the audit leaves unfixed is recorded on the pull request instead of filed, so the backlog does not fill with problems the next change will find again. These are called residuals.
 
-The audit lists each one in its pull request comment under **Residuals (found, not fixed)**, with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code). Security findings are kept out of the comment.
+The audit lists each one in its summary on the pull request, under **Residuals (found, not fixed)**, with [why it was left](/workflow/code-audit-team/#what-is-left-in-the-code). Security findings are only counted there.
 
 Once a residual is 30 days old, [`/gaia-residue`](/maintenance/residue/) asks you to dismiss it, keep it, or promote it to a `tech-debt` issue.
 
