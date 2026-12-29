@@ -92,7 +92,7 @@ Backends depend on your language, hosting, database, and what your company alrea
 
 To add one, ask Claude. It becomes another app, such as `apps/api/`, with its own `CLAUDE.md`, rules, and skills, and GAIA registers it so its checks know where its source and tests are.
 
-- **Quality Gate.** The gate runs each package's own `typecheck`, `lint`, and `test:ci` scripts, so give the backend those scripts. GAIA warns when one looks missing.
+- **Quality Gate.** The gate runs each package's own `typecheck` and `test:ci` scripts, and its `lint` script when the package changed, so give the backend those scripts. GAIA warns when one looks missing.
 - **The audit.** The [audit](/workflow/code-audit-team/) reviews your backend the same way it reviews the web app. See [Covering new code](/workflow/code-audit-team/#covering-new-code).
 - **CI.** `tests.yml` typechecks and tests every package but lints only the web app. For backend lint or other checks in CI, ask Claude to add a workflow.
 

@@ -39,12 +39,10 @@ Two installs are yours to run, because they install system software:
 GAIA and Claude run all of this. You don't start any of it by hand.
 
 1. **Commit.** GAIA runs the [Quality Gate](/reference/gates/#quality-gate) first, with the CLI's typecheck and lint when you touch `.gaia/cli/`. The pre-commit hook [rebuilds the CLI binaries](/contributors/cli/#build-layout) when CLI source changed.
-2. **Self-review.** Claude reviews the branch the way the audit will, fixes what is in scope, and files the rest as tech debt. Before a later audit, it reviews only the new commits.
-3. **Verify.** Once per pull request, Claude checks for statements in GAIA's own text that the branch made false, then runs the [verification runner](#the-verification-runner).
-4. **Push.** The pre-push hook runs the release-bundle checks, plus Knip on the web app or the CLI when the branch changes it.
-5. **CI.** Every [required check](/contributors/ci/) on the pushed commit must pass before an audit starts.
-6. **Audit.** Claude runs [`gaia audit run`](/contributors/cli/#gaia-audit) locally. It reviews the pull request, fixes what it finds, and publishes one verdict.
-7. **Merge.** The merge hook allows a merge only on a clean verdict for the pull request's current head.
+2. **Verify.** Once per pull request, Claude checks for statements in GAIA's own text that the branch made false, then runs the [verification runner](#the-verification-runner).
+3. **Push.** The pre-push hook runs the release-bundle checks, plus Knip on the web app or the CLI when the branch changes it.
+4. **Audit.** Claude runs [`gaia audit run`](/contributors/cli/#gaia-audit) locally right after the push. It reviews the pull request while the [required checks](/contributors/ci/) run, fixes what both find in one round, and publishes one verdict.
+5. **Merge.** The merge hook allows a merge only on a clean verdict for the pull request's current head.
 
 A pull request outside the audit's scope, or a manifest-only `chore(deps)` one, takes the [PR review](/workflow/code-audit-team/#the-pr-review) instead of [the audit](/workflow/code-audit-team/).
 

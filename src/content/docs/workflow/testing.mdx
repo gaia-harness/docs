@@ -6,8 +6,8 @@ description: What GAIA has Claude test once the code exists, where each kind of 
 GAIA's rule is to test what matters, after the code exists.
 
 - **When you need it.** Claude wrote a test you did not expect, or left one out, and you want to know [why](#what-gets-a-test).
-- **What you do.** You don't need to ask for tests. Say how the feature should behave, because that is what gets tested. If GAIA's [test review](#the-worthiness-review) recommends deleting a test, Claude [asks you first](#the-worthiness-step).
-- **What Claude does for you.** Claude writes each test [where it belongs](#where-tests-go). A separate reviewer [judges every test](#the-worthiness-review) the change touched in the React app, and GAIA checks before the merge that every one was judged.
+- **What you do.** You don't need to ask for tests. Say how the feature should behave, because that is what gets tested. GAIA's [test review](#the-worthiness-step) can recommend deleting a test, but leaves that to you.
+- **What Claude does for you.** Claude writes each test [where it belongs](#where-tests-go). During the [audit](/workflow/code-audit-team/), a separate reviewer [judges every test](#the-worthiness-review) the change touched in the React app. GAIA checks before the merge that every one was judged.
 
 ## What gets a test
 
@@ -147,7 +147,7 @@ If the test fails, the audit fixes the code, never the test. If it still fails, 
 
 ### The worthiness review
 
-Once the tests pass, a separate reviewer reads every test the change added or edited in the React app. It gives each one a keep, fix, or delete verdict, based on two questions.
+During the [audit](/workflow/code-audit-team/), a separate reviewer reads every test the change added or edited in the React app. It gives each one a keep, fix, or delete verdict, based on two questions.
 
 #### Can it fail for a real reason?
 
@@ -175,29 +175,19 @@ When a component handles keys or moves focus itself, such as a menu or a dialog,
 
 ### The worthiness step
 
-GAIA runs the review once the draft pull request is open, before the audit. Then it acts on each verdict:
+The audit runs this review beside its code review, then acts on each verdict:
 
 - **Keep.** Nothing more happens. The test is not reviewed again until it changes.
-- **Fix.** A fresh sub-agent fixes the test, and the reviewer judges it once more. If it still needs a fix, it is [left for later](#tests-left-for-later).
-- **Delete.** Claude shows you the evidence and asks. If you refuse, the test stays.
+- **Fix.** The audit tightens a test the pull request wrote, in the same round as its other fixes. If the pull request only edited an older test, the audit records the verdict as a [residual](/maintenance/residue/#what-a-residual-is) for you to decide on later.
+- **Delete.** The audit records the verdict as a residual and leaves the test in place.
 
-In an [unattended run](/workflow/autonomy/), nobody can approve a delete, so the test is left for later.
+A test that a fix changed is judged again at the end, and that verdict is only recorded.
 
-#### Tests left for later
+To remove a test marked for deletion, ask Claude. [`/gaia-residue`](/maintenance/residue/) also brings it up later, and can turn it into a tech debt issue.
 
-A test can stay unfixed only for one of the [named reasons](/workflow/tech-debt/#named-reasons). GAIA then records it as a residual, lists it in the audit's pull request comment, and asks you about it later in [`/gaia-residue`](/maintenance/residue/). Without a named reason, the run stops and tells you why.
+#### Before the merge
 
-#### Tests the audit changes
-
-The audit reviews the tests its own fixes touched, and records any fix or delete verdict as a residual.
-
-If the audit left a changed test unjudged, it is judged after the audit. On a fix or delete verdict, Claude asks whether to keep the test or repair it. A repair changes the pull request, so the audit runs again.
-
-### What you see at the end
-
-The summary at the end of the work lists tests left for later, deletes you refused, and fixes filed as [tech debt](/workflow/tech-debt/).
-
-Before the merge, GAIA checks that every changed test has a verdict for its current content. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
+GAIA checks that every changed test has a verdict for its current content. If one was missed, Claude has it judged, tells you about a fix or delete verdict, and merges without changing the test. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
 
 ## Testing another stack
 

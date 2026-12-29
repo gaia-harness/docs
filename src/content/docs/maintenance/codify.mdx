@@ -29,9 +29,9 @@ When the audit can match a finding to a known root cause, it names that cause. A
 - Findings with only a broad category, such as `defect`. They share no cause, so the run only counts them.
 - Problems a rule from an earlier run already covers.
 - Findings the audit showed to be wrong.
-- Security findings, which the audit's pull request comment shows only as a count.
+- Security findings, which the audit's summary shows only as a count.
 
-The count comes from the summary comment the audit posts on each pull request. Only comments from the repository's owner, collaborators, and organization members count. If GitHub cannot be read, the run says "this is not an all-clear" instead of reporting nothing.
+The count comes from the summary each audit run posts on its pull request. Only those posted by the repository's owner, collaborators, and organization members count. If GitHub cannot be read, the run says "this is not an all-clear" instead of reporting nothing.
 
 ## Finding classes
 

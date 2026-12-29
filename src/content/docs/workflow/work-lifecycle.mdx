@@ -145,10 +145,8 @@ The pull request opens as a [draft](/reference/gates/#draft-pull-requests), whic
 
 GAIA audits pull requests before merge, including small ones. One that [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) gets a lighter review instead.
 
-1. The [worthiness step](/workflow/testing/#the-worthiness-step) judges the tests that need it.
-2. Claude reviews its own branch and fixes what it finds.
-3. For a riskier change, Claude asks whether the audit in the next step should be the deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit). Otherwise it asks after a clean audit.
-4. The [audit](/workflow/code-audit-team/) reviews the pull request, fixes what it can, and either clears it or parks it with the reason.
+1. For a riskier change, Claude asks whether to run the deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit). Otherwise it asks after a clean audit.
+2. The [audit](/workflow/code-audit-team/) reviews the code and its tests while CI runs, fixes what it can, and either clears the pull request or parks it with the reason.
 
 If you did not ask to merge, GAIA stops here and reports the pull request as ready, unless it has [findings to offer you first](#fix-these-first) or [findings that wait for you](#findings-that-wait-for-you).
 
@@ -167,22 +165,19 @@ GAIA squash-merges once the required checks pass. It stops if a check fails or t
 
 ### Fix these first
 
-Sometimes a clean audit leaves findings that only another audit run would settle. GAIA then asks before merging, even if you did not ask to merge:
+Sometimes a clean audit leaves a finding that breaks something you asked for, or a Critical or Major one that another run could settle. GAIA then asks before merging, even if you did not ask to merge:
 
 | Option | What it does | Recommended when |
 |---|---|---|
 | **Merge it** | Merges now and leaves the findings to [`/gaia-residue`](/maintenance/residue/). | Nothing waits for you, and no finding is Critical or Major. |
 | **Hold** | Leaves the pull request open. | A finding waits for [your decision](#findings-that-wait-for-you), and none is Critical or Major. |
-| **Fix these first** | Fixes them here and runs the audit once more. It shows the last audit's cost and time as an estimate. | A finding is Critical or Major. |
+| **Fix these first** | Fixes them here and runs the audit once more. It shows an [estimate](/models-and-context/cost/#what-a-pull-requests-audits-cost) of what that costs. | A finding is Critical or Major. |
 
 `/gaia-codify` and `/gaia-residue` add **Fix these first** to their own merge question. The other commands and [unattended runs](/workflow/autonomy/) don't offer it.
 
 ### Findings that wait for you
 
-GAIA names these findings and does not merge until you answer:
-
-- A [fix or delete verdict](/workflow/testing/#the-worthiness-step) on a test the audit had not judged.
-- A finding with no usable file or line, which `/gaia-residue` could not offer you later. In an unattended run, this parks the pull request.
+Some findings have no usable file or line, so `/gaia-residue` could not offer them to you later. GAIA names each one and does not merge until you say what to do with it. In an unattended run, this parks the pull request.
 
 ## 7. Clean up
 

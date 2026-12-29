@@ -49,26 +49,28 @@ Source for each lives in its folder under `.gaia/cli/src/`.
 The pre-merge audit. For what it does for a reader, see [The Audit](/workflow/code-audit-team/).
 
 ```
-gaia audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--progress] [--keep-temp]
+gaia audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--wording] [--progress] [--keep-temp]
 gaia audit gate-paths < <changed paths>
 gaia audit specialist-question --pr <n> [--root <abs worktree>] [--answer yes|no]
+gaia audit runs --pr <n> [--root <abs worktree>]
 ```
 
 #### `run`
 
-`run` reviews the pull request, fixes what it finds, runs the gates, and waits for CI. It then publishes one verdict in three places:
+`run` reviews the pull request while CI runs, fixes in one round what the review and CI found, runs the gates, and reviews its own fixes. It then publishes one verdict in three places:
 
 - A record the merge hook reads
-- A summary comment on the pull request
+- A [review on the pull request](/workflow/code-audit-team/#the-audits-review), whose body is the summary
 - The `GAIA-Audit` status
 
-It fixes Critical and Major findings, and Minors on the pull request's own lines within a fixed bound. Any other Minor is recorded.
+It fixes Critical and Major findings, Minors and weak tests on the pull request's own lines when the fix stays [within its limits](/workflow/code-audit-team/#how-far-a-fix-can-go), and any Minor that breaks a stated requirement. Any other Minor is recorded.
 
 | Flag | What it does |
 |---|---|
 | `--root` | Names the checkout that holds the pull request's branch. |
-| `--specialist` | Runs the [specialist audit](#when-the-specialist-audit-is-offered), which adds challengers, fix reviews, a judge, and a whole-pull-request review. |
+| `--specialist` | Runs the [specialist audit](#when-the-specialist-audit-is-offered), which adds challengers, a judge, and a whole-pull-request review. |
 | `--loop` | Runs every specialist stage and settles every Minor on the pull request's own lines. Used only for evaluation, never yet as a merge gate. |
+| `--wording` | Also checks the wording the audit's own fixes wrote. Off by default. |
 | `--progress` | Prints each stage to stderr. |
 | `--keep-temp` | Keeps the run's temp folder for debugging. |
 
@@ -90,7 +92,7 @@ The last line printed is `audit <verdict> head <sha>`.
 - A closed pull request, or one from a fork
 - A local head that is not the pull request's head
 - A bundle other than the main checkout's own
-- A required check on the head that is red, cancelled, still running, or waiting for other jobs to end
+- Required checks it cannot read with `gh`. Their results don't matter, except when accepted findings would end the run. Then every required check must already have passed.
 
 #### Why a branch cannot change its own audit
 
@@ -115,6 +117,10 @@ After a clean default audit, Claude recommends it when the review raised a secur
 - **`none`** means no path calls for it.
 
 With `--answer`, it records that answer for the pull request before it decides. It exits 0 when it prints a result, and 2 when it cannot decide.
+
+#### `runs`
+
+`runs` prints a pull request's audit runs on this machine, with their cost, their time with and without the CI wait, and an estimate for the next audit of each kind. The estimate needs five past full runs of that kind.
 
 #### `gate-paths`
 
@@ -235,7 +241,7 @@ It refuses on:
 
 - A CSF2 file, or a story file it cannot classify
 - Uncommitted changes (with `--update-merge`, only in the paths it writes)
-- A Storybook version outside 10.6 and 11.0
+- A Storybook version outside 10.6, 11.0, and 11.1
 - A TypeScript it cannot resolve, or a converter it cannot fetch
 
 ### `gaia fitness`

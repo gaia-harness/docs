@@ -74,6 +74,8 @@ By default, [`/setup-gaia`](/getting-started/setup-gaia/#5-squash-only-merges) a
 
 Every pull request Claude opens for this repository starts as a draft. GAIA marks it ready for review when [the audit](/workflow/code-audit-team/) clears it, so reviewers are notified only once it has passed.
 
+If an audit pushes a fix to a pull request that is already ready, GAIA returns it to draft first, so CI that skips drafts, such as [Chromatic](#chromatic), does not run on every push. A clean audit marks it ready again. After any other ending it stays a draft, and the audit says so.
+
 <Aside type="note" title="Private repositories on GitHub Free">
 On GitHub Free, draft pull requests are available only in public repositories ([compare plans](https://github.com/pricing#compare-features)). So in a private repository, GAIA allows a pull request without `--draft`, and it opens ready for review.
 </Aside>

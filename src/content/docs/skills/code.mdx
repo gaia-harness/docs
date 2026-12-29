@@ -60,6 +60,17 @@ Claude also follows these rules, some of which keep one user's data from reachin
 - Never return a token or secret from the root loader.
 - Refresh cached data only from a `clientAction`, a mutation callback, or the handler of a server push.
 
+### Failed requests
+
+When a save or a reload fails because the connection dropped or the server broke, the app GAIA ships keeps the page and anything typed, and shows a message. A new page that cannot load shows an error page.
+
+Claude follows these rules for what that handling cannot see:
+
+- Show "saved", close a dialog, or clear a form only when the server says it worked.
+- Never request again in a loop while the server is failing.
+- Return `null` from a loader that has no data. Otherwise a failed reload loses the page.
+- Give every new layout route an error page, so a page that cannot load fails inside your layout.
+
 ### Forms
 
 Forms copy GAIA's sample form, a tested example of every control. They use [Conform](https://conform.guide/), with one schema shared by the page and the action.

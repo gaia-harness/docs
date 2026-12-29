@@ -41,7 +41,7 @@ For the roles sub-agents take, see [Who does what](/workflow/work-lifecycle/#who
 
 GAIA chooses the model, and you choose the effort. Every sub-agent runs at your session's `/effort` level, so a low-effort session hands off low-effort work.
 
-**Code review is the exception.** The [audit's code review](/workflow/code-audit-team/#the-code-review), and Claude's own review before the first audit, always run `/code-review` at its `high` level. That is `/code-review`'s own depth setting, not `/effort`.
+**Code review is the exception.** The [audit's code review](/workflow/code-audit-team/#the-code-review) always runs `/code-review` at its `high` level. That is `/code-review`'s own depth setting, not `/effort`.
 
 To override the effort level on a machine, set the `CLAUDE_CODE_EFFORT_LEVEL` environment variable in your shell profile, then restart Claude Code.
 
@@ -51,21 +51,20 @@ A step not listed here runs on your session's model. That covers `/gaia-debt`, `
 
 ### The audit
 
-These are the steps of [the audit](/workflow/code-audit-team/), and the test review that runs before it.
+These are the steps of [the audit](/workflow/code-audit-team/).
 
 | Step | Model |
 |---|---|
-| [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), which judges changed tests before the audit, and the tests the audit's fixes touched | Opus |
-| Fixing the tests the evaluator sends back, before the audit | Sonnet |
+| [`worthiness-evaluator`](/reference/agents/#worthiness-evaluator), which judges changed tests | Opus |
 | Reading your requirements from the record of your prompts | Sonnet |
-| The [code review](/workflow/code-audit-team/#the-code-review) | Opus |
+| The [code review](/workflow/code-audit-team/#the-code-review), and the review of [the audit's own fixes](/workflow/code-audit-team/#its-own-fixes) | Opus |
 | [`audit-refuter`](/reference/agents/#audit-refuter), which challenges a Critical or Major finding, and settles one the fixer disputes | Sonnet |
 | The fixer | Sonnet |
 | [`security-test-writer`](/reference/agents/#security-test-writer), for each security behavior a fix adds or changes | Sonnet |
 | The judge, for a Critical or Major finding the specialist audit could not settle, or a repair that conflicts with your requirements | Opus |
 | Checking the repair the judge chose | Opus |
 | Checking whether an unfixed security problem [was already on `main`](/workflow/code-audit-team/#security-problems-main-already-has) | Opus |
-| The prose check, on wording the audit's fixes wrote, on [wiki wording](/workflow/code-audit-team/#wiki-wording), and on repeat audits of wording-only changes | Opus |
+| Checking that wording is true, for [wiki wording](/workflow/code-audit-team/#wiki-wording), for repeat audits of wording-only changes, and, only when you ask, for [the audit's own fixes](/workflow/code-audit-team/#its-own-fixes) | Opus |
 | [`pr-reviewer`](/reference/agents/#pr-reviewer), in the specialist audit and on a pull request the audit skips | Opus |
 
 ### Maintenance commands
