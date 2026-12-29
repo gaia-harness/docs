@@ -64,7 +64,9 @@ Claude also follows these rules, some of which keep one user's data from reachin
 
 When a save or a reload fails because the connection dropped or the server broke, the app GAIA ships keeps the page and anything typed, and shows a message. A new page that cannot load shows an error page.
 
-A [fetcher](https://reactrouter.com/api/hooks/useFetcher) loads or saves data without leaving the page, as a search field does. The first time one is used, a failed request would still lose the page. Claude guards against that by adding GAIA's `PrepareFetcher` component to the page. The component gets the fetcher ready while the page is open, except in a browser set to save data.
+A [fetcher](https://reactrouter.com/api/hooks/useFetcher) loads or saves data without leaving the page, as a search field does. The first time one is used, a failed request could still show an error page or reload the app, clearing anything typed.
+
+Claude guards against that by adding GAIA's `PrepareFetcher` component to the page. The component gets the fetcher ready while the page is open, except in a browser set to save data.
 
 To cover fetchers you already have, ask:
 
@@ -76,7 +78,7 @@ Claude also follows these rules for failures the app cannot handle on its own:
 
 - Show "saved", close a dialog, or clear a form only when the server says it worked.
 - Never request again in a loop while the server is failing.
-- Return `null` from a loader that has no data. Otherwise a failed reload loses the page.
+- Return `null` from a loader that has no data. Otherwise a failed reload shows an error page, and anything typed is gone.
 - Give every new layout route an error page, so a page that cannot load fails inside your layout.
 
 ### Forms
