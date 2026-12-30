@@ -28,7 +28,7 @@ When a new release is available, the statusline shows <Nudge cmd="update-gaia" t
 1. **Checks your starting point.** If your checkout is behind the remote's GAIA version, it pulls first. If a teammate is already updating, it stops and names their pull request.
 2. **Downloads and verifies the release** against its published [checksum](#if-the-checksum-does-not-match).
 3. **Checks this machine's tools.** If one is missing or too old, Claude walks you through updating it. See [Tools](/reference/tools/#checked-on-every-setup-and-update).
-4. **Shows the changelog** from your version to the latest, and asks **Proceed** or **Abort**. Abort leaves your project unchanged.
+4. **Shows the changelog** from your version to the latest, and asks **Proceed** or **Abort**. Read it for small releases too, because any release can change how something works. Abort leaves your project unchanged.
 5. **Creates an update worktree** and a draft pull request, which tells teammates an update is in progress. Your own checkout stays as it was.
 6. **Merges every file**, then asks one question per real conflict. The next update does not ask again, except about items you put off.
 7. **Follows the [migration notes](#migration-notes)** and runs any new project-wide [setup steps](/getting-started/setup-gaia/#8-new-setup-steps-from-later-releases).

@@ -175,14 +175,21 @@ When a component handles keys or moves focus itself, such as a menu or a dialog,
 
 ### The worthiness step
 
-The audit runs this review beside its code review. It never changes a test because of a verdict:
+The audit runs this review beside its code review, then acts on each verdict:
 
 - **Keep.** Nothing more happens. The test is not reviewed again until it changes.
-- **Fix** or **Delete.** The audit records the verdict as a [residual](/maintenance/residue/#what-a-residual-is) and leaves the test as it is.
+- **Fix.** If the pull request wrote the test, the audit tightens it in its first round of fixes, and never deletes or skips it. If the test was there before, the audit records the verdict.
+- **Delete.** The audit records the verdict and leaves the test as it is.
+
+A **Fix** verdict alone never starts a round of fixes or stops the merge. When the audit has nothing else to fix, or cannot tighten the test, it records the verdict.
 
 A test that one of the audit's fixes changed is judged again at the end.
 
-To tighten or remove a test marked **Fix** or **Delete**, ask Claude. [`/gaia-residue`](/maintenance/residue/) also brings up the verdict later, and can turn it into a tech debt issue.
+#### Recorded verdicts
+
+A recorded verdict is a [residual](/maintenance/residue/#what-a-residual-is) in the audit's summary. To tighten or remove the test, ask Claude. [`/gaia-residue`](/maintenance/residue/) also brings the verdict up later, and can turn it into a tech debt issue.
+
+#### Cases you asked for
 
 If you asked for a test and no test really proves the case you named, the code review reports that, and the audit fixes it.
 

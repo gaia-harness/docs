@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-GAIA checks your code twice. The [Quality Gate](#quality-gate) runs typecheck, lint, tests, and the build before Claude commits code, and [the audit](#the-audit) reviews the whole pull request before it merges.
+GAIA checks your code twice. The [Quality Gate](#quality-gate) checks each commit of source code, and [the audit](#the-audit) reviews the whole pull request before it merges.
 
 - **When you need it.** You want to know what your code has to pass, or an audit has parked, meaning it [stopped and needs your decision](#accepting-a-parked-finding).
 - **What you do.** Usually nothing, because GAIA runs both checks on its own. When an audit parks, settle what stopped it. You can have a finding fixed, dispute it, or accept it.
@@ -76,18 +76,23 @@ Run the audit on this pull request, and check the wording of its fixes too.
 
 ### What it checks against
 
-The audit takes your requirements from three places:
+The audit reads your requirements from two places:
 
-- The pull request description.
-- The issues it closes. An issue counts only when its author can write to your repository.
-- A local record of your prompts and answers in the sessions that built the change.
+- **Your prompts and answers** in the sessions that built the change, from a record on your machine.
+- **The issues the pull request closes.** An issue counts only when its author can write to your repository.
+
+Claude often writes the pull request description, so the description counts only when your prompts, your answers, and those issues state no requirement.
+
+The first review of the whole pull request still checks that the code does what the description says. If only the description is wrong, the audit records a [Minor finding](#the-code-review).
+
+#### Sections you can add
 
 Two optional sections in the pull request description give you more control:
 
 | Section | What it does |
 |---|---|
 | `## Approved wording` | Protects text word for word. The audit undoes a fix that removes it, and parks to ask you unless the fix was only for Minor findings. |
-| `## Design choices` | Lists choices you made on purpose, one bullet each. The audit raises no Minor finding that only argues against one. Critical, Major, and security findings still count. |
+| `## Design choices` | Lists choices you made on purpose, one bullet each. The audit raises no Minor finding that only argues against one. Critical, Major, and security findings still count. A choice adds no requirement. |
 
 ### The code review
 
@@ -104,7 +109,8 @@ Your application code gets the full security review. Hooks, scripts, and setting
 | Critical or Major | Fixes it. One still open after the fix parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has). |
 | Minor, on a line the pull request wrote | Fixes it, unless [no user would notice it](#minors-no-user-would-notice). |
 | Minor that breaks something you asked for | Fixes it, whoever wrote the line. |
-| Weak test | [Records it](/workflow/testing/#the-worthiness-step), without changing the test. |
+| Weak test the pull request wrote | [Tightens it](/workflow/testing/#the-worthiness-step) when something else needs a fix too. Otherwise records it. |
+| Storybook story file [GAIA cannot read](/reference/gates/#worthiness-verdict) | Rewrites it. One it still cannot read parks the pull request. |
 | Any other Minor, or one it could not fix | Records it. It does not stop the merge. |
 | Security-related Minor, on any line | Records it on your machine only, without fixing it. The pull request just shows a count. |
 | One whose only fix is to naming, wording, or style | Records it. |
@@ -153,6 +159,7 @@ An audit parks when:
 
 - A Critical or Major finding is still open, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - A finding conflicts with something you asked for.
+- GAIA still [cannot read the tests](/reference/gates/#worthiness-verdict) the pull request changed.
 - The [Quality Gate](#quality-gate) or [CI](#failing-ci) still fails after the audit's fixes, or CI fails for a reason your change did not cause.
 - Something [its own fix broke](#its-own-fixes) is still broken after one repair.
 - `main` has no required checks, on a GitHub plan that offers them. Have a repo admin run [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) to set them up.
@@ -200,10 +207,12 @@ The main cases that still get the full audit:
 When the audit parks on findings, Claude names them and asks what to do:
 
 - **Fix it** (recommended). Claude fixes them, pushes, and runs the audit again.
-- **I disagree.** Claude asks why, adds your reason to the pull request description, and runs the audit again. The next audit reads your reason but can still raise the finding.
+- **I disagree.** Claude asks why and runs the audit again. The next audit reads your answer but can still raise the finding.
 - **Accept as by design.** Claude asks for your reason and gives you a line to type. Findings with the same reason share one line.
 
-If it parked on something else, such as red CI, Claude gives the reason and offers to run it again. In an [unattended run](/workflow/autonomy/), the choices arrive as a comment on the pull request.
+If it parked on something else, such as red CI, Claude gives the reason and offers to run it again.
+
+In an [unattended run](/workflow/autonomy/), the choices arrive as a comment on the pull request. To disagree there, tell Claude why in a session on that branch, not in a reply on GitHub.
 
 #### Type the accept line yourself
 
@@ -218,7 +227,7 @@ audit-accept <pr> <n>: <reason>
 Only you can accept a finding, so Claude cannot send this line for you. Then ask Claude to run the audit again. If you accepted every finding that stopped it, a rerun on the same commit usually skips the code review and publishes clean.
 
 - You can accept any finding, including Critical and security ones.
-- You cannot accept red CI or a failed Quality Gate.
+- You cannot accept red CI, a failed Quality Gate, or a story file GAIA cannot read.
 - On a pull request that changes how GAIA records your accepts, none of them count.
 - After a new commit, a security finding you accepted can come back. Accept it again.
 
@@ -259,9 +268,11 @@ The summary's **Residuals (found, not fixed)** list has a row for each problem t
 | Breaks a stated requirement | It breaks something you asked for, and the tag says why the fix did not happen. |
 | Older than the audit's fix | The review of a fix found it, but the fix did not cause it. |
 | Written by the audit's fix | The fix added it, such as a weak test, and broke nothing. |
-| No user would notice | [Nobody who uses the change would notice it](#minors-no-user-would-notice). Weak tests get this tag too. |
+| No user would notice | [Nobody who uses the change would notice it](#minors-no-user-would-notice). |
 | Rare and harmless | A fix caused it, but it happens only in a rare case and costs nothing. |
 | Kept by decision | You [accepted it](#accepting-a-parked-finding). `/gaia-residue` never asks about it. |
+
+A [weak test](/workflow/testing/#recorded-verdicts) has no tag. Its row says what is wrong with the test.
 
 On a rerun that reviews only part of the pull request, **Carried** marks a problem an earlier run also found, and **New** marks one it did not.
 
@@ -321,13 +332,23 @@ It runs in two places:
 
 ## Quality Gate
 
-The Quality Gate is the full set of checks GAIA runs before Claude commits source code. The [pre-commit hook](/workflow/git-conventions/#native-git-hooks) checks only staged files. The gate checks every package, so it also catches what a change breaks elsewhere.
+The Quality Gate is the set of checks your source code has to pass, with zero errors and zero warnings. When the audit will review a commit, [some of the checks run later](#checks-that-run-later), so the gate does not repeat them.
 
 ### When it runs
 
 It runs before a commit that stages source code (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, or `.css`), `package.json`, the lockfile, or a TypeScript, Vite, Vitest, Playwright, or ESLint config.
 
 A commit of only Markdown, `.claude/` files, wiki pages, or images runs only the first step, Value sets.
+
+#### Checks that run later
+
+On a pull request the audit will review, GAIA leaves some steps to a check that runs anyway:
+
+- **Typecheck, lint, and the unit tests the change affects** run in the [pre-commit hook](/workflow/git-conventions/#pre-commit), as part of the commit. If a changed file is outside what the hook checks, such as one in a shared package, GAIA runs these steps itself first.
+- **End-to-end tests, the dev server, and the build** run in the audit. Before the commit, Claude runs only the Playwright tests the work added or changed.
+- **The exception** is a change to the environment variables the app reads. GAIA then runs the dev server step before the commit too, because only you can set a missing value.
+
+Any other commit, such as a dependency update or work that ends without a pull request, gets every step first.
 
 ### What it checks
 
@@ -342,7 +363,7 @@ A commit of only Markdown, `.claude/` files, wiki pages, or images runs only the
 | Dev server | The dev server starts and the home page loads. Skipped, and reported as skipped, when no app uses GAIA's dev [ports](/workflow/work-lifecycle/#ports-per-worktree). |
 | Build (`pnpm build`) | The production build succeeds. |
 
-Claude fixes every warning, not only errors, and reruns only the steps a fix could affect.
+Claude fixes every warning, not only errors, and reruns only the steps a fix could affect. If your change's console warning first shows up in the pre-commit hook, Claude fixes it in a new commit.
 
 If something else is using the dev server's port, Claude asks whether to **Hold the commit** (recommended, since it may be another session's server) or **Stop it**.
 
@@ -358,7 +379,7 @@ A [backend you add](/getting-started/project-layout/#the-backend-is-left-to-you)
 
 ### When Claude asks before committing
 
-For a plain request, Claude shows you the results and asks whether to commit or hold the change.
+For a plain request, Claude shows you the results and asks whether to commit or hold the change. A step that [runs later](#checks-that-run-later) says `commit hook` or `audit` instead of a result.
 
 GAIA's own workflows commit a passing gate without asking, because each has its own point where you review. These are the audit's fixes, [`/gaia-debt`](/workflow/debt/), most [maintenance commands](/maintenance/), and setup.
 
