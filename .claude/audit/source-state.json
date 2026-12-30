@@ -1,7 +1,7 @@
 {
   "version": 1,
   "captured_at": "2026-12-30",
-  "gaia_commit": "7df060f2b0198ab48e479cd46cb5da26fd0f9d66",
+  "gaia_commit": "960c6abbd74bcc7cde22d69f6e648acaea5b99da",
   "items": [
     {
       "kind": "agent",
@@ -45,7 +45,7 @@
       "name": "worthiness-evaluator",
       "description": "Dispatched by `gaia audit run` and by the worthiness step: a keep/fix/delete verdict per changed test, written to the verdict file the dispatch names; proposes only, edits no test or source file. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "84ce4267b683fdd71aae67f0d49c1b5b905e18d99d375af5c10a6087c77d3ee4",
+      "content_hash": "95297662bf3818130496755c9110f6f11d0f393834bfb2ae61684307cbaac728",
       "excluded_from_docs": false
     },
     {
@@ -1346,7 +1346,7 @@
       "name": "worthiness-presence-check.sh",
       "description": "PreToolUse Bash hook: DENY `gh pr merge` when a test in scope the PR changed",
       "audience": "adopter",
-      "content_hash": "a5842f897cb5812b7e16164f1d4a6d3b41ac3645c7638a7071b025cca12820e5",
+      "content_hash": "50473d50e5b0b5a929e10ec4810bf3f5db99c4e73a64083a119222810088fc62",
       "excluded_from_docs": false
     },
     {
@@ -1439,7 +1439,7 @@
       "name": "audit-park-accept.sh",
       "description": "Records a typed `audit-accept <pr> <n>: <reason>` for audit-loop-grant.sh,",
       "audience": "adopter",
-      "content_hash": "73dbdb9ae7d72e33297ba65d9b9facaa3835c18f9cad70f3985c4af7918d4944",
+      "content_hash": "3d6c28edb3b90bb6091f4625f9eea8b34ac391ca997128cac826175aa3bd6305",
       "excluded_from_docs": false
     },
     {
@@ -1982,7 +1982,7 @@
       "name": "worthiness-selection.sh",
       "description": "The one implementation of which tests a pull request puts in scope for the",
       "audience": "adopter",
-      "content_hash": "e3db992037f00ebe90c94551c6c110639cdfe5217d17ef3be299acc8a7cce7e7",
+      "content_hash": "68eea47c0266c73eb8c4091b89975e37a93a11b03f95724caedbbdc397b78c0c",
       "excluded_from_docs": false
     },
     {
@@ -2000,7 +2000,7 @@
       "name": "add-locale",
       "description": "Add a locale to the project's i18n setup, at /gaia-init or any time after. Parameterized, substitute LOCALE_CODE / LANGUAGE_NAME_EN / LANGUAGE_NAME_NATIVE / IS_RTL before executing.",
       "audience": "adopter",
-      "content_hash": "715a211d6345700a3759f2431c6e9cc12dae729fde2f15dd41d07b262895320b",
+      "content_hash": "ffa480ea144960122926132f4f06880ede3c547c6da7e285451186b4eca4b353",
       "excluded_from_docs": false
     },
     {
@@ -2018,7 +2018,7 @@
       "name": "snake-case-api",
       "description": "Convert between a snake_case JSON API and camelCase code in one domain layer. Follow it when a backend names its JSON fields in snake_case, for a new layer or an existing one.",
       "audience": "adopter",
-      "content_hash": "fc12eee2c4366422b6d6c07525b5fe318d1f27a04418e64e2d37dbf3160eeeba",
+      "content_hash": "da214f7fede76cd69f26031998c27f1b74651adf9360edab0af8a257e4809165",
       "excluded_from_docs": false
     },
     {
@@ -2502,7 +2502,7 @@
       "name": "worthiness-step",
       "description": "For a merge that `.claude/hooks/worthiness-presence-check.sh` refused: a test the branch changed has no verdict at its current content. `gaia audit run` judges the changed tests itself, so run this only after that refusal, on the main thread. It records verdicts and changes no test: a repair would move the head of a clean audit and cost another one.",
       "audience": "adopter",
-      "content_hash": "3ff40e0e5942d7124eaef9f84c48ef463f154627dc228733a75c5880dabd3729",
+      "content_hash": "f9b4616929edb767dd6187c5d3ba19a26f36fc4c52bd6048f6a544865549236e",
       "excluded_from_docs": false
     },
     {
@@ -2560,7 +2560,7 @@
           30
         ]
       ],
-      "content_hash": "844ffb474527253ba7614503cd9e740271f76598ce258e7c19d4faf0e1c92979",
+      "content_hash": "db4c3f0f9061752cf3f77cd2ca2beae9e45bb46d042f8efedc4108a4fe85ace1",
       "excluded_from_docs": false
     },
     {
@@ -2988,7 +2988,7 @@
       "name": "gaia-release",
       "description": "Maintainer-only. Cuts a new GAIA release. Bumps the version, graduates the CHANGELOG, regenerates the manifest, opens the release PR, then tags on merge.",
       "audience": "contributor",
-      "content_hash": "c4c0c6ca6bf22609de9be08c282dbf3420cbbb807742bdec75a289d2456e8411",
+      "content_hash": "2e690815a6b09253ca040862980df92dee06c2273d768aa613a3c616ee42e8a1",
       "excluded_from_docs": false
     },
     {
@@ -3124,7 +3124,7 @@
       "name": "update-gaia",
       "description": "Pulls the latest GAIA release into this project without clobbering customizations, with a three-way merge per file using .gaia/manifest.json classes. Trigger when the user clicks the statusline `🚀 /update-gaia` indicator or asks \"update GAIA\", \"pull the latest GAIA\", \"apply the new GAIA release\".",
       "audience": "adopter",
-      "content_hash": "bc0b7529f1edb25b6baca1513e0d89d0e8352c8d1ebe693576945ce00b192b01",
+      "content_hash": "dd7b6c4b6be6d325f86b72544a92d840fb6d5de019178b93e594f7dc37a8ebad",
       "excluded_from_docs": false
     },
     {
@@ -3477,15 +3477,15 @@
           25
         ],
         [
-          37,
-          64
+          43,
+          70
         ],
         [
-          142,
-          144
+          149,
+          151
         ]
       ],
-      "content_hash": "7a88af64ba8ff00040cb18251321f2f7c660692cc80a9243a6438f49553e4257",
+      "content_hash": "0a265f623cb85bfc16a797bd77afeba4e4dbae68158ae301deb6225c7e0a6ead",
       "excluded_from_docs": false
     },
     {
@@ -3537,7 +3537,7 @@
       "name": "wiki/concepts/Claude Integration Conventions.md",
       "description": "Claude Integration Conventions",
       "audience": "adopter",
-      "content_hash": "adfd78c38f5906790ee85cfaabcf7568815cbde97aa99e2a880f125940e29b81",
+      "content_hash": "110ce1e9adb5e15797ebd82749da5b6153f88881ded266c35282c9006b0d3089",
       "excluded_from_docs": false
     },
     {
@@ -3759,7 +3759,7 @@
           104
         ]
       ],
-      "content_hash": "d7c57bea49c137f8a22c794fb4fc05dc4b5cd20b3785e4c9e159533f625891c4",
+      "content_hash": "404ce988dcfead65c82d9576e5d7cbd623d544ad70bcbc90cc655aa9c8023287",
       "excluded_from_docs": false
     },
     {
@@ -3902,7 +3902,7 @@
           190
         ]
       ],
-      "content_hash": "febc23509e5aaada346158302c546e446c792896a62594da546946bf567060c8",
+      "content_hash": "b072a7f3e797bd1acd189ff1ad180a1bd045a9d3b089861f5ec5507d2ca4603c",
       "excluded_from_docs": false
     },
     {
@@ -3981,7 +3981,7 @@
       "name": "wiki/concepts/Release Workflow.md",
       "description": "Release Workflow",
       "audience": "contributor",
-      "content_hash": "f38f349c8a65f8302b8cff07b92a4ad9b648325351a4283ce9b00a1795271a70",
+      "content_hash": "49b1bb380149f3d46d4d5dc50d4fddecf37b0bef2403072729fe5d25879abdb0",
       "excluded_from_docs": false
     },
     {
@@ -4356,7 +4356,7 @@
           51
         ]
       ],
-      "content_hash": "34d7c584b310f9229752ffea8d678a473de9128f2b2244f8b0a1b9b475260b17",
+      "content_hash": "2b5df79a9ed97df7acd87526a49d866e3367f04a7a84cb59a55e4120c9182382",
       "excluded_from_docs": false
     },
     {
@@ -4390,7 +4390,7 @@
           74
         ]
       ],
-      "content_hash": "2da7b2ebf1eba85004348be7686784650e08a181ba0fc944f91d92790296e4c7",
+      "content_hash": "3004b550f2c853543da767cdc443e703365a7d8f8c1e511573a79418f7cbf13a",
       "excluded_from_docs": false
     },
     {
@@ -4557,7 +4557,7 @@
       "name": "wiki/decisions/Worthiness Audit.md",
       "description": "Worthiness Audit",
       "audience": "adopter",
-      "content_hash": "0cc4c7f2c65b3f00217d2f355ad2e87f301d6d284e2fea235ecb7d35cd823725",
+      "content_hash": "a5d9f3f9846f2c3f5894e402e52b90444670841eae6757393c096e4fab1ba616",
       "excluded_from_docs": false
     },
     {
@@ -4566,7 +4566,7 @@
       "name": "wiki/decisions/Worthiness Presence Gate.md",
       "description": "Worthiness Presence Gate",
       "audience": "adopter",
-      "content_hash": "eb5243e98920cdab92c714a389a6fe59810e1e24d0121104d10a18708c35165f",
+      "content_hash": "e350908acf2bcf87c73c685fc26dac2761f7ffa96d4166b8fbb96f98a84dea94",
       "excluded_from_docs": false
     },
     {
@@ -4948,7 +4948,7 @@
       "name": "wiki/meta/lint-report.md",
       "description": "Lint Report: 2026-12-30",
       "audience": "contributor",
-      "content_hash": "8a30a22fd4797cc18f3edee1d4c55a9389484aa6036548d332d81eedcd6da65f",
+      "content_hash": "611b3683d921aa599ad066bfb5f5397a84d0b6aa20744182a748073c6d632b52",
       "excluded_from_docs": false
     },
     {
@@ -5125,7 +5125,7 @@
       "name": "wiki/overview.md",
       "description": "GAIA",
       "audience": "adopter",
-      "content_hash": "2c66e01f9add1ef3e0ddb2cbffc976016159a4c409cc78f4411fa81ec0839ab7",
+      "content_hash": "da7f47cff589243ff04040fdb57fe0e811f21744e933dd8eabc1ac2c357b00db",
       "excluded_from_docs": false
     },
     {

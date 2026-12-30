@@ -25,7 +25,7 @@ GAIA ships rules in two places:
 | `issue-writing` | Write issues a fresh Claude session can act on alone and you can read at a glance. |
 | `no-pattern-kill` | Stop only processes Claude started, or ones you ask it to stop, and never by name or pattern. |
 | `pr-merge` | Run the checks, review the branch, and [run the audit](/reference/gates/#merge-without-the-audit) before a merge. |
-| `quality-gate` | Run the Quality Gate steps before a commit. Steps that nothing staged can affect are skipped, except the duplicate value set check. |
+| `quality-gate` | Run the [Quality Gate](/workflow/code-audit-team/#quality-gate) before a commit. It skips the steps that nothing staged can affect, and leaves some to [the commit hook or the audit](/workflow/code-audit-team/#checks-that-run-later). The duplicate value set check always runs. |
 | `shell-cwd` | Use absolute paths instead of `cd`, because moving into another checkout can switch the guards off. |
 | `single-source-of-truth` | [Define every fact once](#single-source-of-truth). |
 | `subagent-dispatch` | Run a sub-agent once more if it returned nothing, then do the work itself. |

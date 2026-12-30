@@ -134,8 +134,8 @@ A git hook checks commit messages, added prose, and added comments. A Claude Cod
 
 #### Quality Gate
 
-- **Stops:** committing source changes before every step of the gate passes with zero warnings. See [its steps and when it runs](/workflow/code-audit-team/#quality-gate).
-- **Why:** the pre-commit hook checks only staged files. The full gate catches what breaks elsewhere.
+- **Stops:** committing source changes before the gate's steps pass with zero warnings. See [its steps](/workflow/code-audit-team/#what-it-checks), and [which ones run later](/workflow/code-audit-team/#checks-that-run-later) on a pull request the audit will review.
+- **Why:** the pre-commit hook checks only the packages with staged source files. The full gate catches what breaks elsewhere.
 - **Claude:** fixes what the gate reports and reruns the affected steps.
 - **You:** approve the commit, unless a GAIA workflow commits on its own. Claude also asks when a port it needs is in use or your `.env` is missing a variable.
 
@@ -269,7 +269,7 @@ The review's record stays in the checkout that ran it, so merging from another c
 - **Stops:** a merge when a test the pull request changed in the React app has no record from the [worthiness review](/workflow/testing/#the-worthiness-review).
 - **Also stops:** a merge when GAIA cannot read the tests. A story file may use the format from before GAIA 2.3.0 or a shape GAIA does not support, or TypeScript may be missing or a 7.x release.
 - **Why:** the review judges whether each test can fail for a real reason and is worth keeping. This gate checks only that the review happened, not its verdict.
-- **Claude:** runs the review, or fixes what kept GAIA from reading the tests, and tries again.
+- **Claude:** runs the review, or fixes what kept GAIA from reading the tests, and tries again. The audit rewrites a story file it cannot read, so an unreadable one rarely reaches the merge.
 - **You:** nothing for this merge. Claude tells you about a test the review would fix or delete, and deleting one is your decision.
 
 #### Tech debt on the branch's own code
