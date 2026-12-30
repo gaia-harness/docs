@@ -59,13 +59,14 @@ A private repository on GitHub Free cannot have required checks, so the audit wa
 
 - **A failed GitHub Actions check** is rerun first, in case it was flaky. One that never finishes is restarted once.
 - **A failure your change caused** is fixed with the review's findings.
+- **A failure on a commit the audit pushed** gets up to two fixes. If the check still fails, the audit parks and names the check.
 - **A failure your change did not cause** is reported, not fixed. Either `main` fails the same check, or the CI service broke. The audit parks and names the check.
 
 #### Its own fixes
 
 When a fix changes code, a separate session reviews it without seeing the reasoning of the sub-agent that wrote it. This adds a few minutes. An audit that fixes nothing, or only comments and docs, skips it.
 
-If a fix broke something, the audit makes one repair and reviews that too. If the problem remains, the audit parks and names it.
+If a fix broke something, the audit makes one repair and reviews that too. If the problem remains, the audit parks and names it. The exception is a small break that is rare and harmless, or that [no user would notice](#minors-no-user-would-notice). The audit only records it.
 
 The audit checks the wording of its fixes only when you ask:
 
@@ -101,15 +102,28 @@ Your application code gets the full security review. Hooks, scripts, and setting
 | Finding | What the audit does |
 |---|---|
 | Critical or Major | Fixes it. One still open after the fix parks the pull request, unless it is a [security problem `main` already has](#security-problems-main-already-has). |
-| Minor, on a line the pull request wrote | Fixes it. |
+| Minor, on a line the pull request wrote | Fixes it, unless [no user would notice it](#minors-no-user-would-notice). |
 | Minor that breaks something you asked for | Fixes it, whoever wrote the line. |
-| Weak test the pull request wrote | [Tightens it](/workflow/testing/#the-worthiness-step). |
+| Weak test | [Records it](/workflow/testing/#the-worthiness-step), without changing the test. |
 | Any other Minor, or one it could not fix | Records it. It does not stop the merge. |
 | Security-related Minor, on any line | Records it on your machine only, without fixing it. The pull request just shows a count. |
 | One whose only fix is to naming, wording, or style | Records it. |
 | Note | Lists it in one line, at most five in a summary. Nothing else happens. |
 
 [`/gaia-residue`](/maintenance/residue/) goes through recorded findings with you after the merge.
+
+#### Minors no user would notice
+
+The audit records a Minor instead of fixing it when the review shows two things. Nobody who uses the change would notice the problem, and it breaks nothing you asked for. When the review is unsure, the audit fixes it.
+
+Users here include code that calls your library, and anyone who runs a command you changed.
+
+The audit never leaves these unfixed for this reason:
+
+- An accessibility problem.
+- Input or data that is lost or saved wrong.
+- A false statement in a page, a message, or a code comment.
+- A check that reports a pass when it did not run.
 
 #### How far a fix can go
 
@@ -139,7 +153,7 @@ An audit parks when:
 
 - A Critical or Major finding is still open, unless it is a [security problem `main` already has](#security-problems-main-already-has).
 - A finding conflicts with something you asked for.
-- The [Quality Gate](#quality-gate) or CI still fails after its fix, or CI fails for a reason [your change did not cause](#failing-ci).
+- The [Quality Gate](#quality-gate) or [CI](#failing-ci) still fails after the audit's fixes, or CI fails for a reason your change did not cause.
 - Something [its own fix broke](#its-own-fixes) is still broken after one repair.
 - `main` has no required checks, on a GitHub plan that offers them. Have a repo admin run [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) to set them up.
 - The pull request conflicts with `main`. Ask Claude to merge `main` in and run the audit again.
@@ -208,6 +222,15 @@ Only you can accept a finding, so Claude cannot send this line for you. Then ask
 - On a pull request that changes how GAIA records your accepts, none of them count.
 - After a new commit, a security finding you accepted can come back. Accept it again.
 
+#### After three parked audits
+
+When three audits in a row park on findings, GAIA does not start a fourth until you say so. Claude shows you what each one found, fixed, left, and cost, then asks:
+
+- **Stop here** (recommended). The pull request stays open, and you can still accept the findings.
+- **Run the audit again.** That run starts a new count of three.
+
+A clean verdict starts the count again. An audit that stopped for another reason, such as red CI or a conflict, does not count. If you [accept every finding](#type-the-accept-line-yourself) from the last audit, the rerun needs no go-ahead.
+
 ## What lands in the pull request
 
 - **[One review per audit run](#the-audits-review)**, with its findings and its summary.
@@ -236,6 +259,7 @@ The summary's **Residuals (found, not fixed)** list has a row for each problem t
 | Breaks a stated requirement | It breaks something you asked for, and the tag says why the fix did not happen. |
 | Older than the audit's fix | The review of a fix found it, but the fix did not cause it. |
 | Written by the audit's fix | The fix added it, such as a weak test, and broke nothing. |
+| No user would notice | [Nobody who uses the change would notice it](#minors-no-user-would-notice). Weak tests get this tag too. |
 | Rare and harmless | A fix caused it, but it happens only in a rare case and costs nothing. |
 | Kept by decision | You [accepted it](#accepting-a-parked-finding). `/gaia-residue` never asks about it. |
 
@@ -391,6 +415,7 @@ If Claude tries to merge too early, GAIA turns the merge back with a reason and 
 | Case | What you do |
 |---|---|
 | The audit parked | [Choose what to do](#accepting-a-parked-finding) with each finding. |
+| Three audits in a row parked | [Say whether to go on](#after-three-parked-audits). |
 | The audit was interrupted | Ask Claude to run it again. |
 | The pull request comes from a fork | See [Fork pull requests](#fork-pull-requests). |
 | An [unattended run](/workflow/autonomy/#merging) wants to merge | Merge it yourself, or allow merging before the run. |
