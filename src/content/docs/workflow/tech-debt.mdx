@@ -37,10 +37,10 @@ Once a residual is 30 days old, [`/gaia-residue`](/maintenance/residue/) asks yo
 
 ### Findings on the branch's own code
 
-A finding on code the branch wrote is never just let go. The audit tries to fix it, whatever its severity. If it can't:
+A finding on code the branch wrote is never just let go. The audit [fixes most of them](/workflow/code-audit-team/#what-happens-to-findings). What happens to one left unfixed depends on its severity:
 
 - **Critical or Major** parks the pull request.
-- **Minor** is recorded as a residual.
+- **Minor** is recorded as a residual, such as one that [no user would notice](/workflow/code-audit-team/#minors-no-user-would-notice).
 
 <span id="named-reasons"></span>
 

@@ -71,6 +71,7 @@ When a sub-agent, a helper Claude starts for part of the job, needs you, your ma
 |---|---|
 | A question | Answer it in an interactive Claude Code session on that branch. |
 | An audit that did not clear | Ask Claude to fix what the pull request comment names and run the audit again. If the finding is by design, [accept it](/workflow/code-audit-team/#accepting-a-parked-finding) first. |
+| [Three audits that parked in a row](/workflow/code-audit-team/#after-three-parked-audits) | In an interactive session on that branch, tell Claude whether to stop or run the audit again. |
 | A merge | Review the pull request and merge it. GAIA has not checked that the audit cleared it. |
 | Work on `main` | Type `/gaia-next` in an interactive session. It offers the parked run first. |
 
@@ -130,7 +131,7 @@ Each run takes the first of these that exists:
 `/gaia-next` skips these jobs in every session, and says so:
 
 - A job another Claude session is working on.
-- A pull request this session gave up on, such as one waiting for a review. New activity on it puts it back.
+- A pull request this session gave up on, such as one waiting for a review, or one where you chose [**Stop here**](/workflow/code-audit-team/#after-three-parked-audits). New activity on it puts it back.
 - A security-sensitive tech-debt issue, unless GAIA can confirm that the repository is private. `/gaia-debt` [does not fix those](/workflow/debt/#issues-it-wont-fix), and you see only how many were left out.
 - A tech-debt issue `/gaia-debt` gave back because it no longer matches the code. It returns when the issue or the file it cites changes, and `/gaia-debt <n>` still takes it.
 

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "captured_at": "2026-12-29",
-  "gaia_commit": "4ebb96621a1fc2a5814f81613f378e299c80ebdd",
+  "captured_at": "2026-12-30",
+  "gaia_commit": "7df060f2b0198ab48e479cd46cb5da26fd0f9d66",
   "items": [
     {
       "kind": "agent",
@@ -27,7 +27,7 @@
       "name": "pr-reviewer",
       "description": "Dispatched by the PR Merge Workflow''s PR review step and by `gaia audit run`: one read-only, unanchored review of the whole pull request against its spec, written as a JSON array to the output file the dispatch names. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "8d60ad689987469394d6890c2488608fdcbef206cc1d59f11665c3ee5e30dce7",
+      "content_hash": "d3643f7be57e3e4201fd05491ea62916f87451130e1fdfa94daf97833fd15049",
       "excluded_from_docs": false
     },
     {
@@ -45,7 +45,7 @@
       "name": "worthiness-evaluator",
       "description": "Dispatched by `gaia audit run` and by the worthiness step: a keep/fix/delete verdict per changed test, written to the verdict file the dispatch names; proposes only, edits no test or source file. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "95297662bf3818130496755c9110f6f11d0f393834bfb2ae61684307cbaac728",
+      "content_hash": "84ce4267b683fdd71aae67f0d49c1b5b905e18d99d375af5c10a6087c77d3ee4",
       "excluded_from_docs": false
     },
     {
@@ -61,9 +61,9 @@
       "kind": "cli-subcommand",
       "path": ".gaia/cli/src/audit/index.ts",
       "name": "gaia audit",
-      "description": "audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist | --loop] [--wording] [--progress] [--keep-temp]",
+      "description": "audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist] [--wording] [--after-stop] [--progress] [--keep-temp]",
       "audience": "adopter",
-      "content_hash": "f230fa4e0ea482de5837fce9fc67887cc8631ee081041ad19b60e3acfc164cc7",
+      "content_hash": "10c3f36326a487dfa67d18dbd407ec5a29c55690f6f1b807051fb799fcbc5572",
       "excluded_from_docs": false
     },
     {
@@ -998,7 +998,7 @@
       "name": "block-handrolled-pr-poll.sh",
       "description": "PreToolUse hook: deny a hand-rolled pull-request merge wait, a shell loop",
       "audience": "adopter",
-      "content_hash": "82e42f7d240a28a2b90d35cd196cc41e47c8af61d37370fd9d74e18f8cad67c5",
+      "content_hash": "25305c8100e5b97497ad5c69608fae4e3381655b11093d7ae549c0c4562d323d",
       "excluded_from_docs": false
     },
     {
@@ -1220,7 +1220,7 @@
       "name": "pr-merge-audit-check-binding.sh",
       "description": "pr-merge-audit-check-binding.sh: which pull request the gated merge names, and the audit record check for that pull request's head.",
       "audience": "adopter",
-      "content_hash": "f6e79f6052686eaa59bd59f29fd162958d5f3a3cabc99c4cf24fdf936068e2b5",
+      "content_hash": "eb05d8d41faba310ecf373f99aed5a159657034276220b554f7c83d5a7910a9d",
       "excluded_from_docs": false
     },
     {
@@ -2076,7 +2076,7 @@
           28
         ]
       ],
-      "content_hash": "16b0f00a4e663dca005f52bbcf55256949fa60538af155cfc507257e167d7a11",
+      "content_hash": "dceb636b752a0b5e1145d3028362af9ab1acc9b2f8eb13da7613c2e6dae6871d",
       "excluded_from_docs": false
     },
     {
@@ -2127,7 +2127,7 @@
           191
         ]
       ],
-      "content_hash": "4c0d60cc5542c5aa61b2386512109867613724d4f6dfbae3358311a85c44f5d1",
+      "content_hash": "cbb83bc780af56ef5b6de3b5929f3acb6edf08d879a466072f37408bfa2207af",
       "excluded_from_docs": false
     },
     {
@@ -2155,7 +2155,7 @@
           176
         ]
       ],
-      "content_hash": "2a5df3764ee0c76e218ea8faeeacee0dc8e2d373bf7da5a7fec1b8600bc1eef4",
+      "content_hash": "a08d74b34eeced1eeb8f221af7dbf3d0b82c68c385339d1bfc210e830f1afd9d",
       "excluded_from_docs": false
     },
     {
@@ -2210,7 +2210,7 @@
           140
         ]
       ],
-      "content_hash": "49fc77b1003225bde017c268d5b8d5272d5605e434a0bbf4d45df422d8e1b4fd",
+      "content_hash": "4413da760ec68c3c8e68bd23bfbf30d392fc6654aded76c8c9c5ce94cd88754e",
       "excluded_from_docs": false
     },
     {
@@ -2493,7 +2493,7 @@
       "name": "work-lifecycle",
       "description": "How committed work goes from its first edit to a cleaned-up checkout. A session outside any GAIA skill follows all of it. A skill that sends you here takes the parts it names, and its own text wins where the two differ.",
       "audience": "adopter",
-      "content_hash": "cf412afd8f844de2ba94ddf80e8e8e302842887f868b57b0f8da9b014dc62b8f",
+      "content_hash": "b36b839582752ce50aaad9940eed451a2f24e09a0ba61b53a82399d48bbc4a1b",
       "excluded_from_docs": false
     },
     {
@@ -2560,7 +2560,7 @@
           30
         ]
       ],
-      "content_hash": "88d26932b4f42ef2d72c0f562713061f3ae6b63418df82783abc35e61b58ab0f",
+      "content_hash": "844ffb474527253ba7614503cd9e740271f76598ce258e7c19d4faf0e1c92979",
       "excluded_from_docs": false
     },
     {
@@ -2970,7 +2970,7 @@
       "name": "gaia-next",
       "description": "Does the next GAIA job, such as a parked or open pull request, a stopped debt fix, or the top tech-debt issue. Use when the user asks what to work on next, to continue GAIA work, or to run GAIA in a loop.",
       "audience": "adopter",
-      "content_hash": "3cbea3865415865a53be81bcc155868dc2309d99a096712a1ce10bddeedeaf1f",
+      "content_hash": "322fb66e46d2c3582699d767eb061a6b1fbac0d32e78d8c695434937a803682f",
       "excluded_from_docs": false
     },
     {
@@ -2988,7 +2988,7 @@
       "name": "gaia-release",
       "description": "Maintainer-only. Cuts a new GAIA release. Bumps the version, graduates the CHANGELOG, regenerates the manifest, opens the release PR, then tags on merge.",
       "audience": "contributor",
-      "content_hash": "7393c2b764898f8c47efe86442c6854763baadbe8c405a1634a069fae387bb51",
+      "content_hash": "c4c0c6ca6bf22609de9be08c282dbf3420cbbb807742bdec75a289d2456e8411",
       "excluded_from_docs": false
     },
     {
@@ -3462,7 +3462,7 @@
           33
         ]
       ],
-      "content_hash": "e37011862e1d249ed144ddba691fb2a7ebd19f905b0350f2b32a115a0f527c47",
+      "content_hash": "cee30ff4fb57d549c17a23e10938c78fe56fe39eacf68caf1b58c383d97dd163",
       "excluded_from_docs": false
     },
     {
@@ -3473,19 +3473,19 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          24,
-          26
+          23,
+          25
         ],
         [
-          38,
-          65
+          37,
+          64
         ],
         [
-          131,
-          133
+          142,
+          144
         ]
       ],
-      "content_hash": "d99ea6b878b8c6cc630b8b79f7a4adf43fe4ef7ae4b817b64911a15cbb64729b",
+      "content_hash": "7a88af64ba8ff00040cb18251321f2f7c660692cc80a9243a6438f49553e4257",
       "excluded_from_docs": false
     },
     {
@@ -3651,7 +3651,7 @@
       "name": "wiki/concepts/GAIA Next.md",
       "description": "GAIA Next",
       "audience": "adopter",
-      "content_hash": "ed4e47d0cd027441573306914b7a4de0b94f9d8d265194d574300f424f0af7ca",
+      "content_hash": "0f91285c76e7238a21a004317c2fb0c18edb9d251cf4b4166e26f81c2bd578e9",
       "excluded_from_docs": false
     },
     {
@@ -3894,15 +3894,15 @@
           64
         ],
         [
-          137,
-          149
+          155,
+          167
         ],
         [
-          159,
-          172
+          177,
+          190
         ]
       ],
-      "content_hash": "2226e6b033ebcb993286a6cca639f8118709b97026ba3ad521ae4ca8841b0942",
+      "content_hash": "febc23509e5aaada346158302c546e446c792896a62594da546946bf567060c8",
       "excluded_from_docs": false
     },
     {
@@ -4299,7 +4299,7 @@
       "name": "wiki/decisions/GAIA Next Give-Up Skip And Loop Pacing.md",
       "description": "GAIA Next Give-Up Skip and Loop Pacing",
       "audience": "adopter",
-      "content_hash": "b0bd9b6f5d58e42cc22524ffbde150a1b112b6f92147897378f90df1c7a7ce47",
+      "content_hash": "6e09380306c70bdf2a9da27a11ccbfeab64d68184e956a25c43c93fa0aede1cc",
       "excluded_from_docs": false
     },
     {
@@ -4557,7 +4557,7 @@
       "name": "wiki/decisions/Worthiness Audit.md",
       "description": "Worthiness Audit",
       "audience": "adopter",
-      "content_hash": "b0d5c17aa846d3542fd2f137566a5743d8ef6c155b0741e66c524a55ab64358c",
+      "content_hash": "0cc4c7f2c65b3f00217d2f355ad2e87f301d6d284e2fea235ecb7d35cd823725",
       "excluded_from_docs": false
     },
     {
@@ -4800,7 +4800,7 @@
       "name": "wiki/dependencies/pnpm-audit.md",
       "description": "pnpm-audit",
       "audience": "adopter",
-      "content_hash": "f3380ee57ae5073973aa4e944fdb0f6ef794552e0f3a0940aad2f02bf6efc40e",
+      "content_hash": "4a6ab1c5d90d514af160745dbb43f856e1104677284d9b0965473e25efc6785a",
       "excluded_from_docs": false
     },
     {
@@ -4937,18 +4937,18 @@
       "kind": "wiki-page",
       "path": "wiki/meta/consolidate-report.md",
       "name": "wiki/meta/consolidate-report.md",
-      "description": "Consolidate Report, 2026-12-29",
+      "description": "Consolidate Report, 2026-12-30",
       "audience": "contributor",
-      "content_hash": "0742425984345e4e7357b6cb9c36cf4fe74bf9a9959b80ab95c97c7333dbf5b2",
+      "content_hash": "55e36c4d4fa562fa85cf96eda137140aaf73bd9d6b03707f002155b0cb04df54",
       "excluded_from_docs": false
     },
     {
       "kind": "wiki-page",
       "path": "wiki/meta/lint-report.md",
       "name": "wiki/meta/lint-report.md",
-      "description": "Lint Report: 2026-12-29",
+      "description": "Lint Report: 2026-12-30",
       "audience": "contributor",
-      "content_hash": "6697188e6730495a96fc4c4882aeea23dbef9bf1393cc2e586da7f81adcda353",
+      "content_hash": "8a30a22fd4797cc18f3edee1d4c55a9389484aa6036548d332d81eedcd6da65f",
       "excluded_from_docs": false
     },
     {

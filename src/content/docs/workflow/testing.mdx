@@ -175,15 +175,16 @@ When a component handles keys or moves focus itself, such as a menu or a dialog,
 
 ### The worthiness step
 
-The audit runs this review beside its code review, then acts on each verdict:
+The audit runs this review beside its code review. It never changes a test because of a verdict:
 
 - **Keep.** Nothing more happens. The test is not reviewed again until it changes.
-- **Fix.** The audit tightens a test the pull request wrote, in the same round as its other fixes. If the pull request only edited an older test, the audit records the verdict as a [residual](/maintenance/residue/#what-a-residual-is) for you to decide on later.
-- **Delete.** The audit records the verdict as a residual and leaves the test in place.
+- **Fix** or **Delete.** The audit records the verdict as a [residual](/maintenance/residue/#what-a-residual-is) and leaves the test as it is.
 
-A test that a fix changed is judged again at the end, and that verdict is only recorded.
+A test that one of the audit's fixes changed is judged again at the end.
 
-To remove a test marked for deletion, ask Claude. [`/gaia-residue`](/maintenance/residue/) also brings it up later, and can turn it into a tech debt issue.
+To tighten or remove a test marked **Fix** or **Delete**, ask Claude. [`/gaia-residue`](/maintenance/residue/) also brings up the verdict later, and can turn it into a tech debt issue.
+
+If you asked for a test and no test really proves the case you named, the code review reports that, and the audit fixes it.
 
 #### Before the merge
 
