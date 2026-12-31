@@ -143,7 +143,7 @@ The pull request opens as a [draft](/reference/gates/#draft-pull-requests), whic
 
 ## 5. Audit
 
-GAIA audits pull requests before merge, including small ones. One that [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) gets a lighter review instead.
+GAIA audits pull requests before merge, including small ones. One that [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) gets a lighter review, or none when it changes only comments, docs, or class names.
 
 1. For a riskier change, Claude asks whether to run the deeper [specialist audit](/workflow/code-audit-team/#the-specialist-audit). Otherwise it asks after a clean audit.
 2. The [audit](/workflow/code-audit-team/) reviews the code and its tests while CI runs, fixes what it can, and either clears the pull request or parks it with the reason.
@@ -192,6 +192,8 @@ GAIA leaves the branch and worktree in place when removing them would lose work:
 - Your main checkout is on that branch with uncommitted changes.
 
 Claude tells you what is left and how to keep or discard it. Each new session lists worktrees that nobody is using, and Claude removes one only when you name it.
+
+GAIA also keeps the worktree when you started Claude inside it, because deleting the folder would break the session. Claude gives you the cleanup command. Close the session, then run it from the main checkout.
 
 ## Who does what
 

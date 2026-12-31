@@ -100,7 +100,7 @@ Three workflows ship in `.github/workflows/`. None of them runs Claude. The audi
 
 ### Tests
 
-`tests.yml` has three checks you can require. GitHub also lists the job behind the first one.
+`tests.yml` has three checks you can require. GitHub also lists the two jobs behind the first one.
 
 #### Vitest and Playwright
 
@@ -113,7 +113,14 @@ This check runs when a pull request changes anything under `apps/` or `packages/
 
 It skips a `chore(deps)` pull request that changes only package manifests.
 
-The work runs in a job named `App suite (Node pinned)`, on the Node version in `.node-version`. GitHub lists `Vitest and Playwright` only once that job ends.
+The work runs in two jobs at the same time, on the Node version in `.node-version`:
+
+| Job | What it runs |
+|---|---|
+| `App suite (vitest, Node pinned)` | The unit tests |
+| `App suite (playwright, Node pinned)` | Typecheck, lint, Knip, and Playwright |
+
+`Vitest and Playwright` passes only when both jobs do. GitHub lists it only once both have ended.
 
 Until then, `gh pr checks --required --watch` does not see that check, so a script of yours that waits with it can finish too early. Ask Claude to fix it:
 

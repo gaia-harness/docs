@@ -77,12 +77,14 @@ Use the gaia wiki CLI to tell me why /gaia-wiki reports drift: run gaia wiki sta
 
 1. **`begin`** runs on the `wiki/<YYYY-MM-DD-HHMM>` branch `/gaia-wiki` already created, in a worktree by default. It refuses `main` and `master`.
 2. **`commit`** commits every stage's `wiki/` edits as one commit, `wiki: <date> <time> UTC`. It refuses when other changes are present, and does nothing when nothing changed.
-3. **`finish`** publishes the pull request, in two calls (see below).
+3. **`finish`** publishes the pull request, in one or two calls (see below).
 4. **`refresh-nudge`** updates the statusline's wiki nudge after the merge.
 
 #### What `finish` does
 
-The first call pushes the branch, opens a draft pull request, and stops with a non-zero exit. `/gaia-wiki` then runs the [PR review](/workflow/code-audit-team/#the-pr-review) and calls `finish` again. The second call:
+`finish` pushes the branch and opens a draft pull request. When the pull request [needs no review](/workflow/code-audit-team/#pull-requests-that-need-no-review), the same call goes on.
+
+Otherwise it stops with a non-zero exit. `/gaia-wiki` runs the [PR review](/workflow/code-audit-team/#the-pr-review) and calls `finish` again. Then `finish`:
 
 1. Posts the `GAIA-Audit` status if the head has none, marking the wiki-only change as outside [the audit](/workflow/code-audit-team/)'s scope.
 2. Marks the pull request ready. If that fails, it stays an open draft.

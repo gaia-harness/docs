@@ -50,6 +50,7 @@ The pre-merge audit. For what it does for a reader, see [The Audit](/workflow/co
 
 ```
 gaia audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist] [--wording] [--after-stop] [--progress] [--keep-temp]
+gaia audit exempt --root <abs worktree> --base <merge base> --head <commit>
 gaia audit gate-paths < <changed paths>
 gaia audit specialist-question --pr <n> [--root <abs worktree>] [--answer yes|no]
 gaia audit runs --pr <n> [--root <abs worktree>]
@@ -130,6 +131,16 @@ With `--answer`, it records that answer for the pull request before it decides. 
 
 `runs` prints a table of a pull request's audit runs on this machine, and an estimate for the next audit of each kind. Each row has the run's outcome, its findings raised, fixed, and left, its cost, and its time with and without the CI wait. The estimate needs five past full runs of that kind.
 
+#### `exempt`
+
+`exempt` decides whether a pull request [needs no audit and no review](/workflow/code-audit-team/#pull-requests-that-need-no-review). The merge hook runs it too, from the main checkout's bundle. It names the first file it cannot prove.
+
+| Exit | Meaning |
+|---|---|
+| 0 | `exempt <head>` |
+| 1 | `not exempt: <why>` |
+| 2 | It could not decide |
+
 #### `gate-paths`
 
 `gate-paths` is the [Quality Gate](/reference/gates/#quality-gate)'s Quick check. It reads changed paths on stdin, and exits 0 when one affects the gate and 40 when none does.
@@ -174,6 +185,7 @@ gaia setup write-isolation-policy <always-worktree|prefer-worktree|prefer-branch
 gaia setup write-sandbox-recommendation <true|false>
 gaia setup record <id> <applied|declined|not-applicable>
 gaia setup drift [--features <path>]
+gaia setup runs-on-pull-request --base <branch> < <workflow file>
 ```
 
 `drift` lists setup features from `.gaia/setup-features.json` with no recorded decision; `/setup-gaia` and `/update-gaia` act on it.

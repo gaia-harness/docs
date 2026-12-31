@@ -39,7 +39,7 @@ The statusline shows <Nudge cmd="update-deps" text="📦 /update-deps (N outdate
 
 1. **Previews** the [security fixes](#security-advisories-first) and [updates](#preview-and-decision), and asks what to skip.
 2. **Checks your `overrides:` entries**, which force a package's version. One is removed only when nothing breaks without it and no advisory reaches a new version or dependency path. If this check cannot run, every entry stays and the final report says why.
-3. **Applies minor and patch updates.**
+3. **Applies minor and patch updates** together. If the quality gate fails, Claude makes one round of code fixes, then undoes the update for the one package or group that still breaks it. When no single one is to blame, all of the updates are undone.
 4. **Applies major updates**, one group at a time, each with its migration. A group that still fails the quality gate after one fix attempt is undone and reported as skipped.
 5. **Refreshes sub-dependencies**, the packages your packages depend on. If the quality gate fails, this step is undone and the run goes on.
 6. **Applies the security fixes.**

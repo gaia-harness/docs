@@ -7,7 +7,7 @@ GAIA's rule is to test what matters, after the code exists.
 
 - **When you need it.** Claude wrote a test you did not expect, or left one out, and you want to know [why](#what-gets-a-test).
 - **What you do.** You don't need to ask for tests. Say how the feature should behave, because that is what gets tested. GAIA's [test review](#the-worthiness-step) can recommend deleting a test, but leaves that to you.
-- **What Claude does for you.** Claude writes each test [where it belongs](#where-tests-go). During the [audit](/workflow/code-audit-team/), a separate reviewer [judges every test](#the-worthiness-review) the change touched in the React app. GAIA checks before the merge that every one was judged.
+- **What Claude does for you.** Claude writes each test [where it belongs](#where-tests-go). During the [audit](/workflow/code-audit-team/), a separate reviewer [judges the tests](#the-worthiness-review) your change touched in the React app. GAIA checks before the merge that none was missed.
 
 ## What gets a test
 
@@ -129,7 +129,7 @@ To run the same Playwright tests against your backend, swap in builders that add
 
 ## How GAIA judges tests
 
-A test that passes may still check nothing. GAIA has every test judged by something other than the session that wrote it, and has the tests for security fixes written separately from the code.
+A test that passes may still check nothing. GAIA has tests judged by something other than the session that wrote them, and has the tests for security fixes written separately from the code.
 
 ### Security tests
 
@@ -183,7 +183,7 @@ The audit runs this review beside its code review, then acts on each verdict:
 
 A **Fix** verdict alone never starts a round of fixes or stops the merge. When the audit has nothing else to fix, or cannot tighten the test, it records the verdict.
 
-A test that one of the audit's fixes changed is judged again at the end.
+The audit does not judge a test again after one of its own fixes changes it. Its summary counts that test as not judged, and the next audit of the pull request, if there is one, judges it.
 
 #### Recorded verdicts
 
@@ -195,7 +195,7 @@ If you asked for a test and no test really proves the case you named, the code r
 
 #### Before the merge
 
-GAIA checks that every changed test has a verdict for its current content. If one was missed, Claude has it judged, tells you about a fix or delete verdict, and merges without changing the test. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
+GAIA checks that the audit recorded every changed test, as judged or not judged. If a test was missed, Claude has it judged, tells you about a fix or delete verdict, and merges without changing the test. A pull request that [needs no review](/workflow/code-audit-team/#pull-requests-that-need-no-review) skips this check. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
 
 ## Testing another stack
 

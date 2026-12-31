@@ -226,7 +226,11 @@ Never check the fork's branch out. That puts its hooks and scripts in your worki
 - **Claude:** runs the audit and merges once it is clean.
 - **You:** decide what happens when the audit parks, meaning it stops with a reason for you to settle. See [Accepting a parked finding](/workflow/code-audit-team/#accepting-a-parked-finding).
 
-Pull requests [outside the audit's scope](/workflow/code-audit-team/#what-the-audit-covers), and `chore(deps)` ones that only change dependency manifests, skip the audit. They need a [PR review](#pr-review-not-complete) instead. While the [autonomy switch](/workflow/autonomy/#merging) is on, every merge also needs its permission.
+Pull requests [outside the audit's scope](/workflow/code-audit-team/#what-the-audit-covers), and `chore(deps)` ones that only change dependency manifests, skip the audit. They need a [PR review](#pr-review-not-complete) instead, unless they change [only comments, docs, or class names](/workflow/code-audit-team/#pull-requests-that-need-no-review).
+
+In a private repository on GitHub Free, GitHub cannot wait for CI, so GAIA holds Claude's merge of a skipped pull request until [GAIA's CI checks](/getting-started/setup-gaia/#private-repositories-on-github-free) pass, if [they run for it](/getting-started/setup-gaia/#when-your-main-branch-is-not-main).
+
+While the [autonomy switch](/workflow/autonomy/#merging) is on, every merge also needs its permission.
 
 #### Scheduled audit accept
 
@@ -236,7 +240,7 @@ Pull requests [outside the audit's scope](/workflow/code-audit-team/#what-the-au
 
 #### PR review not complete
 
-- **Stops:** merging a pull request that skips the audit until its [PR review](/workflow/code-audit-team/#the-pr-review) has run in this checkout and every finding is settled.
+- **Stops:** merging a pull request that [needs a PR review instead of the audit](/workflow/code-audit-team/#pull-requests-that-get-the-pr-review) until its [PR review](/workflow/code-audit-team/#the-pr-review) has run in this checkout and every finding is settled.
 - **Why:** nobody would have read it otherwise. An audited pull request needs no separate review.
 - **Claude:** runs the review, makes the fixes, and tries again. If anything else was added after the review, other than a catch-up merge from `main`, Claude runs the audit.
 - **You:** step in only when the review stops for you, such as a fix Claude cannot make.
@@ -266,7 +270,7 @@ The review's record stays in the checkout that ran it, so merging from another c
 
 #### Worthiness verdict
 
-- **Stops:** a merge when a test the pull request changed in the React app has no record from the [worthiness review](/workflow/testing/#the-worthiness-review).
+- **Stops:** a merge when a test the pull request changed in the React app has no record from the [worthiness review](/workflow/testing/#the-worthiness-review). A pull request that [needs no review](/workflow/code-audit-team/#pull-requests-that-need-no-review) is let through.
 - **Also stops:** a merge when GAIA cannot read the tests. A story file may use the format from before GAIA 2.3.0 or a shape GAIA does not support, or TypeScript may be missing or a 7.x release.
 - **Why:** the review judges whether each test can fail for a real reason and is worth keeping. This gate checks only that the review happened, not its verdict.
 - **Claude:** runs the review, or fixes what kept GAIA from reading the tests, and tries again. The audit rewrites a story file it cannot read, so an unreadable one rarely reaches the merge.
