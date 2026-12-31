@@ -69,7 +69,7 @@ When a fix changes code, a separate session reviews it without seeing the reason
 If a fix broke something, the audit makes one repair and reviews that too. If the problem remains:
 
 - **A Critical, Major, or security problem** parks the audit, which names it.
-- **A Minor** is recorded, and the audit goes on.
+- **Any other Minor** is recorded, and the audit goes on.
 
 A Minor that is rare and harmless, or that [no user would notice](#minors-no-user-would-notice), is recorded without a repair.
 
@@ -362,7 +362,9 @@ The full unit test suite and the [Playwright](https://playwright.dev/) tests are
 - **CI runs it.** A check the audit [waits for](#failing-ci) runs those tests. The Tests workflow GAIA ships does.
 - **Your code changes stay inside `apps/` and `packages/`.**
 
-The audit then runs only the tests related to each of its fixes. A red check in CI is a finding, and the audit fixes it. When either condition is not met, the audit runs the tests itself.
+The audit then runs only the tests related to each of its fixes, and handles a red check as [Failing CI](#failing-ci) describes. Otherwise, it runs the tests itself.
+
+It also runs the full unit test suite itself when a package you added has a `test:ci` script but no `test:lint-staged` script, which runs only the tests for changed files. Ask Claude to add one.
 
 ### What it checks
 
@@ -417,14 +419,14 @@ GAIA compares the files to prove it. One change it cannot prove sends the whole 
 - A comment that instructs a tool, such as `eslint-disable`.
 - A class name chosen by a condition.
 - Markdown that your app may load as content.
-- Markdown that Claude reads as instructions, such as a rule, or a wiki page that `CLAUDE.md`, a rule, or a skill points to. These always get the audit. See [Wiki wording](#wiki-wording).
+- Markdown that Claude reads as instructions, such as a rule, or a wiki page that `CLAUDE.md`, a rule, or a skill points to. Editing a rule, a skill, or such a page gets the audit. See [Wiki wording](#wiki-wording).
 
 ### Pull requests that get the PR review
 
 These get the lighter [PR review](#the-pr-review) instead of the audit:
 
-- **Docs GAIA cannot prove**, such as a change to `docs/` that adds an image.
-- **Other GAIA files** in `.claude/` and `.gaia/`.
+- **Docs outside `apps/` and `packages/`** with a change GAIA cannot prove, such as an image added to `docs/`.
+- **GAIA files [the audit does not cover](#what-the-audit-covers)** in `.claude/` and `.gaia/`.
 - **Dependency versions**, when the title starts with `chore(deps):` or `chore(deps-dev):`.
 
 ### Wiki wording

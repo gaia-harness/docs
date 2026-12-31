@@ -53,7 +53,7 @@ If a proxy or load balancer handles HTTPS for your app, it has to send two heade
 | `X-Forwarded-Proto` | `https` |
 | `Host` | The original value, unchanged |
 
-Without them, the app takes its own address for a different one, and its forms fail with a 400 error.
+Without them, the app works out the wrong address for itself, and its forms fail with a 400 error.
 
 ## The Dockerfile
 

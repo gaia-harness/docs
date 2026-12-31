@@ -46,7 +46,7 @@ Every maintenance command except `/gaia-forensics` follows the same pattern:
 1. **It starts from the main checkout.** Inside a linked worktree it stops and names the main checkout. Open Claude Code there and run the command again.
 2. **It checks that `main` is current.** It offers to pull when your GAIA version is behind the remote's, and stops until you push when `main` has [unpushed commits](/reference/gates/#out-of-date-or-unpushed-main).
 3. **It works on a branch of its own**, by default in a worktree cut from `main`, following your team's [isolation policy](/workflow/work-lifecycle/#3-isolate).
-4. **It opens a draft pull request**, cleared by the [audit](/workflow/code-audit-team/) or the lighter [PR review](/workflow/code-audit-team/#the-pr-review). One that changes only docs [needs neither](/workflow/code-audit-team/#pull-requests-that-need-no-review). Whether it merges on its own depends on the command. See [who merges what](/workflow/work-lifecycle/#6-merge).
+4. **It opens a draft pull request**, cleared by the [audit](/workflow/code-audit-team/) or the lighter [PR review](/workflow/code-audit-team/#the-pr-review). One that changes only docs [needs neither](/workflow/code-audit-team/#pull-requests-that-need-no-review). Whether a pull request merges on its own depends on the command. See [who merges what](/workflow/work-lifecycle/#6-merge).
 5. **It cleans up** the worktree and branch, and pulls `main`. A worktree with unmerged work is kept, and Claude tells you how to keep or discard it.
 
 `/update-deps` and `/update-gaia` can also be run again from their own worktree, to continue a stopped run.

@@ -129,7 +129,7 @@ To run the same Playwright tests against your backend, swap in builders that add
 
 ## How GAIA judges tests
 
-A test that passes may still check nothing. GAIA has every test judged by something other than the session that wrote it, and has the tests for security fixes written separately from the code.
+A test that passes may still check nothing. GAIA has tests judged by something other than the session that wrote them, and has the tests for security fixes written separately from the code.
 
 ### Security tests
 
@@ -195,7 +195,7 @@ If you asked for a test and no test really proves the case you named, the code r
 
 #### Before the merge
 
-GAIA checks that the audit recorded every changed test, as judged or not judged. A pull request that [needs no review](/workflow/code-audit-team/#pull-requests-that-need-no-review) skips this check. If a test was missed, Claude has it judged, tells you about a fix or delete verdict, and merges without changing the test. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
+GAIA checks that the audit recorded every changed test, as judged or not judged. If a test was missed, Claude has it judged, tells you about a fix or delete verdict, and merges without changing the test. A pull request that [needs no review](/workflow/code-audit-team/#pull-requests-that-need-no-review) skips this check. See [the worthiness verdict gate](/reference/gates/#worthiness-verdict).
 
 ## Testing another stack
 
