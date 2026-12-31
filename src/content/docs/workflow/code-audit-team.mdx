@@ -11,7 +11,7 @@ GAIA checks your code twice. The [Quality Gate](#quality-gate) checks each commi
 
 - **When you need it.** You want to know what your code has to pass, or an audit has parked, meaning it [stopped and needs your decision](#accepting-a-parked-finding).
 - **What you do.** Usually nothing, because GAIA runs both checks on its own. When an audit parks, settle what stopped it. You can have a finding fixed, dispute it, or accept it.
-- **What Claude does for you.** Claude fixes what the checks find, in your session and [not on GitHub Actions](#why-the-audit-runs-locally). GAIA holds the merge until the audit clears the latest commit. A pull request [the audit skips](#what-the-audit-covers) needs a lighter [PR review](#the-pr-review) instead.
+- **What Claude does for you.** Claude fixes what the checks find, in your session and [not on GitHub Actions](#why-the-audit-runs-locally). GAIA holds the merge until the audit clears the latest commit. Some pull requests [skip the audit](#what-the-audit-covers).
 
 ## The audit
 
@@ -47,7 +47,7 @@ The audit starts as soon as the branch is pushed. Then it:
 2. [Reviews](#the-code-review) the whole change and [judges its tests](/workflow/testing/#the-worthiness-review) while CI runs.
 3. Posts [what it found](#what-lands-in-the-pull-request) on the pull request.
 4. [Fixes](#what-happens-to-findings), in one round, what the review and [CI](#failing-ci) found.
-5. Runs the [Quality Gate](#quality-gate) on the finished change.
+5. Runs the [Quality Gate](#quality-gate) on the finished change, except [the tests it leaves to CI](#tests-the-audit-leaves-to-ci).
 6. [Reviews its own fixes](#its-own-fixes) and waits for CI on them.
 7. Publishes [one verdict](#the-verdict).
 
@@ -66,7 +66,12 @@ A private repository on GitHub Free cannot have required checks, so the audit wa
 
 When a fix changes code, a separate session reviews it without seeing the reasoning of the sub-agent that wrote it. This adds a few minutes. An audit that fixes nothing, or only comments and docs, skips it.
 
-If a fix broke something, the audit makes one repair and reviews that too. If the problem remains, the audit parks and names it. The exception is a small break that is rare and harmless, or that [no user would notice](#minors-no-user-would-notice). The audit only records it.
+If a fix broke something, the audit makes one repair and reviews that too. If the problem remains:
+
+- **A Critical, Major, or security problem** parks the audit, which names it.
+- **A Minor** is recorded, and the audit goes on.
+
+A Minor that is rare and harmless, or that [no user would notice](#minors-no-user-would-notice), is recorded without a repair.
 
 The audit checks the wording of its fixes only when you ask:
 
@@ -161,7 +166,7 @@ An audit parks when:
 - A finding conflicts with something you asked for.
 - GAIA still [cannot read the tests](/reference/gates/#worthiness-verdict) the pull request changed.
 - The [Quality Gate](#quality-gate) or [CI](#failing-ci) still fails after the audit's fixes, or CI fails for a reason your change did not cause.
-- Something [its own fix broke](#its-own-fixes) is still broken after one repair.
+- A Critical, Major, or security problem that [its own fix caused](#its-own-fixes) is still there after one repair.
 - `main` has no required checks, on a GitHub plan that offers them. Have a repo admin run [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) to set them up.
 - The pull request conflicts with `main`. Ask Claude to merge `main` in and run the audit again.
 - [The branch moved](#while-it-runs) during the audit. Ask Claude what changed before you run it again.
@@ -328,7 +333,7 @@ The PR review reads the pull request as a whole, without seeing the audit's find
 It runs in two places:
 
 - **Inside the specialist audit.** Findings are fixed or recorded much as the audit's own are.
-- **Before merging a pull request [the audit skips](#what-the-audit-covers).** Claude fixes each finding, dismisses it with evidence, or files it as an issue. The merge [waits until every finding is decided](/reference/gates/#pr-review-not-complete).
+- **Before merging a pull request [that needs it instead of the audit](#pull-requests-that-get-the-pr-review).** Claude fixes each finding, dismisses it with evidence, or files it as an issue. The merge [waits until every finding is decided](/reference/gates/#pr-review-not-complete).
 
 ## Quality Gate
 
@@ -345,10 +350,19 @@ A commit of only Markdown, `.claude/` files, wiki pages, or images runs only the
 On a pull request the audit will review, GAIA leaves some steps to a check that runs anyway:
 
 - **Typecheck, lint, and the unit tests the change affects** run in the [pre-commit hook](/workflow/git-conventions/#pre-commit), as part of the commit. If a changed file is outside what the hook checks, such as one in a shared package, GAIA runs these steps itself first.
-- **End-to-end tests, the dev server, and the build** run in the audit. Before the commit, Claude runs only the Playwright tests the work added or changed.
+- **End-to-end tests, the dev server, and the build** run in the audit, which can [leave the end-to-end tests to CI](#tests-the-audit-leaves-to-ci). Before the commit, Claude runs only the Playwright tests the work added or changed.
 - **The exception** is a change to the environment variables the app reads. GAIA then runs the dev server step before the commit too, because only you can set a missing value.
 
 Any other commit, such as a dependency update or work that ends without a pull request, gets every step first.
+
+#### Tests the audit leaves to CI
+
+The full unit test suite and the [Playwright](https://playwright.dev/) tests are the slowest checks. The audit leaves each one to CI when both of these are true:
+
+- **CI runs it.** A check the audit [waits for](#failing-ci) runs those tests. The Tests workflow GAIA ships does.
+- **Your code changes stay inside `apps/` and `packages/`.**
+
+The audit then runs only the tests related to each of its fixes. A red check in CI is a finding, and the audit fixes it. When either condition is not met, the audit runs the tests itself.
 
 ### What it checks
 
@@ -387,13 +401,31 @@ GAIA's own workflows commit a passing gate without asking, because each has its 
 
 The audit covers your application code, including everything under `apps/` and `packages/`, and any new folder you add. It also covers shell scripts and Claude's instructions and settings, such as `CLAUDE.md`, rules, skills, and hooks.
 
-It skips a pull request that changes only:
+It skips two kinds of pull request. The [commit hooks](/workflow/git-conventions/#native-git-hooks) and CI still run on both.
 
-- Wiki pages, `docs/`, and root Markdown. A wiki page that `CLAUDE.md`, a rule, or a skill points to is still audited, because Claude may follow it as instructions. See [Wiki wording](#wiki-wording).
-- Other GAIA files in `.claude/` and `.gaia/`.
-- Dependency versions, when the title starts with `chore(deps):` or `chore(deps-dev):`.
+### Pull requests that need no review
 
-A skipped pull request gets the [PR review](#the-pr-review) instead.
+A pull request merges with no audit and no PR review when it changes only these:
+
+- **Comments** in JavaScript and TypeScript files.
+- **Class names** written as plain text in those files, such as `className="p-4"`.
+- **Docs**, meaning Markdown such as wiki pages, READMEs, and `docs/`.
+
+GAIA compares the files to prove it. One change it cannot prove sends the whole pull request to the audit or the PR review. Examples:
+
+- A comment in a shell, YAML, or CSS file.
+- A comment that instructs a tool, such as `eslint-disable`.
+- A class name chosen by a condition.
+- Markdown that your app may load as content.
+- Markdown that Claude reads as instructions, such as a rule, or a wiki page that `CLAUDE.md`, a rule, or a skill points to. These always get the audit. See [Wiki wording](#wiki-wording).
+
+### Pull requests that get the PR review
+
+These get the lighter [PR review](#the-pr-review) instead of the audit:
+
+- **Docs GAIA cannot prove**, such as a change to `docs/` that adds an image.
+- **Other GAIA files** in `.claude/` and `.gaia/`.
+- **Dependency versions**, when the title starts with `chore(deps):` or `chore(deps-dev):`.
 
 ### Wiki wording
 

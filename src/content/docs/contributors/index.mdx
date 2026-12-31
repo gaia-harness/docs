@@ -42,9 +42,9 @@ GAIA and Claude run all of this. You don't start any of it by hand.
 2. **Verify.** Once per pull request, Claude checks for statements in GAIA's own text that the branch made false, then runs the [verification runner](#the-verification-runner).
 3. **Push.** The pre-push hook runs the release-bundle checks, plus Knip on the web app or the CLI when the branch changes it.
 4. **Audit.** Claude runs [`gaia audit run`](/contributors/cli/#gaia-audit) locally right after the push. It reviews the pull request while the [required checks](/contributors/ci/) run, fixes what both find in one round, and publishes one verdict.
-5. **Merge.** The merge hook allows a merge only on a clean verdict for the pull request's current head.
+5. **Merge.** The merge hook allows a merge of an audited pull request only on a clean verdict for its current head.
 
-A pull request outside the audit's scope, or a manifest-only `chore(deps)` one, takes the [PR review](/workflow/code-audit-team/#the-pr-review) instead of [the audit](/workflow/code-audit-team/).
+A pull request outside the audit's scope, or a manifest-only `chore(deps)` one, takes the [PR review](/workflow/code-audit-team/#the-pr-review) instead of [the audit](/workflow/code-audit-team/). One that changes [only comments, docs, or class names](/workflow/code-audit-team/#pull-requests-that-need-no-review) takes neither.
 
 #### The verification runner
 

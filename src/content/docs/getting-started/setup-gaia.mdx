@@ -96,9 +96,15 @@ These apply even when someone merges on github.com, though repo admins can still
 
 GitHub Free has no branch protection or required checks for private repositories ([compare plans](https://github.com/pricing#compare-features)), so setup cannot turn them on.
 
-- **GAIA still checks Claude's merges.** On a pull request into `main`, [the audit](/workflow/code-audit-team/#the-audit) waits for the CI checks in the table above, and Claude cannot merge until the audit is clean.
-- **A pull request [the audit skips](/workflow/code-audit-team/#what-the-audit-covers)** needs a [PR review](/workflow/code-audit-team/#the-pr-review) instead, which does not wait for CI.
+- **GAIA still checks Claude's merges.** Claude cannot merge until the CI checks in the table above pass on a pull request they run for. The pull request also needs its [audit or PR review](/workflow/code-audit-team/#what-the-audit-covers), if it takes one.
 - **Nothing holds the merge button on github.com.** It can land a pull request with failing CI or no audit. Ask Claude to merge instead.
+- **If you upgrade or go public**, run `/setup-gaia` again to turn on branch protection and the required checks.
+
+##### When your main branch is not `main`
+
+The CI checks run only for the branches `.github/workflows/tests.yml` names, and it ships naming `main`. If your main branch has another name, setup leaves the CI checks off the required list, because they would never report and would block every pull request.
+
+Setup tells you which line to change. Once that change is on your main branch, run `/setup-gaia` again.
 
 ##### When a release adds a check
 

@@ -98,7 +98,7 @@ Claude cannot edit the log. GAIA clears a branch's entries once the branch is go
 ## Merging
 
 - **`may_merge: false`** parks the run before every merge, so you merge.
-- **`may_merge: true`** lets the run merge once the audit has cleared the pull request's latest commit. A pull request [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) needs a [PR review](/workflow/code-audit-team/#the-pr-review) instead. The same [merge gate](/reference/gates/#merge-without-the-audit) applies when you are there.
+- **`may_merge: true`** lets the run merge once the audit has cleared the pull request's latest commit. A pull request [the audit skips](/workflow/code-audit-team/#what-the-audit-covers) needs a [PR review](/workflow/code-audit-team/#the-pr-review) instead, if it needs one. The same [merge gate](/reference/gates/#merge-without-the-audit) applies when you are there.
 
 ## Run it in a loop
 
