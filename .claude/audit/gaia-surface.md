@@ -1,6 +1,6 @@
 # GAIA's actual surface
 
-Verified against gaia `ab6603be0` (the 2.5.0 release candidate), 2027-01-02. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
+Verified against gaia `aa4db5328` (the 2.5.1 release candidate), 2027-01-02. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
 
 Read by the `docs-audit` agent and the `source-survey` skill at start, and by anyone checking whether something ships.
 

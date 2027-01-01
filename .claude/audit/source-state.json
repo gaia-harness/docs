@@ -1,7 +1,7 @@
 {
   "version": 1,
   "captured_at": "2027-01-02",
-  "gaia_commit": "ab6603be06823ebe9b35d68c5d65e67a438d89fd",
+  "gaia_commit": "aa4db5328b1852dbeb0952885e89a134f952952a",
   "items": [
     {
       "kind": "agent",
@@ -279,7 +279,7 @@
       "name": "gaia packages sync-settings",
       "description": "sync-settings [--check] [--repo-root <path>] Generate <package>/.claude/settings.json and its copy of the usage mod.",
       "audience": "adopter",
-      "content_hash": "97f30dcd40c26fded968f3c0005832d0f045bdcf132b391bb2635f811f50d2e1",
+      "content_hash": "7b3290ae71622743ea1a6d11dd1712c534e8f2c3b38fa8880aba79784f837283",
       "excluded_from_docs": false
     },
     {
@@ -1298,7 +1298,7 @@
           98
         ]
       ],
-      "content_hash": "b8f8c4b846eef55e8972e8cf9b7840c42b0712b76afd570adb172aa951805fe9",
+      "content_hash": "cd14ddc7b5d025035012527837da4454c2ac0a629849a6e98547377b63cf0e2c",
       "excluded_from_docs": false
     },
     {
@@ -3093,7 +3093,7 @@
       "name": "setup-gaia",
       "description": "Runs the single post-init onboarding. Detects the situation and runs only the owed phases; safe to re-run. --reconfigure re-asks the sandbox (an admin's answer also sets the team sandbox-recommendation, asked on its own only when that answer cannot), isolation-policy, squash-only-merge, and statusline decisions.",
       "audience": "adopter",
-      "content_hash": "86ffff6ed08bba7c1dffc3dda5a28c27cf7ef792c60c4a2c9e43d3b63468b274",
+      "content_hash": "46c3e9d157ce5a3333c0f3afabffb2e19cc5b4ec08ef7565da04ccf77c2e1bd6",
       "excluded_from_docs": false
     },
     {
@@ -3968,7 +3968,7 @@
       "name": "wiki/concepts/Package Descriptor.md",
       "description": "Package Descriptor",
       "audience": "adopter",
-      "content_hash": "4d253b00d9b6b845f14dc5bf7af1508f14fcb651adeaf3c06a26c26afe1a2d79",
+      "content_hash": "7450a710326f0f76df6634885de6ea6f35de55d5a84efc2fc2f77b90f9f0fae1",
       "excluded_from_docs": false
     },
     {
@@ -4489,7 +4489,7 @@
       "name": "wiki/decisions/Stories as Tests.md",
       "description": "Decision: Stories Are the Component Tests",
       "audience": "adopter",
-      "content_hash": "ff233a3e1107404924d294354a3585acf94f3c1451f28ec942125982c418c7b1",
+      "content_hash": "6b5802bebc435af33eefcdd1ba2c0efc5cd785d60cfc5a85eb48210d7065a20a",
       "excluded_from_docs": false
     },
     {
@@ -4746,7 +4746,7 @@
       "name": "wiki/dependencies/Vitest.md",
       "description": "Vitest",
       "audience": "adopter",
-      "content_hash": "f067f21413808472ab87917ceb819c5f85890847b28640742d14eb7f2ba67a9b",
+      "content_hash": "b4cd7a35310df4131b56e0b17799f646bc1600e030f57920651978d815022572",
       "excluded_from_docs": false
     },
     {
@@ -5002,7 +5002,7 @@
       "name": "wiki/meta/lint-report.md",
       "description": "Lint Report: 2027-01-02",
       "audience": "contributor",
-      "content_hash": "92752e3b88ab7383e79256a344b39831ca90c4b6477e05c80a064df3c6ce83ae",
+      "content_hash": "0f34d70d09d74c24d85db71664191e7cfff3d15d68c3e6bab8d3e326193ceb36",
       "excluded_from_docs": false
     },
     {
