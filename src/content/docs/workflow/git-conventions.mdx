@@ -19,14 +19,16 @@ The hooks live in `.githooks/`, and `pnpm install` turns them on. They also run 
 
 | Hook | What it does |
 |---|---|
-| [`pre-commit`](#pre-commit) | Typechecks, lints, and tests what you staged. |
+| [`pre-commit`](#pre-commit) | Finds copied lists of values, then typechecks, lints, and tests what you staged. |
 | `commit-msg` | Checks the message against [Conventional Commits](#conventional-commits). |
 | [`pre-push`](#pre-push) | Finds unused files, exports, and dependencies in the web app. |
 | `post-commit` | Links the session's [record of your prompts](/reference/gaia-folder/#session-records) to the branch, after a commit Claude makes. It never stops a commit. |
 
 ### `pre-commit`
 
-This runs for each package with staged source files:
+On every commit, the hook first looks for a [list of values that is copied](/reference/gates/#duplicate-value-sets) instead of imported. It needs Node on the `PATH` of the program you commit with. Without Node, only a commit that changes nothing but Markdown goes through.
+
+Then it runs these for each package with staged source files:
 
 1. Typecheck
 2. [ESLint](https://eslint.org/), [Prettier](https://prettier.io/), and [Stylelint](https://stylelint.io/) on the staged files
@@ -94,13 +96,13 @@ Three workflows ship in `.github/workflows/`. None of them runs Claude. The audi
 
 | Workflow | Runs on | Can block a merge? |
 |---|---|---|
-| [Tests](#tests) | Pull requests to `main`, pushes to `main`, and manual runs | Yes, once [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) makes its checks required |
+| [Tests](#tests) | Pull requests to `main`, and manual runs | Yes, once [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) makes its check required |
 | [Chromatic](#chromatic) | `main`, and pull requests ready for review | Not by default |
 | [PR Conventions](#pr-conventions) | Pull requests | No, it only reports |
 
 ### Tests
 
-`tests.yml` has three checks you can require. GitHub also lists the two jobs behind the first one.
+`tests.yml` has one check you can require, `Vitest and Playwright`. GitHub also lists the two jobs behind it. To run shell tests in CI too, [add a workflow](/workflow/testing/#shell-scripts).
 
 #### Vitest and Playwright
 
@@ -129,16 +131,6 @@ Change <script> to wait for pull request checks with .gaia/scripts/pr-wait-merge
 ```
 
 If Knip reports a file you use as an entry point, ask Claude to add its folder to `apps/web/knip.config.ts`.
-
-#### Shellcheck and bats
-
-This check lints the shell scripts a pull request adds or changes with [shellcheck](https://www.shellcheck.net/). It also runs your [bats](https://github.com/bats-core/bats-core) tests in `tests/shell/` when shell files or that folder change.
-
-It uses your `.shellcheckrc` if you have one. To turn off the lint and keep the bats tests, see [`project.json`](/reference/gaia-folder/#projectjson).
-
-#### Value sets
-
-This check runs every time, whatever changed. It fails when a [list of values is copied](/reference/gates/#duplicate-value-sets) instead of imported. It is the only one of the three that runs on pushes to `main`.
 
 ### Chromatic
 

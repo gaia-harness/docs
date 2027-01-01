@@ -171,7 +171,7 @@ Sometimes a clean audit leaves a finding that breaks something you asked for, or
 |---|---|---|
 | **Merge it** | Merges now and leaves the findings to [`/gaia-residue`](/maintenance/residue/). | Nothing waits for you, and no finding is Critical or Major. |
 | **Hold** | Leaves the pull request open. | A finding waits for [your decision](#findings-that-wait-for-you), and none is Critical or Major. |
-| **Fix these first** | Fixes them here and runs the audit once more. It shows an [estimate](/models-and-context/cost/#what-a-pull-requests-audits-cost) of what that costs. | A finding is Critical or Major. |
+| **Fix these first** | Fixes them here and runs the audit again, usually as [one review of the fixes](/workflow/code-audit-team/#new-commits-after-a-clean-verdict). The [estimate](/models-and-context/cost/#what-a-pull-requests-audits-cost) it shows is for a whole audit. | A finding is Critical or Major. |
 
 `/gaia-codify` and `/gaia-residue` add **Fix these first** to their own merge question. The other commands and [unattended runs](/workflow/autonomy/) don't offer it.
 

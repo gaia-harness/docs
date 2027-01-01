@@ -208,9 +208,15 @@ GAIA's rules for which tests to write apply to every stack. A reference file for
 
 ### Shell scripts
 
-Shell tests use [bats](https://github.com/bats-core/bats-core), which GAIA installs for you. They live in `tests/shell/`, one file per script, and `pnpm test:shell` runs them. CI runs them on [pull requests that change shell](/workflow/git-conventions/#github-workflows-that-ship).
+Shell tests use [bats](https://github.com/bats-core/bats-core), which GAIA installs for you. They live in `tests/shell/`, one file per script, and `pnpm test:shell` runs them.
 
 They need bash 4 or later, because the bash 3.2 that ships with macOS lets some failing tests pass. On a Mac, ask Claude to put a newer bash first on your `PATH`.
+
+[The audit](/workflow/code-audit-team/#the-code-review) reviews the shell scripts you change, but no workflow GAIA ships runs these tests. To run them in CI, ask:
+
+```text
+Add a GitHub workflow in its own file that runs pnpm test:shell, and a pinned version of shellcheck, on pull requests that change shell scripts.
+```
 
 ### Add a stack
 

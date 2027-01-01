@@ -9,6 +9,8 @@ These workflows run only on the GAIA repo. `.gaia/release-exclude` keeps them ou
 
 For the workflows that ship to every project (Tests, Chromatic, and PR Conventions), see [Git hooks and conventions](/workflow/git-conventions/#github-workflows-that-ship).
 
+On the GAIA repo, `tests.yml` has one more job, [`Value sets`](#value-sets).
+
 None of these workflows runs the pre-merge audit. The audit runs locally, as [`gaia audit run`](/contributors/cli/#gaia-audit), and waits for CI to pass.
 
 | Workflow | On a pull request |
@@ -62,7 +64,7 @@ The release's own squash commit on `main` takes the same fast path. Anything els
 
 - **`Vitest (.gaia/cli)`, the distribution harness, `Vitest and Playwright`, and Chromatic** run the consistency check in place of their suites.
 - **Audit CI Tests** runs it once and counts its skipped shards as passing.
-- **`Shellcheck and bats`** and `release.yml`'s own distribution tests still run in full.
+- **[`Value sets`](#value-sets)** and `release.yml`'s own distribution tests still run in full.
 
 ## release.yml
 
@@ -214,6 +216,12 @@ Runs on pull requests to `main`, and by hand. It has two jobs:
 
 - **Shellcheck** (required) runs shellcheck over every tracked `*.sh` and `*.bats` file, through `.gaia/tests/shell-lint.sh`.
 - **Bash 3.2 parse** (advisory) checks that every tracked `*.sh` file parses under bash 3.2.57, the version macOS ships as `/bin/bash`. It uses a digest-pinned `bash:3.2` image on Linux.
+
+## Value sets
+
+A required check in the GAIA repo's `tests.yml`. The release build strips it out, because a project runs the same check in its `pre-commit` hook.
+
+It runs [`gaia value-sets`](/contributors/cli/#gaia-value-sets) on every pull request, whatever changed, and on pushes to `main`. It also catches what the hook misses, such as an edit made on GitHub.
 
 ## forensics-triage.yml
 

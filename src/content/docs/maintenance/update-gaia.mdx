@@ -181,6 +181,30 @@ A release can ship migration notes for steps a file merge cannot do, such as mov
 - **After-merge notes** run as part of the update.
 - **Blocking notes** stop the update before anything changes. `/update-gaia` asks whether to follow the note now. Afterwards, run `/update-gaia` again to get anything newer.
 
+### Updating to 2.4.9
+
+GAIA 2.4.9 no longer ships two CI jobs, `Shellcheck and bats` and `Value sets`. While `main` still requires a check whose job is gone, no pull request can merge, this update's own included.
+
+- **If you are a repo admin**, Claude asks once, then removes those checks from `main`'s branch protection. Your other required checks stay.
+- **If you are not an admin, or a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) requires them**, Claude gives you the settings page where an admin removes them. Ask an admin to do that before the audit runs.
+- **If your project keeps one of the jobs**, in `tests.yml` or a workflow of your own, its check stays as it is.
+
+The [`pre-commit` hook](/workflow/git-conventions/#pre-commit) now looks for duplicate lists of values, so one your project already holds would stop this update's commit. Claude shows you any it finds and [fixes them](/reference/gates/#how-claude-fixes-one) first.
+
+#### Private repositories on GitHub Free
+
+Merge this one pull request yourself, without the audit. The GAIA version you have installed would wait 45 minutes for the two checks that are gone. Claude tells you when this applies.
+
+1. Look over the changes, and wait until every check on the pull request has passed.
+2. Run this in your own terminal, because GAIA holds Claude's merge until an audit clears it. Leave out the first line if the pull request is not a draft.
+
+   ```bash
+   gh pr ready <number>
+   gh pr merge <number> --squash --delete-branch
+   ```
+
+The next pull request is audited as usual.
+
 ### Updating from before 2.4.0
 
 GAIA 2.4.0 moves the app from `frontend/` to `apps/web/`. A blocking note carries out the move and brings you to the latest release. This run works on an update branch in your main checkout, not in a worktree.
@@ -197,8 +221,6 @@ GAIA 2.4.0 moves the app from `frontend/` to `apps/web/`. A blocking note carrie
 1. Restart Claude Code from the repository root, then merge.
 2. Check your `.env` files for the old `frontend/` path. Claude never opens them.
 3. On every other clone, pull the update, then move the `.env` files from `frontend/` to `apps/web/`.
-4. Ask Claude to run the [duplicate value set check](/reference/gates/#duplicate-value-sets) once and fix what it finds.
-5. Have a repo admin run `/setup-gaia`, which offers to [make the `Value sets` check required](/getting-started/setup-gaia/#when-a-release-adds-a-check).
 
 ### Stories in 2.3.0
 
