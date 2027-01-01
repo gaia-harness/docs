@@ -47,7 +47,7 @@ A residual is **aged** once its pull request merged 30 or more days ago. The sta
 4. **Continues** until no aged residual is left, then offers to go through the newer ones or stop. Those you leave come back once they age.
 5. **Opens one pull request** with your decisions, and asks whether to merge it. The question may also offer [**Fix these first**](/workflow/work-lifecycle/#fix-these-first).
 
-Every decision is saved as you make it, so you can clear and resume a long run when the context reaches the [red band](/models-and-context/token-efficiency/#context-bands). The run ends with a [cost line](/models-and-context/cost/).
+Every decision is saved as you make it. If a run is interrupted after its first batch, the next `/gaia-residue` offers to resume it or to publish what you decided so far. The run ends with a [cost line](/models-and-context/cost/).
 
 ## When the nudge stays up after a run
 

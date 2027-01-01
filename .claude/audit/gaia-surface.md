@@ -1,6 +1,6 @@
 # GAIA's actual surface
 
-Verified against gaia `818094472` (after 2.4.8, unreleased), 2027-01-01. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
+Verified against gaia `ab6603be0` (the 2.5.0 release candidate), 2027-01-02. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
 
 Read by the `docs-audit` agent and the `source-survey` skill at start, and by anyone checking whether something ships.
 
@@ -14,7 +14,7 @@ GAIA is a pnpm workspace: the shared harness at the root (`.claude/`, `.gaia/`, 
 
 User-only commands set `disable-model-invocation`: `/gaia-init`, `/setup-gaia`, `/gaia-fitness`, `/gaia-forensics`, `/gaia-codify`, `/gaia-residue`. `/gaia-spec` and `/gaia-plan` are removed in 2.4.0. `/health-audit`, `/gaia-handoff` and `/gaia-pickup` were removed earlier.
 
-**Layer 2: other skills.** Root: `file-tech-debt`, plus the `gaia/` references folder (no slash entry). Frontend, `gaia/apps/web/.claude/skills/`: `gaia-react-perf`, `new-component`, `new-hook`, `new-route`, `new-service`, `playwright-cli`, `react-code`, `skeleton-loaders`. `react-doctor` installs per machine under `apps/web/.claude/skills/` (gitignored). Removed in 2.4.0: `naming-conventions`, `tdd`, `tdd-react`, `typescript`, `tailwind`, `a11y-fixes`, `eslint-fixes`. Frontend runbooks Claude follows on request are in `gaia/apps/web/.claude/instructions/` (`add-locale.md`, `remove-i18n.md`, `snake-case-api.md`).
+**Layer 2: other skills.** Root: `file-tech-debt`, plus the `gaia/` references folder (no slash entry) and `gaia-usage/` (2.5.0), a Claude Code mod rather than a skill: it stores the 5-hour and 7-day usage reading. `apps/web/.claude/skills/gaia-usage/` is its generated copy. Frontend, `gaia/apps/web/.claude/skills/`: `gaia-react-perf`, `new-component`, `new-hook`, `new-route`, `new-service`, `playwright-cli`, `react-code`, `skeleton-loaders`. `react-doctor` installs per machine under `apps/web/.claude/skills/` (gitignored). Removed in 2.4.0: `naming-conventions`, `tdd`, `tdd-react`, `typescript`, `tailwind`, `a11y-fixes`, `eslint-fixes`. Frontend runbooks Claude follows on request are in `gaia/apps/web/.claude/instructions/` (`add-locale.md`, `remove-i18n.md`, `snake-case-api.md`).
 
 **Layer 3: workflow references** at `gaia/.claude/skills/gaia/references/`: `cleanse.md` (+`cleanse/`), `codify.md`, `debt.md` (+`debt/`), `fitness.md`, `forensics.md` (+`forensics/`), `residue.md`, `wiki.md` (+`wiki/`), `setup/`, `cost-record.md`, `isolation.md`, `pr-review.md`, `toolchain.md`, `work-lifecycle.md`, `worthiness-step.md`. Contributor-only blocks inside them are marked `gaia:maintainer-only`. Specs, plans and research live in the gitignored `.notebook/` at the main checkout.
 
@@ -25,7 +25,7 @@ User-only commands set `disable-model-invocation`: `/gaia-init`, `/setup-gaia`, 
 | Surface | Adopter-shipped | Contributor-only |
 |---|---|---|
 | Hooks (`.claude/hooks/*.sh`, registered in `.claude/settings.json`; `apps/web/.claude/settings.json` is generated from it plus an overlay) | All shipped: guards (`block-*`, `autonomy-gate`, `pr-merge-audit-check`, `worthiness-presence-check`), recorders and context injectors, `provision-worktree`, `usage-capture`, `wiki-session-start` | none (some hold maintainer-only blocks) |
-| Doctrine (`.claude/doctrine/`, injected by hooks or read on demand) | `context-checkpoint`, `execution`, `rate-limit-checkpoint`, `testing`, `testing-react`, `testing-shell` | `.claude/maintainers/` |
+| Doctrine (`.claude/doctrine/`, injected by hooks or read on demand) | `execution`, `rate-limit-checkpoint`, `testing`, `testing-react`, `testing-shell` | `.claude/maintainers/` |
 | Native git hooks (`.githooks/`) | `pre-commit`, `commit-msg`, `post-commit`, `pre-push` (runs knip; its distribution checks are a maintainer-only block) | none |
 | Rules | Root `.claude/rules/` (ambient-context-resolution, bats-assertions, code-comments, coding-guidelines, context-discipline, fenced-copy-paste-blocks, file-placement, generated-files, guards-must-fail, issue-claim, issue-writing, naming, no-pattern-kill, pr-merge, quality-gate, shell-cwd, single-source-of-truth, subagent-dispatch, typescript, user-questions, wiki-style, working-doc-ids); frontend `apps/web/.claude/rules/` (accessibility, api-service, coding-guidelines-react, design-baseline, i18n, ports, react-router-docs, routes, shadcn-ui, storybook) | `.claude/rules/maintainers/` |
 | Agents (`.claude/agents/`) | `audit-refuter`, `fitness-judge`, `pr-reviewer`, `security-test-writer`, `worthiness-evaluator`. The `code-audit-*` agents are removed in 2.4.0: `gaia audit run` replaces them. | none |

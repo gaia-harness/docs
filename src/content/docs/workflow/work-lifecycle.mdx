@@ -216,11 +216,22 @@ Smaller work stays in your session. See [How GAIA picks a model](/models-and-con
 
 ## Resuming long work
 
-When the context reaches GAIA's [red band](/models-and-context/token-efficiency/#context-bands), GAIA finishes the current step, saves your place, and asks:
+When a long task fills the context, Claude Code [summarizes the conversation](/models-and-context/token-efficiency/#when-the-context-fills-up), and the task carries on in the same session.
 
-- **Continue here** keeps working until the next band.
-- **Clear and resume** prints a continuation prompt. Run `/clear` and paste it.
+A summary can leave things out, so GAIA has Claude keep the state of longer work in a file, `STATE.md`, in [`.gaia/local/runs/`](/reference/gaia-folder/#gaialocal). It holds:
 
-The new session reads only the saved state and the files it lists. You can also ask for a continuation prompt at any time.
+- **Your limits**, such as a cost cap, a stopping point, or something not to touch.
+- **The goal and the decisions**, both made and open.
+- **The next step**, what has been checked, and where the files are.
 
-In a [`/gaia-next`](/workflow/autonomy/#run-it-in-a-loop) loop, **Continue here** finishes the current job and then hands off, and **Clear and resume** prints a prompt that starts the loop again.
+Claude adds each fact as it comes up. After every summary, GAIA puts the file back in front of Claude, so Claude can check a limit you set early on.
+
+### Continue in a new session
+
+To stop and pick the work up later, ask:
+
+```text
+Save your place and give me a prompt that continues this work in a new session.
+```
+
+Paste that prompt into the new session.

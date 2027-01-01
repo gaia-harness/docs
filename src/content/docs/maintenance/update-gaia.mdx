@@ -31,7 +31,7 @@ When a new release is available, the statusline shows <Nudge cmd="update-gaia" t
 4. **Shows the changelog** from your version to the latest, and asks **Proceed** or **Abort**. Read it for small releases too, because any release can change how something works. Abort leaves your project unchanged.
 5. **Creates an update worktree** and a draft pull request, which tells teammates an update is in progress. Your own checkout stays as it was.
 6. **Merges every file**, then asks one question per real conflict. The next update does not ask again, except about items you put off.
-7. **Follows the [migration notes](#migration-notes)** and runs any new project-wide [setup steps](/getting-started/setup-gaia/#8-new-setup-steps-from-later-releases).
+7. **Follows the [migration notes](#migration-notes)** and runs any new project-wide [setup steps](/getting-started/setup-gaia/#9-new-setup-steps-from-later-releases).
 8. **Runs the Quality Gate** and shows a [summary](#the-summary). If the gate fails, Claude asks whether to fix it.
 9. **Asks once to commit**, then pushes to the draft pull request. It merges through the [audit](/workflow/code-audit-team/).
 10. **Finishes after the merge** with the [leftover-file cleanup](#leftover-file-cleanup) and new setup steps for this machine. If you merged on github.com, [run these yourself](#if-you-merged-on-githubcom).
@@ -180,6 +180,25 @@ A release can ship migration notes for steps a file merge cannot do, such as mov
 
 - **After-merge notes** run as part of the update.
 - **Blocking notes** stop the update before anything changes. `/update-gaia` asks whether to follow the note now. Afterwards, run `/update-gaia` again to get anything newer.
+
+### Updating to 2.5.0
+
+1. **Before the update**, run `claude update` in your terminal. GAIA 2.5.0 needs Claude Code 2.1.358 or later. If you use Claude Desktop, update the app too.
+2. **After the merge**, start new sessions. One that is already open does not load GAIA's new [usage reader](/reference/hooks/#the-usage-reader).
+
+GAIA no longer stops a long session to ask whether to clear. Claude Code [compacts it](/models-and-context/token-efficiency/#when-the-context-fills-up) and the work goes on. If you moved that stopping point with `checkpoint-override.json`, GAIA no longer reads the file, and the [cleanup](#leftover-file-cleanup) offers to delete it.
+
+#### Package updates that can affect your code
+
+- **remix-utils 11.1** refuses form posts over 1 MiB in its CSRF token and honeypot checks. If you use either on larger posts, such as file uploads, raise `maxBodySize`.
+- **Conform 1.22** has breaking changes in its `/future` imports. See its [release notes](https://github.com/edmundhung/conform/releases/tag/v1.22.0).
+- **typescript-eslint 8.79**, which you get when you refresh your sub-dependencies, reports more unnecessary conditions. `pnpm lint` can fail on code that passed before, and Claude fixes what it reports.
+
+To have Claude check, ask:
+
+```text
+Check whether my code uses remix-utils' CSRF or honeypot checks on form posts over 1 MiB, or imports from a Conform /future path. Fix what GAIA 2.5.0's package updates break.
+```
 
 ### Updating to 2.4.9
 

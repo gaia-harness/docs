@@ -80,11 +80,10 @@ These hooks record what happened, add guidance at the right moment, or approve a
 
 | Hook | What it does |
 |---|---|
-| `workflow-doctrine-inject` | Adds GAIA's working rules when the session is on a branch or in a worktree. Also runs when Claude moves onto one. See [Who does what](/workflow/work-lifecycle/#who-does-what). |
+| `workflow-doctrine-inject` | Adds GAIA's [working rules](/workflow/work-lifecycle/#who-does-what) on a branch or in a worktree, and when Claude moves onto one. After a [compaction](/models-and-context/token-efficiency/#what-gaia-adds), reminds Claude it is working from a summary and adds the work's saved state. |
 | `provision-worktree` | Sets up a new worktree with shared files, its own ports, dependencies, and typed routes. Also runs when Claude enters one. |
 | `ports-session-start` | Stops dev servers left behind by ended sessions and removed worktrees. |
 | `autonomy-session-start` | Says when the [autonomy switch](/workflow/autonomy/) is on, until when, and whether the run may merge. |
-| `context-override-session-start` | Warns when your [red band setting](/models-and-context/token-efficiency/#move-the-red-band) is out of range, unusable, or turned off. |
 | `wiki-session-start` | Cleans up after an interrupted [`/gaia-wiki`](/maintenance/wiki/) run, and lists worktrees that are ready to remove. |
 | `debt-session-reconcile` | Refreshes the statusline's tech-debt count from GitHub. |
 | `state-reaper-session-start` | At most once a day, clears spent entries from `.gaia/local`, and stashes over a week old whose branch is gone. It never removes your usage records or price settings. |
@@ -93,6 +92,7 @@ These hooks record what happened, add guidance at the right moment, or approve a
 
 | Hook | What it does |
 |---|---|
+| `setup-question-inject` | Has Claude [ask about setup](/getting-started/setup-gaia/#when-gaia-asks-you) on a session's first prompt, until setup has finished on your machine. |
 | `prompt-capture` | Keeps a [local record](/reference/gaia-folder/#gaialocal) of your prompts and answers, so a later audit can check the work against what you asked. |
 | `audit-loop-grant` | Records your `audit-accept` line when you [accept a parked finding](/workflow/code-audit-team/#accepting-a-parked-finding). |
 
@@ -101,9 +101,8 @@ These hooks record what happened, add guidance at the right moment, or approve a
 | Hook | What it does |
 |---|---|
 | `classify-git-command` | [Approves ordinary git commands](#git-commands-without-a-prompt) without a permission prompt. |
-| `context-checkpoint-inject` | Tells Claude to save its place and ask you when the context reaches the [red band](/models-and-context/token-efficiency/#context-bands) or higher. |
 | `rate-limit-checkpoint-inject` | Tells Claude your usage figures before it starts sub-agents, when a [usage limit runs high](/workflow/statusline/#when-a-limit-runs-high). |
-| `usage-capture` | Records the session's model usage to the local [usage ledger](/models-and-context/cost/). Runs at session start and when Claude stops. |
+| `usage-capture` | Records the session's model usage and effort level for the local [usage ledger](/models-and-context/cost/). Runs at session start and when Claude stops. |
 
 #### Git commands without a prompt
 
@@ -117,6 +116,10 @@ An ordinary commit, push, rebase, or merge in your repository runs without askin
 | `pr-merge-cost` | Prints the merged pull request's [Cost line](/models-and-context/cost/). |
 | `issue-claim-release` | Removes `in-progress` from the issues a merged pull request closes. |
 | `debt-sentinel-touch` | Refreshes the statusline's tech-debt count. |
+
+## The usage reader
+
+GAIA reads your 5-hour and 7-day usage through a Claude Code mod, a small add-on that Claude Code loads from `.claude/skills/gaia-usage/`. It saves the figures behind the [usage limit warnings](/workflow/statusline/#when-a-limit-runs-high). It is not a skill, and there is nothing to run.
 
 ## Not hooks, but enforced
 

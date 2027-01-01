@@ -1,11 +1,9 @@
 ---
 title: Token efficiency
-description: How much of Claude's context GAIA uses, and when and why it asks you to clear.
+description: How much of Claude's context GAIA uses, and how a long session carries on when its context fills up.
 sidebar:
   order: 6
 ---
-
-import BandScale from '../../../components/BandScale.astro';
 
 Everything GAIA adds to a session takes up part of Claude's context window, the fixed amount of text Claude can hold at once. GAIA keeps that part small. Each instruction lives in one place, and most load only when a task needs them.
 
@@ -60,10 +58,11 @@ Until a skill is used, it costs only its description. Then Claude reads its `SKI
 
 ## Hooks
 
-[Hooks](/reference/hooks/) run outside the conversation. Most add nothing unless they block something, and then only the message they print. Three add text when it is needed:
+[Hooks](/reference/hooks/) run outside the conversation. Most add nothing unless they block something, and then only the message they print. Some also add text when it is needed:
 
-- The instructions for working on a branch, when you move onto one.
-- The checkpoint instructions, when the [context gets heavy](#context-bands).
+- GAIA's [working rules](/workflow/work-lifecycle/#who-does-what), when you move onto a branch.
+- A short note and the [saved state of the work](/workflow/work-lifecycle/#resuming-long-work), after Claude Code [compacts the session](#when-the-context-fills-up).
+- The [setup question](/getting-started/setup-gaia/#when-gaia-asks-you), until setup has finished on your machine.
 - Your [usage limit](/workflow/statusline/#when-a-limit-runs-high) figures, when Claude is about to start sub-agents while a limit runs high.
 
 ## Deterministic scripts
@@ -82,90 +81,34 @@ The [audit](/workflow/code-audit-team/) runs each step in its own Claude session
 
 For what an audit costs in billed tokens, see [Cost and usage ledger](/models-and-context/cost/).
 
-## Context bands
+<span id="context-bands"></span>
 
-GAIA marks four bands as the context fills. All four sit below the point where Claude Code [compacts the session on its own](#why-not-wait-for-auto-compaction), so there is time to save your work first.
+## When the context fills up
 
-| Band | On a 1M-token window | On a 200K-token window | What happens |
-|---|---|---|---|
-| Yellow | 243K tokens (61%) | 60K tokens (30%) | The statusline turns yellow. |
-| Red | 292K tokens (73%) | 92K tokens (46%) | The statusline turns red. Claude saves its place and asks. |
-| 🔥 | 317K tokens (79%) | 117K tokens (58.5%) | The statusline shows 🔥. Claude asks again and recommends clearing. |
-| 💀 | 342K tokens (86%) | 142K tokens (71%) | The statusline shows 💀. Claude asks again and recommends clearing. |
+Claude Code summarizes a long conversation before the context runs out, and the session goes on from the summary. This is called compaction. You don't need to watch for it or clear first.
 
-<BandScale
-	title="Context bands within the auto-compact window, which is 400K tokens on a 1M window and the whole of a 200K window"
-	description="Each bar spans the auto-compact window. On a 1M-token window, that is 400K tokens. The bands sit at 243K (yellow), 292K (red), 317K (fire) and 342K (skull), and Claude Code's auto-compaction starts at about 367K. On a 200K-token window the bands sit at 60K, 92K, 117K and 142K, and auto-compaction starts at about 167K."
-	rows={[
-		{
-			label: '1M window',
-			total: 400000,
-			bands: [
-				{ label: 'Yellow 243K', at: 243000 },
-				{ label: 'Red 292K', at: 292000 },
-				{ label: '🔥 317K', at: 317000 },
-				{ label: '💀 342K', at: 342000 },
-			],
-			compact: { label: 'Auto-compaction ~367K', at: 367000 },
-		},
-		{
-			label: '200K window',
-			total: 200000,
-			bands: [
-				{ label: 'Yellow 60K', at: 60000 },
-				{ label: 'Red 92K', at: 92000 },
-				{ label: '🔥 117K', at: 117000 },
-				{ label: '💀 142K', at: 142000 },
-			],
-			compact: { label: 'Auto-compaction ~167K', at: 167000 },
-		},
-	]}
-/>
+By default, it happens at about 367K tokens on most 1M-token models, and at about 167K on a 200K-token window. See Claude Code's [default thresholds](https://code.claude.com/docs/en/model-config#default-auto-compact-thresholds).
 
-The percentages are the ones the [statusline](/workflow/statusline/#the-context-bar) shows. On a 1M-token window, they are a share of Claude Code's 400K-token auto-compact window.
+### What GAIA adds
 
-For what Claude does at each band, and how to clear and pick up where you left off, see [Resuming long work](/workflow/work-lifecycle/#resuming-long-work).
+A summary can leave out a detail you gave early on. After each compaction, GAIA gives Claude:
 
-### How the bands are set
+- **A reminder** that it is working from a summary and should read a file again before quoting it.
+- **The working rules**, when the session is on a branch or in a worktree.
+- **The saved state of the work**, if there is one. It starts with the limits you set. See [Resuming long work](/workflow/work-lifecycle/#resuming-long-work).
 
-The bands step down from the compaction point, 25,000 tokens at a time, or a sixth of the compaction point if that is smaller.
+### Compact earlier
 
-| Band | Where it sits |
-|---|---|
-| 💀 | One step below compaction. |
-| 🔥 | Two steps below. |
-| Red | Three steps below, and never above 300,000 tokens or half the window. |
-| Yellow | Five sixths of red or 30% of the window, whichever is smaller. |
+Models recall information [less accurately as their context grows](https://www.trychroma.com/research/context-rot), and every turn is [billed for the full history](https://code.claude.com/docs/en/costs#why-usage-climbs-in-a-long-session). To compact sooner, type Claude Code's own command with a size in tokens:
 
-If you move compaction with the `CLAUDE_CODE_AUTO_COMPACT_WINDOW` environment variable or the [`autoCompactWindow` setting](https://code.claude.com/docs/en/model-config), the bands move with it. GAIA cannot see the `--autocompact` launch flag.
-
-### Move the red band
-
-On a 1M-token window with default compaction, you can set red anywhere from 200,000 to 292,000 tokens. On a 200K-token window, it stays at 92,000.
-
-**Claude cannot edit this setting**, so run this yourself in a terminal, from the root of your main checkout. This example sets red at 250,000 tokens:
-
-```bash
-mkdir -p .gaia/local/protected
-echo '{"version":1,"context_checkpoint":{"ask_tokens":250000}}' > .gaia/local/protected/checkpoint-override.json
+```text
+/autocompact 300k
 ```
 
-- A value outside the range moves to the nearer end.
-- A file GAIA cannot read falls back to the default.
-- In both cases, the statusline shows `⚠ override` until you fix the file.
+Claude Code saves your choice. `/autocompact auto` goes back to the default.
 
-Setting `ask_tokens` to `0` turns the checkpoint off, which leaves only Claude Code's automatic compaction. That is not recommended.
+When you start unrelated work, type `/clear` instead. It costs nothing, and the new task doesn't carry the old one's history.
 
 ### Sub-agents
 
-The bands apply only to your session. A sub-agent starts with a fresh context, and GAIA does not watch how full it gets. If one runs long, Claude Code [compacts it automatically](https://code.claude.com/docs/en/sub-agents#auto-compaction), as it does a session.
-
-### Why not wait for auto-compaction?
-
-At a [set point](https://code.claude.com/docs/en/model-config#default-auto-compact-thresholds), Claude Code replaces the conversation with a summary and carries on. By default, that is about 367K tokens on most 1M-token models and about 167K on a 200K-token window. Clearing at the red band is better in three ways:
-
-- **The state is written earlier.** Models recall information [less accurately as their context grows](https://www.trychroma.com/research/context-rot), so a summary written later can miss or blur more details.
-- **What carries over is chosen.** Claude saves at most 4 KB: the goal, open decisions, what is done, and the next step.
-- **It costs less.** Every turn is [billed for the full history](https://code.claude.com/docs/en/costs#why-usage-climbs-in-a-long-session), and compaction is itself a [request over that history](https://code.claude.com/docs/en/prompt-caching#compacting-the-conversation). `/clear` costs nothing.
-
-GAIA's band values are tuned estimates, not measured limits.
+A sub-agent starts with a fresh context. If one runs long, Claude Code [compacts it too](https://code.claude.com/docs/en/sub-agents#auto-compaction).

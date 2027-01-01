@@ -13,9 +13,9 @@ export const Row = ({ children }) => (
 
 GAIA adds a [statusline](https://code.claude.com/docs/en/statusline), the row under the prompt, to Claude Code. [The left side](#the-left-side) is about your session, and [the right side](#the-right-side) names the GAIA commands that are due and why.
 
-- **When you need it.** You want to know how full Claude's context is, how close you are to a usage limit, or which GAIA command to run next.
-- **What you do.** When [the context bar](#the-context-bar) shows Claude's context filling up, [clear and resume](/workflow/work-lifecycle/#resuming-long-work). When a [nudge](#nudges) appears, run its command.
-- **What Claude does for you.** GAIA keeps the row [up to date](#when-it-updates). It also tells Claude when the context fills up or [a limit runs high](#when-a-limit-runs-high), so Claude can save its place or split the work.
+- **When you need it.** You want to know how close you are to a usage limit, how full Claude's context is, or which GAIA command to run next.
+- **What you do.** When a [nudge](#nudges) appears, run its command.
+- **What Claude does for you.** GAIA keeps the row [up to date](#when-it-updates). It also tells Claude when [a limit runs high](#when-a-limit-runs-high), so Claude can split the work or save its place.
 
 The two sides are shown separately below.
 
@@ -33,23 +33,15 @@ The two sides are shown separately below.
 
 ### The context bar
 
-Claude's answers [get worse as its context fills](/models-and-context/token-efficiency/#why-not-wait-for-auto-compaction). The bar tells you when to clear and resume. Its color follows GAIA's [context bands](/models-and-context/token-efficiency/#context-bands):
+The bar shows how close the session is to [compaction](/models-and-context/token-efficiency/#when-the-context-fills-up), when Claude Code summarizes a long conversation and carries on. It is there for information. You don't need to do anything as it fills.
 
-| Band | Bar |
+| Context used | Bar |
 | --- | --- |
-| Green | <code style={{ background: '#1a1b26' }}><S c="#4ade80">▓▓▓▓░░░░░░</S> 35%</code> |
-| Yellow | <code style={{ background: '#1a1b26' }}><S c="#facc15">▓▓▓▓▓▓░░░░</S> 61%</code> |
-| Red | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓▓▓▓░░░</S> 73%</code> |
-| 🔥 | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓▓▓▓▓░░</S> 79% 🔥</code> |
-| 💀 | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓▓▓▓▓▓░</S> 86% 💀</code> |
+| Below 70% | <code style={{ background: '#1a1b26' }}><S c="#4ade80">▓▓▓▓░░░░░░</S> 35%</code> |
+| 70% or more | <code style={{ background: '#1a1b26' }}><S c="#facc15">▓▓▓▓▓▓▓░░░</S> 72%</code> |
+| 80% or more | <code style={{ background: '#1a1b26' }}><S c="#f87171">▓▓▓▓▓▓▓▓░░</S> 84%</code> |
 
-The percentage is a share of Claude Code's auto-compact window, not of the whole context window. The examples use a 1M-token window, where that is 400K tokens. On a 200K-token window, it is the whole window.
-
-- **What happens at each band** is on [Work lifecycle](/workflow/work-lifecycle/#resuming-long-work).
-- **A yellow `⚠ override`** means your [red band setting](/models-and-context/token-efficiency/#move-the-red-band) is out of range or unusable.
-- **With the checkpoint turned off**, the bar stays green.
-
-GAIA reads the context from this statusline. Without it, Claude gets no band warnings.
+The percentage is Claude Code's own. It is a share of the auto-compact window, which is 400K tokens by default on most 1M-token models, not of the whole context window. Compaction runs a little before 100%.
 
 ### Usage limits
 
@@ -69,7 +61,7 @@ To see each limit with its reset time and how fast it is climbing, ask Claude:
 Show me the current usage limit reading.
 ```
 
-If a figure is ever wrong, delete the files in `.gaia/local/cache/shared/rate-limits/` in the main checkout, from your own terminal. Claude cannot change them. The statusline writes fresh ones on its next refresh.
+If a saved figure is ever wrong, delete the files in `.gaia/local/cache/shared/rate-limits/` in the main checkout, from your own terminal. Claude cannot change them. GAIA saves fresh ones as your sessions go on.
 
 ### When a limit runs high
 
@@ -84,6 +76,8 @@ The first time Claude hands work to agents after a limit reaches one of these le
 
 The agents still start. The figures shape what Claude does next.
 
+These warnings do not depend on the statusline. They also work in `claude -p` runs, in Claude Desktop, and with your own statusline.
+
 #### The 5-hour limit
 
 **When you are there**, Claude asks how to go on at the warning level:
@@ -92,13 +86,20 @@ The agents still start. The figures shape what Claude does next.
 - Wait, when the limit would run out before it resets.
 - Push through, which draws on paid usage. When this is the only option, Claude goes on without asking.
 
-**When you are away**, Claude splits the work at the warning level. At the critical level, it saves its place and stops, and leaves a prompt you can paste after the reset.
+**When you are away**, Claude splits the work at the warning level. At the critical level, it saves its place and stops. In a `/loop` that sets its own pace, it starts again after the reset. Otherwise, such as in a `claude -p` run, it leaves a prompt for you to paste into a new session.
 
 #### The 7-day limit
 
 Work already under way carries on. Claude puts off optional heavy work, such as a [`/gaia-fitness`](/maintenance/fitness/) run or a batch of [`/gaia-debt`](/workflow/debt/) fixes.
 
 A [`/gaia-next` loop](/workflow/autonomy/#usage-limits-for-a-loop) has its own limit, 90% by default, at which it takes no new job.
+
+#### When Claude gets no warnings
+
+GAIA has no usage figures to go on in these cases:
+
+- **No Claude subscription**, such as when you pay by API key.
+- **Claude Code does not load GAIA's [usage reader](/reference/hooks/#the-usage-reader).** The folder may not be trusted yet, Claude Code may be too old, or your organization may block it. [`/setup-gaia`](/getting-started/setup-gaia/#8-usage-warnings) checks this and tells you the fix.
 
 ### Using your own statusline
 
@@ -141,15 +142,13 @@ Each command's page explains what triggers its nudge.
 
 ### Before setup is done
 
-Until this machine has run its setup, the right side shows one nudge and nothing else:
+The right side stays empty until [`/setup-gaia`](/getting-started/setup-gaia/) has finished on this machine, because the nudged commands need what it installs. GAIA [asks about setup](/getting-started/setup-gaia/#when-gaia-asks-you) on your first prompt instead. The right side is also empty while setup runs again.
 
-<Row><S c="#f0abfc">⚙️ /setup-gaia (Required)</S></Row>
-
-While [`/gaia-init`](/getting-started/gaia-init/) or [`/setup-gaia`](/getting-started/setup-gaia/) is running, the right side stays empty. If `/gaia-init` ends partway, it stays empty until you run it again and it finishes.
+If [`/gaia-init`](/getting-started/gaia-init/) ended partway, run it again. GAIA does not ask about setup until it finishes.
 
 ### In a linked worktree
 
-Maintenance commands run from the main checkout, so a linked worktree shows no nudges. The one exception is <code style={{ background: '#1a1b26' }}><S c="#f0abfc">⚙️ /setup-gaia (Required)</S></code>, which shows everywhere until setup is done.
+Maintenance commands run from the main checkout, so a linked worktree shows no nudges.
 
 ### On a narrow terminal
 

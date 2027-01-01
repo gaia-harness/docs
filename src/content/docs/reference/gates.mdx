@@ -101,7 +101,7 @@ These check what goes into a commit or a push. The ones that run as [git hooks](
 #### Pre-commit floor
 
 - **Stops:** a commit whose staged files fail typecheck, [lint-staged](https://github.com/lint-staged/lint-staged), or their tests.
-- **Also stops:** a commit when the project holds a [duplicate value set](#duplicate-value-sets), the package registry cannot be read, or GAIA's generated settings are out of date.
+- **Also stops:** a commit when the project holds a [duplicate value set](#duplicate-value-sets), the package registry cannot be read, or GAIA's generated settings are out of date or not staged.
 - **Why:** this scripted check runs no matter what the session decided. It is a git hook.
 - **Claude:** fixes the failures and commits again.
 
@@ -326,7 +326,7 @@ The guard has limits. In `bypassPermissions` mode, a shell write goes through wi
 
 #### Generated frontend settings
 
-- **Stops:** direct edits to `apps/web/.claude/settings.json`, and a commit when it is out of date.
+- **Stops:** direct edits to `apps/web/.claude/settings.json`, and a commit when it is out of date or not staged.
 - **Why:** GAIA generates it from the root `.claude/settings.json` plus `apps/web/.claude/settings.overlay.json`, so a direct edit would be overwritten.
 - **Claude:** edits one of those two files and regenerates the settings.
 - **You:** approve the edit when it is to the [root file](#claude-settings-file).
@@ -339,7 +339,7 @@ Add <setting> to the root .claude/settings.json and regenerate the frontend sett
 
 #### Audit records and protected state
 
-- **Stops:** Claude changing anything in `.gaia/local/protected/`, which holds the audit's verdicts, the [autonomy switch](/workflow/autonomy/) and its log, and your [red band setting](/models-and-context/token-efficiency/#context-bands). It also covers the saved context and usage readings.
+- **Stops:** Claude changing anything in `.gaia/local/protected/`, which holds the audit's verdicts and the [autonomy switch](/workflow/autonomy/) with its log. It also covers the saved usage and effort readings.
 - **Why:** the merge gate trusts these records. If Claude could write them, it could clear a merge no audit cleared.
 - **You:** if one of these files is wrong, delete or move it yourself in a terminal.
 
