@@ -34,7 +34,7 @@ Then it runs these for each package with staged source files:
 2. [ESLint](https://eslint.org/), [Prettier](https://prettier.io/), and [Stylelint](https://stylelint.io/) on the staged files
 3. The tests for the staged files
 
-It also stops a commit when `apps/web/.claude/settings.json`, which GAIA generates, no longer matches its sources. Claude regenerates it.
+It also stops a commit when `apps/web/.claude/settings.json`, which GAIA generates, no longer matches its sources or is not staged. Claude regenerates and stages it.
 
 Story and hook tests need headless Chromium, which [`/gaia-init`](/getting-started/gaia-init/) and [`/setup-gaia`](/getting-started/setup-gaia/) install. See [Chromium](/reference/tools/#chromium).
 

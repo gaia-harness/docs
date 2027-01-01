@@ -11,8 +11,8 @@ import Nudge from '../../../components/Nudge.astro';
 
 `/setup-gaia` sets up a GAIA project on your machine and connects it to GitHub. You can run it again any time, and it runs only the steps still needed.
 
-- **When you need it.** You cloned a project that already uses GAIA, or the statusline says [setup is due](#when-to-use-this). On a new project, `/gaia-init` runs it for you.
-- **What you do.** Type `/setup-gaia` yourself, since asking in plain language does not start it. Run it in your main checkout, not a [worktree](/workflow/work-lifecycle/#isolation-policy). Then answer its questions, such as which [GitHub repository](#3-github-repository) a new project should use.
+- **When you need it.** You cloned a project that already uses GAIA, and [GAIA asks](#when-gaia-asks-you) whether to run it. Later, the statusline says when a [choice is waiting](#when-to-use-this). On a new project, `/gaia-init` runs it for you.
+- **What you do.** Type `/setup-gaia`, or say yes when GAIA asks. Asking in plain language does not start it. Run it in your main checkout, not a [worktree](/workflow/work-lifecycle/#isolation-policy). Then answer its questions, such as which [GitHub repository](#3-github-repository) a new project should use.
 - **What Claude does for you.** Claude runs GAIA's setup. It installs the tools [this machine](#2-per-machine-setup) needs and connects the project to GitHub. If you are a repo admin, it also applies GAIA's [recommended repo settings](#recommended-defaults-admin-only) and shares the [team settings](#4-team-settings).
 
 ## When to use this
@@ -22,6 +22,17 @@ Run it once on each machine where you clone the project. Run it again:
 - When the statusline shows <Nudge cmd="setup-gaia" text="⚙️ /setup-gaia" />.
 - To connect GitHub to a project that skipped it.
 - On a new project, only if `/gaia-init` stopped before setup finished.
+
+### When GAIA asks you
+
+Until setup has finished on your machine, GAIA has Claude ask about it on the first prompt of each session, in the terminal, VS Code, and Claude Desktop:
+
+- **Run setup now** (recommended). Claude runs setup, then goes on with your prompt.
+- **Not now.** Claude tells you what may be missing, then goes on with your prompt. It asks again in your next session.
+
+Setup cannot run from a worktree or from `apps/web/`. There, Claude tells you once which folder to run it from, then goes on.
+
+GAIA never asks in a `claude -p` run, while the [autonomy switch](/workflow/autonomy/) is on, or before [`/gaia-init`](/getting-started/gaia-init/) has finished.
 
 ## The flow
 
@@ -140,11 +151,15 @@ Setup adds GAIA's [labels](/reference/labels/) to your GitHub repo. If you can't
 
 If you already use your own Claude Code statusline, setup asks how to combine it with GAIA's. See [Using your own statusline](/workflow/statusline/#using-your-own-statusline).
 
-### 8. New setup steps from later releases
+### 8. Usage warnings
+
+Setup checks that Claude Code loads GAIA's [usage reader](/reference/hooks/#the-usage-reader), which lets Claude [act when a usage limit runs high](/workflow/statusline/#when-a-limit-runs-high). If it does not load, setup tells you why and how to fix it, then carries on.
+
+### 9. New setup steps from later releases
 
 A GAIA release can add a setup step. `/setup-gaia` runs any you haven't done yet, so you never set up again from scratch. If a step needs a repo admin and you are not one, setup says so.
 
-### 9. Finish
+### 10. Finish
 
 Setup ends by telling you whether anything is left, such as a setting that needs a repo admin.
 

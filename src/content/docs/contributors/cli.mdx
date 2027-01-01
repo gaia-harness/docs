@@ -206,7 +206,7 @@ I changed .gaia/labels.json. Regenerate the label tables in wiki/concepts/GitHub
 
 ### `gaia packages`
 
-`gaia packages sync-settings [--check]` generates `<package>/.claude/settings.json` from the root settings and the package's overlay. The pre-commit hook checks it.
+`gaia packages sync-settings [--check]` generates `<package>/.claude/settings.json` from the root settings and the package's overlay. It also copies the [usage reader](/reference/hooks/#the-usage-reader) into the package, because Claude Code loads a mod only from the folder a session starts in. The pre-commit hook checks that both are current and staged.
 
 ### `gaia value-sets`
 

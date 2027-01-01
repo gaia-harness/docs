@@ -146,13 +146,12 @@ An unattended run reads review comments only from people with write access to th
 ### When it stops
 
 - **No jobs are left** that this run may take.
-- **The context reaches the [red band](/models-and-context/token-efficiency/#context-bands).** Claude saves its place and prints a prompt to paste after `/clear`, which starts the loop again.
 - **A usage limit is reached.** See [below](#usage-limits-for-a-loop).
 - **The next job cannot start**, for example because your main checkout has uncommitted changes on another branch.
 
 ### Usage limits for a loop
 
-Before each job, `/gaia-next` checks your 5-hour and 7-day [usage](/workflow/statusline/#usage-limits). At 90% of either, it takes no new job, so the loop stops between jobs instead of in the middle of one. A session with no usage figures of its own, such as `claude -p`, never pauses.
+Before each job, `/gaia-next` checks your 5-hour and 7-day [usage](/workflow/statusline/#usage-limits). At 90% of either, it takes no new job, so the loop stops between jobs instead of in the middle of one. A session [with no usage figures](/workflow/statusline/#when-claude-gets-no-warnings) never pauses.
 
 An unattended run pauses on its own. With you there, Claude asks first. A paused `/loop` starts again a couple of minutes after the limit resets, as long as the session stays open.
 
