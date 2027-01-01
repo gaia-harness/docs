@@ -100,7 +100,8 @@ These check what goes into a commit or a push. The ones that run as [git hooks](
 
 #### Pre-commit floor
 
-- **Stops:** a commit whose staged files fail typecheck, [lint-staged](https://github.com/lint-staged/lint-staged), or their tests. It also stops one when the package registry cannot be read, or when GAIA's generated settings are out of date.
+- **Stops:** a commit whose staged files fail typecheck, [lint-staged](https://github.com/lint-staged/lint-staged), or their tests.
+- **Also stops:** a commit when the project holds a [duplicate value set](#duplicate-value-sets), the package registry cannot be read, or GAIA's generated settings are out of date.
 - **Why:** this scripted check runs no matter what the session decided. It is a git hook.
 - **Claude:** fixes the failures and commits again.
 
@@ -143,30 +144,29 @@ This is a rule Claude follows, not a hook. The [pre-commit floor](#pre-commit-fl
 
 #### Duplicate value sets
 
-- **Stops:** a commit or pull request where two lists in your TypeScript or shell hold the same three or more values, or one is a hand-narrowed copy of another. Lists of only numbers are not compared.
+- **Stops:** every commit while two lists in your TypeScript or shell hold the same three or more values, or one is a hand-narrowed copy of another. Lists of only numbers are not compared.
 - **Why:** a copied list drifts the first time its source changes. The audit sees only the branch's diff, while this check reads the whole project.
 - **Claude:** fixes each finding, in the order below.
+- **You:** if it stops a commit you make yourself, ask Claude to fix what it printed.
 
-It is the first step of the Quality Gate on every commit. On GitHub it is the `Value sets` job of the [Tests workflow](/workflow/git-conventions/#github-workflows-that-ship).
+The [`pre-commit` hook](/workflow/git-conventions/#pre-commit) runs it on every commit, yours included. It reads only what is staged, so a fix you have not staged does not count. When Claude commits, it is also the first step of the Quality Gate.
 
 ##### How Claude fixes one
 
 1. Imports the list from its source.
 2. Derives one list from the other. In shell, both scripts use one shared library.
 3. Marks a copy that must stay with a comment, `sanctioned copy of <path>#<name>` or `subset of <path>#<name>`. The check verifies that the comment is true.
-4. Lists a file of deliberate fixed data in `.gaia/value-sets.json`, with a reason. On GitHub, the check reads this file from the pull request's base, so a pull request cannot excuse its own duplicate.
+4. Lists a file of deliberate fixed data in `.gaia/value-sets.json`, with a reason.
 
 Duplicates between two of GAIA's own files are not reported. GAIA fixes those in its releases.
 
-##### After updating to 2.4.0
+##### Duplicates your project already holds
 
-Your project may already hold duplicates. Ask Claude to find and fix them:
+An older duplicate stops your next commit, even one that touches neither list. To clear every duplicate first, ask Claude:
 
 ```text
 Run the value-sets check on the whole project and fix each finding.
 ```
-
-If your project had already set up its required checks, a repository admin then runs `/setup-gaia`, which offers to [make `Value sets` required](/getting-started/setup-gaia/#when-a-release-adds-a-check).
 
 ## Pull requests and merge
 
@@ -221,7 +221,7 @@ Never check the fork's branch out. That puts its hooks and scripts in your worki
 
 #### Merge without the audit
 
-- **Stops:** `gh pr merge` until [the audit](/workflow/code-audit-team/#the-audit) has cleared the pull request's latest commit. A new commit needs a new audit.
+- **Stops:** `gh pr merge` until [the audit](/workflow/code-audit-team/#the-audit) has cleared the pull request's latest commit. A commit after a clean audit usually needs only a [short follow-up check](/workflow/code-audit-team/#new-commits-after-a-clean-verdict).
 - **Why:** unreviewed code reaching `main` is what the audit exists to prevent.
 - **Claude:** runs the audit and merges once it is clean.
 - **You:** decide what happens when the audit parks, meaning it stops with a reason for you to settle. See [Accepting a parked finding](/workflow/code-audit-team/#accepting-a-parked-finding).
@@ -263,9 +263,9 @@ The review's record stays in the checkout that ran it, so merging from another c
 
 #### CI required checks
 
-- **Stops:** merging on GitHub until `Vitest and Playwright`, `Shellcheck and bats`, and `Value sets` pass on the latest commit. [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) sets them up.
+- **Stops:** merging on GitHub until `Vitest and Playwright` passes on the latest commit. [`/setup-gaia`](/getting-started/setup-gaia/#recommended-defaults-admin-only) sets it up.
 - **Why:** `GAIA-Audit` shows that the audit ran, not that the code passes.
-- **Claude:** reports which check failed. The merge stays queued and lands once the check passes.
+- **Claude:** reports the failure. The merge stays queued and lands once the check passes.
 - **You:** ask Claude to fix the failure and push.
 
 #### Worthiness verdict

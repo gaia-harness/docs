@@ -30,7 +30,9 @@ Tries to disprove one Critical or Major finding, so you don't spend time on a fa
 - **Reports a conflict** when every repair would break one of your stated requirements.
 - **Lets it stand.**
 
-It also decides, using only your recorded requirements, whether a finding [the audit's fixer disputed](/workflow/code-audit-team/#when-the-fixer-disagrees) has to be fixed, and whether a Minor really breaks something you asked for.
+It also settles a finding [the audit's fixer disputed](/workflow/code-audit-team/#when-the-fixer-disagrees). When the fixer says the code already has the fix, it reads the code to check. Otherwise it decides from your recorded requirements whether the finding has to be fixed.
+
+It decides the same way whether a Minor really breaks something you asked for.
 
 ### security-test-writer
 

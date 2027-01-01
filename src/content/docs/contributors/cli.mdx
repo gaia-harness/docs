@@ -210,15 +210,18 @@ I changed .gaia/labels.json. Regenerate the label tables in wiki/concepts/GitHub
 
 ### `gaia value-sets`
 
-Fails when two value sets in the project's TypeScript or shell hold the same three or more values, or one hand-narrows another. A `sanctioned copy of` or `subset of` marker declares an intended one. The Quality Gate and the `Value sets` CI job run it. For how Claude fixes a finding, see [Duplicate value sets](/reference/gates/#duplicate-value-sets).
+Fails when two value sets in the project's TypeScript or shell hold the same three or more values, or one hand-narrows another. A `sanctioned copy of` or `subset of` marker declares an intended one.
+
+The Quality Gate and the `pre-commit` hook run it, and so does the GAIA repo's own [`Value sets` CI job](/contributors/ci/#value-sets). For how Claude fixes a finding, see [Duplicate value sets](/reference/gates/#duplicate-value-sets).
 
 ```
-gaia value-sets [--candidates] [--config <path> | --policy-from <dir>]
+gaia value-sets [--candidates] [--config <path> | --policy-from <dir> | --staged]
 ```
 
 - **`--candidates`** prints the weaker matches (two-value sets and same-file subsets) as JSON, and exits 0.
 - **`--config`** reads exclusions from another file than `.gaia/value-sets.json`.
-- **`--policy-from`** reads that file and `.gaia/manifest.json` from a folder. CI points it at the pull request's base commit.
+- **`--policy-from`** reads that file and `.gaia/manifest.json` from a folder. The CI job points it at the pull request's base commit, so a pull request cannot excuse its own duplicate.
+- **`--staged`** reads every file from the git index, as the hook does. When the check cannot run and the commit changes no file it reads, it says so and exits 0.
 
 Exit 0 is clean, 1 is findings, and 2 means the check cannot run.
 

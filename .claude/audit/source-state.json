@@ -1,15 +1,15 @@
 {
   "version": 1,
   "captured_at": "2027-01-01",
-  "gaia_commit": "23338a4e29e05909dcaaf250da323fa8cbe5b4b7",
+  "gaia_commit": "8180944727089d400fbf6c6b3499dd2c7b892ee6",
   "items": [
     {
       "kind": "agent",
       "path": ".claude/agents/audit-refuter.md",
       "name": "audit-refuter",
-      "description": "Dispatched only by the audit driver (`gaia audit run`): a read-only adversarial check that tries to refute one Critical or Major finding with concrete counter-evidence, or decides from the recorded requirements whether a finding has to be repaired. Never invoked directly.",
+      "description": "Dispatched only by the audit driver (`gaia audit run`): a read-only adversarial check that tries to refute one Critical or Major finding with concrete counter-evidence, or decides whether a finding has to be repaired. Never invoked directly.",
       "audience": "adopter",
-      "content_hash": "a0322b0ebd1081716b806505f49b267d5a729f09b6e7a517afe7febfd33a1649",
+      "content_hash": "57857bd02040e5e7ff047cbc1a65b00066a7c1fe152380274f65aa32bfdd930d",
       "excluded_from_docs": false
     },
     {
@@ -666,7 +666,7 @@
       "name": "gaia value-sets",
       "description": "Fail when two value sets in this project's TypeScript or shell hold the same three or more values, or one hand-narrows another, unless a marker declares it.",
       "audience": "adopter",
-      "content_hash": "adf4885fba39480cb8c8eb4fb8e8741a5b804cdbf79b52ebe60a57973b2cbd5e",
+      "content_hash": "b56dc2efdedcc80a9df6694f24b9baf593111a392db1070b750787f03a619f14",
       "excluded_from_docs": false
     },
     {
@@ -874,7 +874,7 @@
       "name": "testing-shell",
       "description": "Shell Stack (bats)",
       "audience": "adopter",
-      "content_hash": "f5ffc9dd67ce96feb3290833003fe399c340b3ad20c76acb88368b4f67b0b30c",
+      "content_hash": "54c959c249e9d33641a94fe49651a41800b1f1cd093ef0ada3b4886425459f57",
       "excluded_from_docs": false
     },
     {
@@ -911,7 +911,7 @@
           65
         ]
       ],
-      "content_hash": "952ffbde9199d4a122e88e596a854c668ac4c9093b7bc8acc66a6e32bbe25043",
+      "content_hash": "ed9d585cb7fdb9cc83f91e2c6219ddf14b8c0ca93fae58e9b028bcfed41c3c82",
       "excluded_from_docs": false
     },
     {
@@ -989,7 +989,7 @@
       "name": "block-fork-pr-checkout.sh",
       "description": "PreToolUse Bash hook: deny bringing a fork pull request's head into this",
       "audience": "adopter",
-      "content_hash": "b3f480236c1a8fbf35e7b0e8624875cfb872201bb79b8f2630c78bcd0c7493f6",
+      "content_hash": "96967e234605158d560eac440abb93bad3a69c4bad89e7f1752e0397c6013fae",
       "excluded_from_docs": false
     },
     {
@@ -1007,7 +1007,7 @@
       "name": "block-handrolled-pr-poll.sh",
       "description": "PreToolUse hook: deny a hand-rolled pull-request merge wait, a shell loop",
       "audience": "adopter",
-      "content_hash": "82161519d9efd1da5143da83378193e86afe2f1ce6093d16b3d3d4a5f64d23fa",
+      "content_hash": "2b69b7ece3a1ba6dcb07e346c6b51df9acb10e41927edebb9b8841f53208909c",
       "excluded_from_docs": false
     },
     {
@@ -1016,7 +1016,7 @@
       "name": "block-invalid-pr-title.sh",
       "description": "PreToolUse Bash hook: deny a `gh pr create` or `gh pr edit` whose `--title`",
       "audience": "adopter",
-      "content_hash": "7d2847755af8a4e9dc8fdeefbd36487b56084fae644dd1a97553cfa2ba0beaef",
+      "content_hash": "ad5833a9803c0ef589385e1f17aad71b87d145fd36347e2502779a27faf4773e",
       "excluded_from_docs": false
     },
     {
@@ -1025,7 +1025,7 @@
       "name": "block-machine-local-ref-gh-text.sh",
       "description": "PreToolUse Bash hook: deny a `gh pr create|edit` or `gh issue create|edit`",
       "audience": "adopter",
-      "content_hash": "ea0e9dd2ce8776543a9a949644a4d6a3dc902500215a2bd3e0880baaf2540aff",
+      "content_hash": "c2b1b1e185a63be3c20785d6119cf145bfd5c44c18c261c8fbf4f7aa9345d205",
       "excluded_from_docs": false
     },
     {
@@ -1036,11 +1036,11 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          122,
-          131
+          142,
+          151
         ]
       ],
-      "content_hash": "7826eea5433621dff9349e66e670ba9005bbc3475c4e9ff92f9881cbc5a6ab94",
+      "content_hash": "1e48226bf4674fa2d99657266ae7eef842596705d6139c65f6d6a0ffe3625c14",
       "excluded_from_docs": false
     },
     {
@@ -1058,7 +1058,7 @@
       "name": "block-no-verify.sh",
       "description": "PreToolUse Bash hook: deny `git commit` / `git push` that carry a hook",
       "audience": "adopter",
-      "content_hash": "24eae5e7525a4ca1012478a6e1c46d6dbe41ac1b7a3217c2f93ce3f19d77b8cd",
+      "content_hash": "bceb2e95179bb3af3aa1de816e479c5cff6b68b9cf29d30ff4cdc3961af9d8e4",
       "excluded_from_docs": false
     },
     {
@@ -1076,7 +1076,7 @@
       "name": "block-pr-create-without-draft.sh",
       "description": "PreToolUse Bash hook: deny a `gh pr create` for this project's own repository",
       "audience": "adopter",
-      "content_hash": "af3075903fe0e64e22e1d224a07ce7e4a16c66cf5e9ff30d3c4e83fb70515b61",
+      "content_hash": "762627b6867e7ba0341b2054822ea1d9444e2a8900913dee4e9f78eaf3bb7b06",
       "excluded_from_docs": false
     },
     {
@@ -1148,7 +1148,7 @@
       "name": "capture-gh-artifact.sh",
       "description": "PostToolUse Bash hook on `gh pr create`. Records the PR-to-branch edge in the",
       "audience": "adopter",
-      "content_hash": "af3586c0e026bd158b93726e9ba322c1a2121c27372981725b459f381e80ed35",
+      "content_hash": "1d09127e10a65aa99ba48059b1a41a902f01f54ad728f0dd1e0e7abf179f5353",
       "excluded_from_docs": false
     },
     {
@@ -1184,7 +1184,7 @@
       "name": "debt-sentinel-touch.sh",
       "description": "PostToolUse Bash hook: after a real debt-count-mutating `gh` command for THIS",
       "audience": "adopter",
-      "content_hash": "f23e9d93133b7ecdafcc4ed4f2feebe594c816413879dec4bd33f70e54d81b47",
+      "content_hash": "51c8241c5f5617a6e2fd4c0cdf281a42932957ab3ff5125a03a67a43d648d15e",
       "excluded_from_docs": false
     },
     {
@@ -1202,7 +1202,7 @@
       "name": "issue-claim-release.sh",
       "description": "PostToolUse Bash hook: after a `gh pr merge` for THIS repo, strip the",
       "audience": "adopter",
-      "content_hash": "497ab2f211bfcd21a5fbfd8c7e8eff24d8f12fb7de1f1238cf9e5f6f343a0f95",
+      "content_hash": "cfb8d0b6c89d0719f24c2635b6216e54d3aa0ba1693fa73376aa121592d6ac6c",
       "excluded_from_docs": false
     },
     {
@@ -1274,7 +1274,7 @@
       "name": "pr-merge-audit-check.sh",
       "description": "PreToolUse Bash hook: BLOCK `gh pr merge` until the audit driver has cleared",
       "audience": "adopter",
-      "content_hash": "74baeca2d084f7fd8a032a8de5db12ac2bcf6c50421ec0b43d741719e7586fd5",
+      "content_hash": "dc1a3935274f09580d567b3a4b1e3629720356b20aaa453f570bc63de7cf53e7",
       "excluded_from_docs": false
     },
     {
@@ -1283,7 +1283,7 @@
       "name": "pr-merge-cost.sh",
       "description": "PostToolUse Bash hook on `gh pr merge`. Runs .gaia/scripts/usage-merge.sh with",
       "audience": "adopter",
-      "content_hash": "0c0f7a8ba11e1c18bab4a9674d45f434098cf128bb2091adc65ceecd18bf3b3f",
+      "content_hash": "fe81100ebf607e528dff0129a6e9a8fd3d4751557b5436cd9bbd3aa75fe79e0b",
       "excluded_from_docs": false
     },
     {
@@ -1346,7 +1346,7 @@
       "name": "workflow-doctrine-inject.sh",
       "description": "SessionStart and PostToolUse hook: injects the execution doctrine",
       "audience": "adopter",
-      "content_hash": "229fde1d6c5b75c8d5bf473d2706810237c679e09838a7ac819527e39001f9b2",
+      "content_hash": "e442e08e643651631facf971010280624076d466d825d0eb5bc49577f6f04c4a",
       "excluded_from_docs": false
     },
     {
@@ -1355,7 +1355,7 @@
       "name": "worthiness-presence-check.sh",
       "description": "PreToolUse Bash hook: DENY `gh pr merge` when a test in scope the PR changed",
       "audience": "adopter",
-      "content_hash": "2e05bfa92eb67dad49023d0b1f88fc5a0541167ac25f6e70df1197a853e67622",
+      "content_hash": "17607d90f815b8f9a31fb9611a612cf6e5658fc7c20082e1faa4c0372977cb88",
       "excluded_from_docs": false
     },
     {
@@ -1364,7 +1364,7 @@
       "name": "audit-base-provenance.sh",
       "description": "audit-base-provenance.sh: the one place that resolves a diff base together",
       "audience": "adopter",
-      "content_hash": "4cffee11b7ffd391559439678d43fefe699cfde84d0174c942ae3a99b5a2bf46",
+      "content_hash": "039eb27eb25436fcb9e5603be6c305c8be001de2bda9d73f31bb5ebc1d31210f",
       "excluded_from_docs": false
     },
     {
@@ -1724,7 +1724,7 @@
       "name": "main-git-guard-stash.sh",
       "description": "The destructive-git guard's stash rule. Sourced by block-main-destructive-git.sh",
       "audience": "adopter",
-      "content_hash": "cad5546e00bbfcccd821f493e14939082d901ee7134e0f129cb6773b2685cea4",
+      "content_hash": "10b6517678d9f2c0f328aaf2829df6a27a8e7cf045886c1595abe1d58838014d",
       "excluded_from_docs": false
     },
     {
@@ -1883,7 +1883,7 @@
       "name": "safe-read.sh",
       "description": "In-shell splits and strips of text. Except where one says otherwise, they run",
       "audience": "adopter",
-      "content_hash": "f46e163adf9c0c980296c0e57bd27f45f6138b92e17a7dfd856426bfbb321cdf",
+      "content_hash": "5e91eb3f8188677a152703cb62a486d119a8b294875524544e48ef4ce18c53f0",
       "excluded_from_docs": false
     },
     {
@@ -1973,7 +1973,7 @@
       "name": "verb-arming.sh",
       "description": "The one arming decision every verb-armed hook asks: does this Bash tool call",
       "audience": "adopter",
-      "content_hash": "854c0f9d937cccbc497736ef6c9afd34ce0d6060fbe54bf965148f2441986ee5",
+      "content_hash": "c1c872cb822f7a89f56e01accb2bba62c209d510c18d799b33012a34eab6b6b6",
       "excluded_from_docs": false
     },
     {
@@ -2361,7 +2361,7 @@
       "name": "setup/land-decisions",
       "description": "Contents: Land the decisions; The setup ping; The closing message.",
       "audience": "adopter",
-      "content_hash": "9e59c2b932084042814df276260ba57f7453c2dd402d5ddef07b4f61d083e9af",
+      "content_hash": "5858afca617790f08571245f9d6245e334bc4abd8d954fc41913b1df402322ef",
       "excluded_from_docs": false
     },
     {
@@ -3506,19 +3506,19 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          23,
-          25
+          30,
+          32
         ],
         [
-          43,
-          70
+          50,
+          77
         ],
         [
-          149,
-          151
+          156,
+          158
         ]
       ],
-      "content_hash": "0eaf5410703ac81d2c7ddcc40ada68f688b03584a0807347b7ec4e6193660113",
+      "content_hash": "74947ea55037d1236852fc150e191a5fdae1fc89ddd5d37cd1cb56d3a335f849",
       "excluded_from_docs": false
     },
     {
@@ -3603,7 +3603,7 @@
       "name": "wiki/concepts/Customizing GAIA.md",
       "description": "Customizing GAIA",
       "audience": "adopter",
-      "content_hash": "01de91997ade7fa7cdf1b9da422739dabca18f1fd0718001a44bf8bcfdff5376",
+      "content_hash": "a30a9eb9eca5503a1ce048707cf105670e488319c0eecf74a2c2faacb7176cfc",
       "excluded_from_docs": false
     },
     {
@@ -3935,7 +3935,7 @@
           221
         ]
       ],
-      "content_hash": "c47c6f8a4063822a04702fa8d01df424f782f6aa64ac760a873f5c2222571b2d",
+      "content_hash": "25f1adf2ffeb8a4068188dcff93d7d0a4da7ffd62599bfba43bc2f18de5af4fe",
       "excluded_from_docs": false
     },
     {
@@ -3981,7 +3981,7 @@
           50
         ]
       ],
-      "content_hash": "ee66dde52b2279afa888adb2e4d1fa6a780259675abf25e045dbe58f42422bf3",
+      "content_hash": "93096b9d7a937915e851812f8166bab879f29b0dfcaea394268ddc4688cf5c47",
       "excluded_from_docs": false
     },
     {
@@ -3990,7 +3990,7 @@
       "name": "wiki/concepts/Project Config.md",
       "description": "Project Config",
       "audience": "adopter",
-      "content_hash": "823b39a9382ce6f1511d249a3e511bd051c13136e61af2eac0e46e959dfe4a7d",
+      "content_hash": "0408ac3854283a4328c4c901b92a5ee1ae04714010e52b424fcfa6852c4a9961",
       "excluded_from_docs": false
     },
     {
@@ -4032,7 +4032,7 @@
       "name": "wiki/concepts/Setup Features.md",
       "description": "Setup Features",
       "audience": "adopter",
-      "content_hash": "d107b67d0837e325df8f1167f068e624bfa8b5d2e482a2d8f46ecdb7fb2ddd28",
+      "content_hash": "a9481e081002ebde5f9409ed21c4ec7a1b5f8153d4436489ba81ae5409ac8061",
       "excluded_from_docs": false
     },
     {
@@ -4043,11 +4043,11 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          54,
-          56
+          35,
+          37
         ]
       ],
-      "content_hash": "deaf1d57fa0563390763cdbabe09c43a171083f05a02d23f8182f5268366944f",
+      "content_hash": "a631deb069fa5909260e32d36c79dd1b83e822edde8496c916a276d74fe336f3",
       "excluded_from_docs": false
     },
     {
@@ -4301,11 +4301,11 @@
           54
         ],
         [
-          91,
-          93
+          95,
+          99
         ]
       ],
-      "content_hash": "cb1f2a1d9c6c071d6783e75e1ff566d9a0c29679bed3455dc4d88b4c993f4340",
+      "content_hash": "66ed82b5b8c5cd446006c3411fc2d8cbd3b359dd2fa8a7b90779febc9878e96c",
       "excluded_from_docs": false
     },
     {
@@ -4423,7 +4423,7 @@
           74
         ]
       ],
-      "content_hash": "b77788debf236c70118af6ba7e1793c5fc2262f6866957ec6b6cdcf9c1b50744",
+      "content_hash": "afd3467e4108bd7865792b78e71c904c02eef6edc485891966c02cc906da7d88",
       "excluded_from_docs": false
     },
     {
@@ -4963,7 +4963,7 @@
           181
         ]
       ],
-      "content_hash": "d8730aaf371c07380f3b2b9c3b23084bdc3a4ec40de1a3e4f8c30c6a17c645fc",
+      "content_hash": "a7592414070915b4ab7aee48eff90b3b0cf4218b9df321127a822b43417a2fef",
       "excluded_from_docs": false
     },
     {
@@ -4981,7 +4981,7 @@
       "name": "wiki/meta/lint-report.md",
       "description": "Lint Report: 2027-01-01",
       "audience": "contributor",
-      "content_hash": "577839e88ff52f08741a19ab5418d540d41d7ed29228add1bc323bb7946398f4",
+      "content_hash": "e20212080cfff8e9aa31bc29714bdc3a2ef3f28de2077ffdf44bf1f0af64a50d",
       "excluded_from_docs": false
     },
     {
@@ -5257,7 +5257,7 @@
       "name": "shell-lint.yml",
       "description": "GAIA: Shell Lint",
       "audience": "contributor",
-      "content_hash": "cb3e23843f482abccf4df64b106b7c0cf49aeae58c6ab32d9b6f4ccb99dd1acc",
+      "content_hash": "4cb78d7b84c963b45f173e7dac13a9ed9c05822bd4a7f68a70e617ec4ff5cf92",
       "excluded_from_docs": false
     },
     {
@@ -5317,11 +5317,11 @@
           382
         ],
         [
-          565,
-          567
+          385,
+          455
         ]
       ],
-      "content_hash": "a5a1a5a6ba162900e18d9b48804c58b5fcd959d891d0336d393b5e7bdbf64100",
+      "content_hash": "c43082d05dffda16e7f523e2eb2cf66be66277b19c045dd7bbbe7d67a0cb6809",
       "excluded_from_docs": false
     }
   ]

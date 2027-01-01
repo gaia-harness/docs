@@ -66,12 +66,12 @@ A private repository on GitHub Free cannot have required checks, so the audit wa
 
 When a fix changes code, a separate session reviews it without seeing the reasoning of the sub-agent that wrote it. This adds a few minutes. An audit that fixes nothing, or only comments and docs, skips it.
 
-If a fix broke something, the audit makes one repair and reviews that too. If the problem remains:
+When a fix broke something, or the review finds a Minor that breaks something you asked for, the audit makes one repair and reviews that too. If the problem remains:
 
 - **A Critical, Major, or security problem** parks the audit, which names it.
 - **Any other Minor** is recorded, and the audit goes on.
 
-A Minor that is rare and harmless, or that [no user would notice](#minors-no-user-would-notice), is recorded without a repair.
+A Minor that breaks nothing you asked for is recorded without a repair when it is rare and harmless, or when [no user would notice it](#minors-no-user-would-notice).
 
 The audit checks the wording of its fixes only when you ask:
 
@@ -148,7 +148,9 @@ Each fix stays the size of its finding. It can change the files in your pull req
 
 #### When the fixer disagrees
 
-The fixer can dispute a finding instead of fixing it. A separate check then settles it against your requirements:
+The fixer can dispute a finding instead of fixing it. When it says the code already has the fix, a separate check reads the code. If that is true, the finding counts as fixed.
+
+Any other dispute is settled against your requirements:
 
 - **They call for the fix.** The finding reopens.
 - **They contradict the finding.** It stays unfixed and is marked as disputed.
@@ -191,7 +193,25 @@ If anything is missing, the audit parks on these findings.
 
 #### New commits after a clean verdict
 
-The verdict covers the exact commit the audit ran on, so any later commit needs another audit. Fix recorded findings in a follow-up pull request, unless you pick [**Fix these first**](/workflow/work-lifecycle/#fix-these-first) when Claude asks about the merge.
+The verdict covers the exact commit the audit ran on, so a later commit needs another audit run before the merge. That run is usually a short **follow-up check**:
+
+| New on your branch since the verdict | What the follow-up check costs |
+|---|---|
+| Only a catch-up merge from `main`, or comments and docs that [need no review](#pull-requests-that-need-no-review) | No model call |
+| Anything else | One review of the new changes |
+
+It still runs the [Quality Gate](#quality-gate) steps the changes call for and waits for CI. It fixes nothing, and it records a Minor it finds.
+
+GAIA runs the [usual rerun](#what-a-rerun-covers) instead when:
+
+- **The check finds trouble**, meaning a Critical, Major, or security finding, a failed gate step, or red CI.
+- **Your new changes touch what steers Claude**, such as a rule, a skill, a hook, `CLAUDE.md`, or settings, or the audit's own files.
+- **An audit or a PR review ever raised a security finding** on the pull request.
+- **You ever accepted a finding** on the pull request.
+- **A catch-up merge had a conflict**, other than in `CHANGELOG.md` or GAIA's own CLI.
+- **The run is a [specialist audit](#the-specialist-audit)**, and either the clean verdict came from a default audit or the new changes need a review.
+
+Fix recorded findings in a follow-up pull request, unless you pick [**Fix these first**](/workflow/work-lifecycle/#fix-these-first) when Claude asks about the merge.
 
 #### What a rerun covers
 
@@ -204,6 +224,7 @@ The main cases that still get the full audit:
 - A pull request that has ever raised a security finding.
 - A new change to hooks, agent definitions, or settings, yours or GAIA's.
 - A new change to the audit's own files, or to the GAIA scripts its checks rely on.
+- A catch-up merge from `main` that had a conflict, other than in `CHANGELOG.md` or GAIA's own CLI.
 - The first [specialist audit](#the-specialist-audit) after a default one.
 - A rerun with no new commit, such as after an interruption or red CI, unless you [accepted every finding](#type-the-accept-line-yourself) that stopped it.
 

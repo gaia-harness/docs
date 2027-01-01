@@ -89,25 +89,23 @@ These apply even when someone merges on github.com, though repo admins can still
 |---|---|
 | `GAIA-Audit` | GAIA's [code review](/workflow/code-audit-team/) |
 | `Vitest and Playwright` | The app's tests |
-| `Shellcheck and bats` | Shell script checks and tests |
-| `Value sets` | [Duplicate value sets](/reference/gates/#duplicate-value-sets) |
 
 ##### Private repositories on GitHub Free
 
 GitHub Free has no branch protection or required checks for private repositories ([compare plans](https://github.com/pricing#compare-features)), so setup cannot turn them on.
 
-- **GAIA still checks Claude's merges.** On a pull request the CI checks run for, Claude cannot merge until every check in the table above except `GAIA-Audit` passes. The pull request also needs its [audit or PR review](/workflow/code-audit-team/#what-the-audit-covers), if it takes one.
+- **GAIA still checks Claude's merges.** Claude cannot merge until `Vitest and Playwright` passes, on any pull request that check runs for. The pull request also needs its [audit or PR review](/workflow/code-audit-team/#what-the-audit-covers), if it takes one.
 - **Nothing holds the merge button on github.com.** It can land a pull request with failing CI or no audit. Ask Claude to merge instead.
 - **If you upgrade your GitHub plan or make the repository public**, run `/setup-gaia` again to turn on branch protection and the required checks.
 
 ##### When your main branch is not `main`
 
-The CI checks run only for the branches `.github/workflows/tests.yml` names, and it ships naming `main`. If your main branch has another name, setup leaves the CI checks off the required list, because they would never report and would block every pull request.
+`Vitest and Playwright` runs only for the branches `.github/workflows/tests.yml` names, and it ships naming `main`. If your main branch has another name, setup leaves the check off the required list, because it would never report and would block every pull request.
 
 Setup names the line to change. Ask Claude:
 
 ```text
-Make the change to .github/workflows/tests.yml that setup named, so the CI checks run for <your main branch>, and open a pull request.
+Make the change to .github/workflows/tests.yml that setup named, so the CI check runs for <your main branch>, and open a pull request.
 ```
 
 Once that change is on your main branch, run `/setup-gaia` again.

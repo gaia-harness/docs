@@ -93,16 +93,11 @@ To add a package, ask Claude. See [The backend is left to you](/getting-started/
 | `sandbox_recommended`, `isolation_policy` | The two [team settings](/getting-started/setup-gaia/#4-team-settings). | A repo admin runs `/setup-gaia --reconfigure`. |
 | `setup_decisions` | What was decided for each project-level setup step. | Setup and updates record these. |
 | `fitness_commit_threshold` | How many harness commits by your team bring up the [`/gaia-fitness` nudge](/maintenance/fitness/#the-statusline-nudge). Default 15. | Ask Claude. |
-| `shellcheck` | `false` turns off the shell lint in the [Tests workflow](/workflow/git-conventions/#shellcheck-and-bats). On by default. | Ask Claude. |
 
-To change either of the last two, use one of these prompts:
+To change the nudge threshold, ask:
 
 ```text
 Set the /gaia-fitness nudge threshold in .gaia/project.json to <n> commits.
-```
-
-```text
-Turn off shellcheck in the Tests workflow by setting "shellcheck": false in .gaia/project.json.
 ```
 
 ## .gaia/local/
