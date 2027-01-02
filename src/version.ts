@@ -1,2 +1,2 @@
 // Current GAIA release. Bump on each GAIA release.
-export const GAIA_VERSION = '2.5.1';
+export const GAIA_VERSION = '2.5.2';
