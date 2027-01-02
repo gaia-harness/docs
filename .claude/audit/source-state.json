@@ -1,7 +1,7 @@
 {
   "version": 1,
   "captured_at": "2027-01-02",
-  "gaia_commit": "aa4db5328b1852dbeb0952885e89a134f952952a",
+  "gaia_commit": "7481ad997d76798223e75fc99ad741c83336c861",
   "items": [
     {
       "kind": "agent",
@@ -63,7 +63,7 @@
       "name": "gaia audit",
       "description": "audit run --pr <n> [--root <abs worktree>] [--base <branch>] [--specialist] [--wording] [--after-stop] [--progress] [--keep-temp]",
       "audience": "adopter",
-      "content_hash": "3d87ca5986ab8c7788f156f868fd987451d7627fd16d2a2e68e101f59491560d",
+      "content_hash": "df6359323c3ae0d08668433d50038b9e2f19dbcc047148b3bad8c7ff1ebd76d2",
       "excluded_from_docs": false
     },
     {
@@ -277,9 +277,9 @@
       "kind": "cli-subcommand",
       "path": ".gaia/cli/src/packages/sync-settings.ts",
       "name": "gaia packages sync-settings",
-      "description": "sync-settings [--check] [--repo-root <path>] Generate <package>/.claude/settings.json and its copy of the usage mod.",
+      "description": "sync-settings [--check] [--repo-root <path>] Generate <package>/.claude/settings.json and its copy of the GAIA mod.",
       "audience": "adopter",
-      "content_hash": "7b3290ae71622743ea1a6d11dd1712c534e8f2c3b38fa8880aba79784f837283",
+      "content_hash": "e0fd38a36a886a46210f0313de41a9e80bc9d297a72be54a2f5147db647faa44",
       "excluded_from_docs": false
     },
     {
@@ -826,9 +826,9 @@
       "kind": "doctrine",
       "path": ".claude/doctrine/rate-limit-checkpoint.md",
       "name": "rate-limit-checkpoint",
-      "description": "Rate-limit checkpoint",
+      "description": "Usage limits",
       "audience": "adopter",
-      "content_hash": "da6d1b0b3def79a031395cbd7c63b251ab359fd033abe4d5ad17daef840c534d",
+      "content_hash": "5be338ce205af57e0fdd8514b7fca7c7d481421438677825444d32da4240b653",
       "excluded_from_docs": false
     },
     {
@@ -902,7 +902,7 @@
           65
         ]
       ],
-      "content_hash": "4bd017c05b2029b68c67091e5106ae5a9c5f60cc3586dd4fe07ba9d80b34fd7e",
+      "content_hash": "0ffe85dd7ce5afa4d5e0c7148100d12739df16f49534a6c28ea83900b8b4b506",
       "excluded_from_docs": false
     },
     {
@@ -962,7 +962,7 @@
       "name": "block-audit-loop-write.sh",
       "description": "PreToolUse Edit/Write/MultiEdit + Bash/Monitor hook: deny Claude any write,",
       "audience": "adopter",
-      "content_hash": "17c0b0da0f1580b82eda6fd729556cd97d4501f920c860ca351f3462d35804c2",
+      "content_hash": "4f2682783d00fda6acf20c4ea921d3add90d5f8d4db36d9c6dd359d1a60db6c7",
       "excluded_from_docs": false
     },
     {
@@ -1157,7 +1157,7 @@
       "name": "debt-sentinel-touch.sh",
       "description": "PostToolUse Bash hook: after a real debt-count-mutating `gh` command for THIS",
       "audience": "adopter",
-      "content_hash": "51c8241c5f5617a6e2fd4c0cdf281a42932957ab3ff5125a03a67a43d648d15e",
+      "content_hash": "4a596683aa512b09174a8a389d8ecfa608ea4369a7fdd6eaf49b06c952c51bb9",
       "excluded_from_docs": false
     },
     {
@@ -1166,7 +1166,7 @@
       "name": "debt-session-reconcile.sh",
       "description": "SessionStart hook: reconcile a currently-shown `🐛 /gaia-debt` nudge against",
       "audience": "adopter",
-      "content_hash": "ac7f614802a6f9a6dcae59859215b4789a9da6930f6512f1eed3f5580b4867aa",
+      "content_hash": "ed7ea7af28ddb9b3ea2e14a147f03e6bd2ccbf74b32270dacc7c4feaa440d283",
       "excluded_from_docs": false
     },
     {
@@ -1220,7 +1220,7 @@
       "name": "pr-merge-audit-check-github.sh",
       "description": "pr-merge-audit-check-github.sh: the bounded gh every GitHub read of the merge",
       "audience": "adopter",
-      "content_hash": "6f7d8275d7e478d0c0a6af8cba7607691869213b6f2f53080b412da7053a10ee",
+      "content_hash": "7b164f1dcc10466874cbd2d13ff3c8b308acdec1972fc97c12a5ce863eb494dc",
       "excluded_from_docs": false
     },
     {
@@ -1247,7 +1247,7 @@
       "name": "pr-merge-audit-check.sh",
       "description": "PreToolUse Bash hook: BLOCK `gh pr merge` until the audit driver has cleared",
       "audience": "adopter",
-      "content_hash": "dc1a3935274f09580d567b3a4b1e3629720356b20aaa453f570bc63de7cf53e7",
+      "content_hash": "a8ef576d351324a2f26baaf84be716016d9b76da7bff6549cc7f14ceb4f4d404",
       "excluded_from_docs": false
     },
     {
@@ -1275,15 +1275,6 @@
       "description": "Provision the linked worktree a session is working in: re-link the shared",
       "audience": "adopter",
       "content_hash": "6f53c18e137ee6473ce312c3e103926683c4f66566cb22f8e3d41620156acfdc",
-      "excluded_from_docs": false
-    },
-    {
-      "kind": "hook",
-      "path": ".claude/hooks/rate-limit-checkpoint-inject.sh",
-      "name": "rate-limit-checkpoint-inject.sh",
-      "description": "PreToolUse hook, registered in .claude/settings.json with the matcher",
-      "audience": "adopter",
-      "content_hash": "2096db2b627fc8815e9db9b86c3cd05e117f03a4a4e5e950930d279bbff4caba",
       "excluded_from_docs": false
     },
     {
@@ -1388,7 +1379,7 @@
       "name": "audit-exempt.sh",
       "description": "audit-exempt.sh: asks the audit CLI whether a pull request changes only",
       "audience": "adopter",
-      "content_hash": "e66dc144d0f567126cabe7a7ac0bd013f1e73024385594a2c3fe749ac6912bdf",
+      "content_hash": "52ea268547fde66a073247ef89543451b8facae38b58bc1843010ddfc6b6dabe",
       "excluded_from_docs": false
     },
     {
@@ -1658,7 +1649,7 @@
       "name": "hook-only-scripts-guard.sh",
       "description": "The hook-only script classes of block-audit-loop-write.sh: the audit accept",
       "audience": "adopter",
-      "content_hash": "ad939a4b924ec5b2f28ec67f809c943bf4684137c72ff185b70429f1aa3c3f2b",
+      "content_hash": "2140dc226c4aa18003edb5fc26734f74d2f5826de87657cea7afdddc796d4d73",
       "excluded_from_docs": false
     },
     {
@@ -1763,7 +1754,7 @@
       "name": "rate-limits-guard.sh",
       "description": "The per-session rate-limit reading arm of block-audit-loop-write.sh. Sourced",
       "audience": "adopter",
-      "content_hash": "5e04a5b5cd54a7d2aad4658a223531db172753cb122a895d29347fae83c8299c",
+      "content_hash": "d0ee2ade76cce9c3feb3ae1cb9d32df7fdef628196ec94dd9ae9fb207959ff51",
       "excluded_from_docs": false
     },
     {
@@ -2430,7 +2421,7 @@
       "name": "setup/statusline-left",
       "description": "`/setup-gaia` Phase 4.6 names the sections to run.",
       "audience": "adopter",
-      "content_hash": "1fe19a0b3d4df939c599f70a985c38934b7a3199527f23ea6c5da790edb2e756",
+      "content_hash": "0cfad69f02c7f7990932e2575d13a53f48fe3801ccb264e0fef77ba97486bb3f",
       "excluded_from_docs": false
     },
     {
@@ -2702,7 +2693,7 @@
       "name": "generated-files",
       "description": "Generated Files",
       "audience": "adopter",
-      "content_hash": "0be6e4f4848a1bca53f31e076ee76818dd3206aa75269f55ae3f56e7bf53fc8c",
+      "content_hash": "c5cafdd19fd67945911b1233db1c7896531457ce6c41d1596f3fd6ac89420ba9",
       "excluded_from_docs": false
     },
     {
@@ -2747,7 +2738,7 @@
       "name": "maintainers/hook-registration",
       "description": "Hook Registration",
       "audience": "contributor",
-      "content_hash": "ebc84a215ce352743e21abe828d3d6c6d18d61c5ed8dbbaea3970d6a14e6c061",
+      "content_hash": "d08f70d1342ae8caf75eb22753a62a91b2fedace47145ec0146387f0d57fd4dd",
       "excluded_from_docs": false
     },
     {
@@ -3012,7 +3003,7 @@
       "name": "gaia-truth",
       "description": "Maintainer-only. Finds statements in GAIA's own text that the code no longer makes true, and wording that can work better for Claude, then fixes both, one pull request per area. Run before a release; `## Check a branch` runs before a pull request's first audit.",
       "audience": "contributor",
-      "content_hash": "38c403080a43a1898f60ce6b177d57ae2d9ee75e489ec22459723db7ab6904c0",
+      "content_hash": "55073361d4a0eb26c8e8eb555310fd5536e65ca4f78b163eaf881c44ce8310e9",
       "excluded_from_docs": false
     },
     {
@@ -3084,7 +3075,7 @@
       "name": "release-notes",
       "description": "Maintainer-only. Rewrites a version's CHANGELOG entries as plain-language release notes for the GAIA website. Use for \"write release notes\" or \"what's new on the site for v1.5.0\". Not for editing CHANGELOG.md or cutting a release (/gaia-release).",
       "audience": "contributor",
-      "content_hash": "0e72a03cbefee8b204b4fa90e34a1bd7847241dca572b82c4a91de0942ecaab5",
+      "content_hash": "33d50112ee3207e63fa29d05ebb06e0571abf9d89c73ff2fa0acc9e2a45eae29",
       "excluded_from_docs": false
     },
     {
@@ -3093,7 +3084,7 @@
       "name": "setup-gaia",
       "description": "Runs the single post-init onboarding. Detects the situation and runs only the owed phases; safe to re-run. --reconfigure re-asks the sandbox (an admin's answer also sets the team sandbox-recommendation, asked on its own only when that answer cannot), isolation-policy, squash-only-merge, and statusline decisions.",
       "audience": "adopter",
-      "content_hash": "46c3e9d157ce5a3333c0f3afabffb2e19cc5b4ec08ef7565da04ccf77c2e1bd6",
+      "content_hash": "7db43fe9d0b6847a1a2024eb5d4d760cd3a03bb729a70c069bbc8d2466811aa6",
       "excluded_from_docs": false
     },
     {
@@ -3135,8 +3126,26 @@
     },
     {
       "kind": "skill-file",
-      "path": ".claude/skills/gaia-usage/hooks/hooks.json",
-      "name": ".claude/skills/gaia-usage/hooks/hooks.json",
+      "path": ".claude/skills/gaia-mod/hooks/audit-card.js",
+      "name": ".claude/skills/gaia-mod/hooks/audit-card.js",
+      "description": "// The row of a running audit above the prompt, and the card its Details button",
+      "audience": "adopter",
+      "content_hash": "c827d488c6849cae07f342f1f5552bea4297216d91f0718e884744168e0c8a2a",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": ".claude/skills/gaia-mod/hooks/audit-progress.js",
+      "name": ".claude/skills/gaia-mod/hooks/audit-progress.js",
+      "description": "// The audits this session started, read from the small file each one's driver",
+      "audience": "adopter",
+      "content_hash": "3c7e6c0133a39f7ee9bddd612762f047ec93c008687d5a8ee7895d0f293798c9",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": ".claude/skills/gaia-mod/hooks/hooks.json",
+      "name": ".claude/skills/gaia-mod/hooks/hooks.json",
       "description": "{\"modules\": [\"./register.js\"]}",
       "audience": "adopter",
       "content_hash": "1d09fa003ef48a1c3c871ea86f8335d3b0d59e2224a9de824ec7851f86c9a8ec",
@@ -3144,11 +3153,47 @@
     },
     {
       "kind": "skill-file",
-      "path": ".claude/skills/gaia-usage/hooks/register.js",
-      "name": ".claude/skills/gaia-usage/hooks/register.js",
-      "description": "// Stores the account's usage windows for the session, through the write command",
+      "path": ".claude/skills/gaia-mod/hooks/register.js",
+      "name": ".claude/skills/gaia-mod/hooks/register.js",
+      "description": "import {drawAudits} from './audit-card.js';",
       "audience": "adopter",
-      "content_hash": "44e0de1bdedab3a2f0d1f6da67f73b166ac468a4ef582de29d191f7438c6add9",
+      "content_hash": "27e38ccd9b6add6bfeb05d74b44fd83763c6eee1c8f84178233ddcd9e01b1b69",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": ".claude/skills/gaia-mod/hooks/usage-message.js",
+      "name": ".claude/skills/gaia-mod/hooks/usage-message.js",
+      "description": "// The usage message: what GAIA does when the account's 5-hour or 7-day window",
+      "audience": "adopter",
+      "content_hash": "57baf16193a07c67b8f218b9e1c00c8d958b0cb462b4446fba9ece6d74865ba8",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": ".claude/skills/gaia-mod/hooks/usage-pause.js",
+      "name": ".claude/skills/gaia-mod/hooks/usage-pause.js",
+      "description": "// The pause at 99% and the start after the reset, and what the session has to",
+      "audience": "adopter",
+      "content_hash": "33730f047c77e0aca2c900aa8e3511df80cc2b5d1ba6d6ce6c64adc2be74da95",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": ".claude/skills/gaia-mod/hooks/usage-prompt.js",
+      "name": ".claude/skills/gaia-mod/hooks/usage-prompt.js",
+      "description": "// What a prompt does to a usage pause or a stop that stands, what Claude reads",
+      "audience": "adopter",
+      "content_hash": "fb139d5594453943a53522c09b5af08c19dcebf293f0ad9121aba80b10049cdf",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": ".claude/skills/gaia-mod/hooks/usage-windows.js",
+      "name": ".claude/skills/gaia-mod/hooks/usage-windows.js",
+      "description": "// The account's usage windows as the session knows them: their figures, the",
+      "audience": "adopter",
+      "content_hash": "250b2dfb09cf7cb0fe4cb197bb93aefda83aff6eb2ad3951afe47687dcc24f6d",
       "excluded_from_docs": false
     },
     {
@@ -3287,7 +3332,7 @@
       "name": ".claude/skills/update-gaia/references/conflict-flow.md",
       "description": "update-gaia: conflict flow",
       "audience": "adopter",
-      "content_hash": "0649a9b34f55a6c502f7e425e6d5bae9845b22e2c85377ae9e44f741e26aaf99",
+      "content_hash": "ba8af8bc272b629063cd7ef3221d0ace7e8d1b368f0c531a1bab8ba32360dcf2",
       "excluded_from_docs": false
     },
     {
@@ -3346,8 +3391,26 @@
     },
     {
       "kind": "skill-file",
-      "path": "apps/web/.claude/skills/gaia-usage/hooks/hooks.json",
-      "name": "apps/web/.claude/skills/gaia-usage/hooks/hooks.json",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/audit-card.js",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/audit-card.js",
+      "description": "// The row of a running audit above the prompt, and the card its Details button",
+      "audience": "adopter",
+      "content_hash": "c827d488c6849cae07f342f1f5552bea4297216d91f0718e884744168e0c8a2a",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/audit-progress.js",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/audit-progress.js",
+      "description": "// The audits this session started, read from the small file each one's driver",
+      "audience": "adopter",
+      "content_hash": "3c7e6c0133a39f7ee9bddd612762f047ec93c008687d5a8ee7895d0f293798c9",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/hooks.json",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/hooks.json",
       "description": "{\"modules\": [\"./register.js\"]}",
       "audience": "adopter",
       "content_hash": "1d09fa003ef48a1c3c871ea86f8335d3b0d59e2224a9de824ec7851f86c9a8ec",
@@ -3355,11 +3418,47 @@
     },
     {
       "kind": "skill-file",
-      "path": "apps/web/.claude/skills/gaia-usage/hooks/register.js",
-      "name": "apps/web/.claude/skills/gaia-usage/hooks/register.js",
-      "description": "// Stores the account's usage windows for the session, through the write command",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/register.js",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/register.js",
+      "description": "import {drawAudits} from './audit-card.js';",
       "audience": "adopter",
-      "content_hash": "44e0de1bdedab3a2f0d1f6da67f73b166ac468a4ef582de29d191f7438c6add9",
+      "content_hash": "27e38ccd9b6add6bfeb05d74b44fd83763c6eee1c8f84178233ddcd9e01b1b69",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/usage-message.js",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/usage-message.js",
+      "description": "// The usage message: what GAIA does when the account's 5-hour or 7-day window",
+      "audience": "adopter",
+      "content_hash": "57baf16193a07c67b8f218b9e1c00c8d958b0cb462b4446fba9ece6d74865ba8",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/usage-pause.js",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/usage-pause.js",
+      "description": "// The pause at 99% and the start after the reset, and what the session has to",
+      "audience": "adopter",
+      "content_hash": "33730f047c77e0aca2c900aa8e3511df80cc2b5d1ba6d6ce6c64adc2be74da95",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/usage-prompt.js",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/usage-prompt.js",
+      "description": "// What a prompt does to a usage pause or a stop that stands, what Claude reads",
+      "audience": "adopter",
+      "content_hash": "fb139d5594453943a53522c09b5af08c19dcebf293f0ad9121aba80b10049cdf",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "skill-file",
+      "path": "apps/web/.claude/skills/gaia-mod/hooks/usage-windows.js",
+      "name": "apps/web/.claude/skills/gaia-mod/hooks/usage-windows.js",
+      "description": "// The account's usage windows as the session knows them: their figures, the",
+      "audience": "adopter",
+      "content_hash": "250b2dfb09cf7cb0fe4cb197bb93aefda83aff6eb2ad3951afe47687dcc24f6d",
       "excluded_from_docs": false
     },
     {
@@ -3538,11 +3637,11 @@
           77
         ],
         [
-          156,
-          158
+          168,
+          170
         ]
       ],
-      "content_hash": "74947ea55037d1236852fc150e191a5fdae1fc89ddd5d37cd1cb56d3a335f849",
+      "content_hash": "6843eb5c515aaf9af9235c7a3081c696a3c0946f65e3f56534da442e7f2c43e0",
       "excluded_from_docs": false
     },
     {
@@ -3562,11 +3661,11 @@
       "audience": "mixed",
       "marker_blocks": [
         [
-          77,
-          79
+          74,
+          76
         ]
       ],
-      "content_hash": "f7481d357317e897e048555c382a349070975dcee74ac96323e67d2585fa74c7",
+      "content_hash": "bd6b6b517988166a11205893cf3c88aec09ac2d28f8bc6607b10bac62eec7bdb",
       "excluded_from_docs": false
     },
     {
@@ -3585,7 +3684,7 @@
           50
         ]
       ],
-      "content_hash": "47e20172de51ff11fd66dcb03d2ca750d531591ff6fb889469d9be62593f430e",
+      "content_hash": "d9f5f8a0c9c7cf54d96890dc2323af50fc137ab9a9dbe6fae79d20466bba572f",
       "excluded_from_docs": false
     },
     {
@@ -3603,7 +3702,7 @@
       "name": "wiki/concepts/Claude Skills.md",
       "description": "Claude Skills",
       "audience": "adopter",
-      "content_hash": "46e835af044679fcc11029f489d8d3a6fbf1c69d39ba7291dee59e09ed33fe85",
+      "content_hash": "d26e9f34388135c26858d1d8e1549dc86cac72e193322cf7b3dadc9871db0b36",
       "excluded_from_docs": false
     },
     {
@@ -3627,7 +3726,7 @@
       "name": "wiki/concepts/Customizing GAIA.md",
       "description": "Customizing GAIA",
       "audience": "adopter",
-      "content_hash": "1829de3422b1130d47e55594c52e955d70573eb4da9c3a82966b35c796511de6",
+      "content_hash": "dc5ce2b29b1975e4544cf6f6b1db3fa38a279a0f2fa30f4e9d95a8e8b1b94d0a",
       "excluded_from_docs": false
     },
     {
@@ -3708,7 +3807,7 @@
       "name": "wiki/concepts/GAIA Next.md",
       "description": "GAIA Next",
       "audience": "adopter",
-      "content_hash": "4bacc226120d883885c01cdb8fa2f92686663e04e59dca300054ce8f5972a4e1",
+      "content_hash": "a42f702d298b3709e4e59b9a6aa7a8237d13df029948ac7adfef84e62810cad9",
       "excluded_from_docs": false
     },
     {
@@ -3793,7 +3892,7 @@
           176
         ]
       ],
-      "content_hash": "f92cd1e5e13e87d6bbe64e852e1df6200c04db6ccd07f1315f53509a33c3cbe2",
+      "content_hash": "5349957e6383681b4c455fa85a11907fed93e8bc1b974460fd620bdb3184cbc0",
       "excluded_from_docs": false
     },
     {
@@ -3855,7 +3954,7 @@
       "name": "wiki/concepts/Local Working State.md",
       "description": "Local Working State",
       "audience": "adopter",
-      "content_hash": "3408c7c545ce47e0107471177c6696afc98084ed909bad78fb6ad29c61464b8e",
+      "content_hash": "08628ab9a3a52b5a63ea720652adc1aefc08a81173a476b4760b595f407e0c30",
       "excluded_from_docs": false
     },
     {
@@ -3959,7 +4058,7 @@
           221
         ]
       ],
-      "content_hash": "aea93e3a0e2653835ac2d80c013cf2a433ef1119316a9f09a0753d80bf56d19a",
+      "content_hash": "ad17a9a2b2cdc5d572cff0e1b8d45bbf233ab977fb667208d0b58d4396537bd8",
       "excluded_from_docs": false
     },
     {
@@ -3968,22 +4067,7 @@
       "name": "wiki/concepts/Package Descriptor.md",
       "description": "Package Descriptor",
       "audience": "adopter",
-      "content_hash": "7450a710326f0f76df6634885de6ea6f35de55d5a84efc2fc2f77b90f9f0fae1",
-      "excluded_from_docs": false
-    },
-    {
-      "kind": "wiki-page",
-      "path": "wiki/concepts/Per-session Rate-limit Reading And Dispatch Checkpoint.md",
-      "name": "wiki/concepts/Per-session Rate-limit Reading And Dispatch Checkpoint.md",
-      "description": "Per-session rate-limit reading and dispatch checkpoint",
-      "audience": "mixed",
-      "marker_blocks": [
-        [
-          46,
-          48
-        ]
-      ],
-      "content_hash": "18f5e3369562dbbe6a228cda30153149be6fbc294ed5551184ef74ff584561bc",
+      "content_hash": "e15650c361347b7ae2e2c954f3c7702fd2fb951dd14343038981e321447f9c89",
       "excluded_from_docs": false
     },
     {
@@ -4044,7 +4128,7 @@
       "name": "wiki/concepts/Release Workflow.md",
       "description": "Release Workflow",
       "audience": "contributor",
-      "content_hash": "9d7a7eefbcb421bb17274d3a241211629c2ccee5d741ac189c95c6cc611dbc24",
+      "content_hash": "c6505e5ed98bfe6484972c7e339f9e8421383ee7333bba885efe70a654a81834",
       "excluded_from_docs": false
     },
     {
@@ -4132,7 +4216,16 @@
       "name": "wiki/concepts/Usage Ledger.md",
       "description": "Usage Ledger",
       "audience": "adopter",
-      "content_hash": "f5563e3f94993151f397fd31b6130694db0afdb96ae701693e8492ac3fb13c06",
+      "content_hash": "fa3947f33ad11164e729b3773f21d1c5f276cf348c3acdd08f1b76b97b38801f",
+      "excluded_from_docs": false
+    },
+    {
+      "kind": "wiki-page",
+      "path": "wiki/concepts/Usage Limits.md",
+      "name": "wiki/concepts/Usage Limits.md",
+      "description": "Usage limits",
+      "audience": "adopter",
+      "content_hash": "5af07d36a168a707a7a2f2c187812da41c97ef5542967621cfec462396497f06",
       "excluded_from_docs": false
     },
     {
@@ -4156,7 +4249,7 @@
           95
         ]
       ],
-      "content_hash": "d109946a6c3be9e27de54256be0a7690fc85477319c09ed438283cc87e68a696",
+      "content_hash": "24bc1ead1b457372020531a37677417d8da5e84f742b9376ff5e4b382bf82174",
       "excluded_from_docs": false
     },
     {
@@ -4171,11 +4264,11 @@
           45
         ],
         [
-          78,
-          83
+          77,
+          82
         ]
       ],
-      "content_hash": "9826a34882091cb3d4b9e85bbe83cebb92ea499f6ba49570437bd085446fb5e5",
+      "content_hash": "9a10a83e17c6cbb9e2de48071031719813adab1c2775b7750ba2c3a88f52a3c7",
       "excluded_from_docs": false
     },
     {
@@ -4353,7 +4446,7 @@
       "name": "wiki/decisions/Forensics Triage Workflow.md",
       "description": "Decision: Forensics Triage Workflow",
       "audience": "contributor",
-      "content_hash": "b524237f990fef92820420efe6c24ca8d84c572b5e92d0297292be2d879bbb80",
+      "content_hash": "5a4f5153dd2605ed37ee9cf9884398fe5aee6346d3f2f66fb1e0bb015d2380f9",
       "excluded_from_docs": false
     },
     {
@@ -4362,7 +4455,7 @@
       "name": "wiki/decisions/GAIA Next Give-Up Skip And Loop Pacing.md",
       "description": "GAIA Next Give-Up Skip and Loop Pacing",
       "audience": "adopter",
-      "content_hash": "ebba4a64b87352ecf10ff35121e24dfe881024c452f5bd71dd9f5d642f498063",
+      "content_hash": "8fce420db948ddee8a90550384bae483b0c58812e2d26bb6cc637de3dabbe5d1",
       "excluded_from_docs": false
     },
     {
@@ -4371,7 +4464,7 @@
       "name": "wiki/decisions/GAIA Next Usage Pause.md",
       "description": "GAIA Next Usage Pause",
       "audience": "adopter",
-      "content_hash": "c3d957f3be012f4463f68b9bfba3523e98f2836e23a8baabfb9c3156e8a25600",
+      "content_hash": "b37ec2959153266075a455d6033e9aa487163356bd7ce7ef6bbc6fdc58075548",
       "excluded_from_docs": false
     },
     {
@@ -4984,7 +5077,7 @@
           180
         ]
       ],
-      "content_hash": "6558e5acdc7dbde178d2dc651a07bf139bfe97ff9427f6479a66c57e9cbe6989",
+      "content_hash": "949f04c47580cf345e8a7231d43fc8bb84bd3ec64f57ddd9e37d68c6c90d0e52",
       "excluded_from_docs": false
     },
     {
@@ -5002,7 +5095,7 @@
       "name": "wiki/meta/lint-report.md",
       "description": "Lint Report: 2027-01-02",
       "audience": "contributor",
-      "content_hash": "0f34d70d09d74c24d85db71664191e7cfff3d15d68c3e6bab8d3e326193ceb36",
+      "content_hash": "d931fd08c08fe7cda3c0a3513d95e7ca3dd76c8d97bae3bf3f4ff2013fcade11",
       "excluded_from_docs": false
     },
     {
@@ -5026,7 +5119,7 @@
           65
         ]
       ],
-      "content_hash": "be9d8662b6898575af2d5a3af050c9e7d52d4d19a0c756fc2f942db85d412ac6",
+      "content_hash": "def2ef4f7600ad6f71cecd615709bf60ac33c51aeed7365bc5b0fe0a0025e01b",
       "excluded_from_docs": false
     },
     {
@@ -5188,7 +5281,7 @@
       "name": "audit-ci-tests.yml",
       "description": "GAIA: Audit CI Tests",
       "audience": "contributor",
-      "content_hash": "1b5d4cc12a063b4cbd84d946d3205e0df173bc416a82fe7ef08fef985f7dde25",
+      "content_hash": "e2317a00264b66eed950d8447400acb85aa93da1f0509a3ec499b3af92cba14d",
       "excluded_from_docs": false
     },
     {

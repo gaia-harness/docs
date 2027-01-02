@@ -101,7 +101,6 @@ These hooks record what happened, add guidance at the right moment, or approve a
 | Hook | What it does |
 |---|---|
 | `classify-git-command` | [Approves ordinary git commands](#git-commands-without-a-prompt) without a permission prompt. |
-| `rate-limit-checkpoint-inject` | Tells Claude your usage figures before it starts sub-agents, when a [usage limit runs high](/workflow/statusline/#when-a-limit-runs-high). |
 | `usage-capture` | Records the session's model usage and effort level for the local [usage ledger](/models-and-context/cost/). Runs at session start and when Claude stops. |
 
 #### Git commands without a prompt
@@ -117,9 +116,16 @@ An ordinary commit, push, rebase, or merge in your repository runs without askin
 | `issue-claim-release` | Removes `in-progress` from the issues a merged pull request closes. |
 | `debt-sentinel-touch` | Refreshes the statusline's tech-debt count. |
 
-## The usage reader
+## GAIA's mod
 
-GAIA reads your 5-hour and 7-day usage through a Claude Code mod, a small add-on that Claude Code loads from `.claude/skills/gaia-usage/`. It saves the figures behind the [usage limit warnings](/workflow/statusline/#when-a-limit-runs-high). It is not a skill, and there is nothing to run.
+A mod is a small add-on that Claude Code loads into a session. GAIA's is in `.claude/skills/gaia-mod/`, and there is nothing to install. It does four things:
+
+- **Usage limits.** It reads your 5-hour and 7-day usage, shows a message near a limit, and has Claude [pause before it](/workflow/statusline/#when-a-limit-runs-high).
+- **Your percentages.** It adds [`/gaia-limits`](/workflow/statusline/#change-the-percentages), which sets the percentages where each limit turns yellow and red.
+- **Audits.** It shows [how far along a running audit is](/workflow/code-audit-team/#follow-its-progress).
+- **Claude Desktop.** It shows GAIA's [nudges as buttons](/workflow/statusline/#in-claude-desktop).
+
+To turn it off, type `/plugin` and disable `gaia-mod`. Claude then works up to your limits without a warning, and `/gaia-next` no longer stops at one. The rest of GAIA works without it.
 
 ## Not hooks, but enforced
 

@@ -27,9 +27,24 @@ To run the audit yourself:
 Run the audit on this pull request.
 ```
 
-It runs in the background and can take a while, because it waits for CI. A pending `GAIA-Audit progress` status on the pull request shows the current step, the model at work, the minutes, and the cost so far. Claude reports the verdict when it ends.
+It runs in the background and can take a while, because it waits for CI. Claude reports the verdict when it ends.
 
 When Claude asks about an audit or a merge, it also shows [what the pull request's audits have cost, and an estimate for the next one](/models-and-context/cost/#what-a-pull-requests-audits-cost).
+
+#### Follow its progress
+
+In the session that started the audit, a row above the prompt names the current step and the minutes so far:
+
+```text
+Audit of #123: Fix review, 26 min   [Details]
+```
+
+- **Details** shows how long each kind of step has taken. Steps can overlap, so the times can add up to more than the total.
+- **"No sign of life since 14:05"** usually means the audit died. Ask Claude to check, and to run it again if it did.
+
+The row shows in the terminal and in Claude Desktop. It does not come back after a `/clear`.
+
+Anyone can follow along on GitHub. A pending `GAIA-Audit progress` status on the pull request shows the current step, the model at work, the minutes, and the cost so far.
 
 #### While it runs
 

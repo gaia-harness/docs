@@ -1,6 +1,6 @@
 # GAIA's actual surface
 
-Verified against gaia `aa4db5328` (the 2.5.1 release candidate), 2027-01-02. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
+Verified against gaia `7481ad997` (the 2.5.2 release candidate), 2027-01-02. Volatile: re-check before publishing. When this file disagrees with `.gaia/release-exclude` or the source, the source wins. At each release tag, bump the SHA above and refresh the lists.
 
 Read by the `docs-audit` agent and the `source-survey` skill at start, and by anyone checking whether something ships.
 
@@ -14,7 +14,7 @@ GAIA is a pnpm workspace: the shared harness at the root (`.claude/`, `.gaia/`, 
 
 User-only commands set `disable-model-invocation`: `/gaia-init`, `/setup-gaia`, `/gaia-fitness`, `/gaia-forensics`, `/gaia-codify`, `/gaia-residue`. `/gaia-spec` and `/gaia-plan` are removed in 2.4.0. `/health-audit`, `/gaia-handoff` and `/gaia-pickup` were removed earlier.
 
-**Layer 2: other skills.** Root: `file-tech-debt`, plus the `gaia/` references folder (no slash entry) and `gaia-usage/` (2.5.0), a Claude Code mod rather than a skill: it stores the 5-hour and 7-day usage reading. `apps/web/.claude/skills/gaia-usage/` is its generated copy. Frontend, `gaia/apps/web/.claude/skills/`: `gaia-react-perf`, `new-component`, `new-hook`, `new-route`, `new-service`, `playwright-cli`, `react-code`, `skeleton-loaders`. `react-doctor` installs per machine under `apps/web/.claude/skills/` (gitignored). Removed in 2.4.0: `naming-conventions`, `tdd`, `tdd-react`, `typescript`, `tailwind`, `a11y-fixes`, `eslint-fixes`. Frontend runbooks Claude follows on request are in `gaia/apps/web/.claude/instructions/` (`add-locale.md`, `remove-i18n.md`, `snake-case-api.md`).
+**Layer 2: other skills.** Root: `file-tech-debt`, plus the `gaia/` references folder (no slash entry) and `gaia-mod/` (2.5.2; `gaia-usage/` in 2.5.0 and 2.5.1), a Claude Code mod rather than a skill: it stores the 5-hour and 7-day usage reading, shows the usage message and pauses at 99%, adds `/gaia-limits`, shows a running audit's progress, and draws the nudges as buttons outside the terminal. Nobody has tried it in VS Code. `apps/web/.claude/skills/gaia-mod/` is its generated copy. Frontend, `gaia/apps/web/.claude/skills/`: `gaia-react-perf`, `new-component`, `new-hook`, `new-route`, `new-service`, `playwright-cli`, `react-code`, `skeleton-loaders`. `react-doctor` installs per machine under `apps/web/.claude/skills/` (gitignored). Removed in 2.4.0: `naming-conventions`, `tdd`, `tdd-react`, `typescript`, `tailwind`, `a11y-fixes`, `eslint-fixes`. Frontend runbooks Claude follows on request are in `gaia/apps/web/.claude/instructions/` (`add-locale.md`, `remove-i18n.md`, `snake-case-api.md`).
 
 **Layer 3: workflow references** at `gaia/.claude/skills/gaia/references/`: `cleanse.md` (+`cleanse/`), `codify.md`, `debt.md` (+`debt/`), `fitness.md`, `forensics.md` (+`forensics/`), `residue.md`, `wiki.md` (+`wiki/`), `setup/`, `cost-record.md`, `isolation.md`, `pr-review.md`, `toolchain.md`, `work-lifecycle.md`, `worthiness-step.md`. Contributor-only blocks inside them are marked `gaia:maintainer-only`. Specs, plans and research live in the gitignored `.notebook/` at the main checkout.
 

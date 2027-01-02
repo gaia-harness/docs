@@ -181,6 +181,13 @@ A release can ship migration notes for steps a file merge cannot do, such as mov
 - **After-merge notes** run as part of the update.
 - **Blocking notes** stop the update before anything changes. `/update-gaia` asks whether to follow the note now. Afterwards, run `/update-gaia` again to get anything newer.
 
+### Updating to 2.5.2
+
+GAIA's add-on for usage limits, `gaia-usage`, is now [`gaia-mod`](/reference/hooks/#gaias-mod), and it does more. Start new sessions after the merge to load it.
+
+- **If you had turned `gaia-usage` off**, turn `gaia-mod` off in `/plugin`. The new name starts turned on.
+- **If you are on a Max plan**, your 7-day limit now turns yellow at 75% and red at 90%, as on every plan. To change that, type [`/gaia-limits`](/workflow/statusline/#change-the-percentages).
+
 ### Updating to 2.5.1
 
 In 2.5.0, some of GAIA's [dark theme checks](/workflow/testing/#accessibility-and-dark-theme) on your stories stopped working without saying so. The accessibility check still ran, but a story with a console error, no content, or a loading region that never finished could pass. 2.5.1 turns those checks back on, so the Quality Gate can fail on your own stories during the update.
@@ -195,7 +202,7 @@ If you changed one of the files below and get a [conflict question](#when-you-bo
 ### Updating to 2.5.0
 
 1. **Before the update**, run `claude update` in your terminal. GAIA 2.5.0 needs Claude Code 2.1.358 or later. If you use Claude Desktop, update the app too.
-2. **After the merge**, start new sessions. One that is already open does not load GAIA's new [usage reader](/reference/hooks/#the-usage-reader).
+2. **After the merge**, start new sessions. One that is already open does not load [GAIA's mod](/reference/hooks/#gaias-mod), which reads your usage limits.
 
 GAIA no longer stops a long session to ask whether to clear. Claude Code [compacts it](/models-and-context/token-efficiency/#when-the-context-fills-up) and the work goes on. If you moved that stopping point with `checkpoint-override.json`, GAIA no longer reads the file, and the [cleanup](#leftover-file-cleanup) offers to delete it.
 

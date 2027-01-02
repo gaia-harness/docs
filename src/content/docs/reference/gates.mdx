@@ -222,8 +222,9 @@ Never check the fork's branch out. That puts its hooks and scripts in your worki
 #### Merge without the audit
 
 - **Stops:** `gh pr merge` until [the audit](/workflow/code-audit-team/#the-audit) has cleared the pull request's latest commit. A commit after a clean audit usually needs only a [short follow-up check](/workflow/code-audit-team/#new-commits-after-a-clean-verdict).
+- **Also stops:** `gh pr merge` when this gate's own script crashes, runs out of time, or is missing.
 - **Why:** unreviewed code reaching `main` is what the audit exists to prevent.
-- **Claude:** runs the audit and merges once it is clean.
+- **Claude:** runs the audit and merges once it is clean. If the check itself keeps failing, Claude tells you.
 - **You:** decide what happens when the audit parks, meaning it stops with a reason for you to settle. See [Accepting a parked finding](/workflow/code-audit-team/#accepting-a-parked-finding).
 
 Pull requests [outside the audit's scope](/workflow/code-audit-team/#what-the-audit-covers), and `chore(deps)` ones that only change dependency manifests, skip the audit. They need a [PR review](#pr-review-not-complete) instead, unless they change [only comments, docs, or class names](/workflow/code-audit-team/#pull-requests-that-need-no-review).
