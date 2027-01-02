@@ -11,11 +11,11 @@ export const Row = ({ children }) => (
 	</pre>
 );
 
-GAIA adds a [statusline](https://code.claude.com/docs/en/statusline), the row under the prompt, to Claude Code. [The left side](#the-left-side) is about your session, and [the right side](#the-right-side) names the GAIA commands that are due and why.
+GAIA adds a [statusline](https://code.claude.com/docs/en/statusline), the row under the prompt, to Claude Code. [The left side](#the-left-side) is about your session, and [the right side](#the-right-side) names the GAIA commands that are due and why. Claude Desktop has no statusline, so GAIA shows those commands there [as buttons](#in-claude-desktop).
 
 - **When you need it.** You want to know how close you are to a usage limit, how full Claude's context is, or which GAIA command to run next.
 - **What you do.** When a [nudge](#nudges) appears, run its command.
-- **What Claude does for you.** GAIA keeps the row [up to date](#when-it-updates). It also tells Claude when [a limit runs high](#when-a-limit-runs-high), so Claude can split the work or save its place.
+- **What Claude does for you.** GAIA keeps the row [up to date](#when-it-updates). When [a limit runs high](#when-a-limit-runs-high), it shows you a message, and has Claude save its work and pause before the limit.
 
 The two sides are shown separately below.
 
@@ -53,7 +53,7 @@ The percentage is Claude Code's own. It is a share of the auto-compact window, w
 | 75% or more | <code style={{ background: '#1a1b26' }}>🕔 <S c="#facc15">78%</S> (1h40m)</code> | <code style={{ background: '#1a1b26' }}>📅 <S c="#facc15">80%</S></code> |
 | 90% or more | <code style={{ background: '#1a1b26' }}>🕔 <S c="#f87171">92%</S> (1h2m)</code> | <code style={{ background: '#1a1b26' }}>📅 <S c="#f87171">93%</S> (1d6h)</code> |
 
-A new session shows the project's most recent figures until it has its own. Once a limit's window has passed, it shows `reset`.
+These are the default percentages, and you can [change them](#change-the-percentages). A new session shows the project's most recent figures until it has its own. Once a limit's window has passed, it shows `reset`.
 
 To see each limit with its reset time and how fast it is climbing, ask Claude:
 
@@ -63,43 +63,50 @@ Show me the current usage limit reading.
 
 If a saved figure is ever wrong, delete the files in `.gaia/local/cache/shared/rate-limits/` in the main checkout, from your own terminal. Claude cannot change them. GAIA saves fresh ones as your sessions go on.
 
+#### Change the percentages
+
+Type `/gaia-limits` to see where each limit turns yellow and red. To change one, add the limit (`5-hour` or `7-day`), the yellow percentage, and the red percentage:
+
+```text
+/gaia-limits 7-day 80 95
+```
+
+Red is also where GAIA shows its [usage message](#when-a-limit-runs-high) and where [`/gaia-next`](/workflow/autonomy/#usage-limits-for-a-loop) takes no new job. Only you can run this command, so Claude can never raise its own limits.
+
 ### When a limit runs high
 
-The first time Claude hands work to agents after a limit reaches one of these levels, GAIA tells it, and says when the limit resets:
+When either limit turns red, at 90% by default, GAIA shows a message above the prompt:
 
-| Limit | Warning | Critical |
-|---|---|---|
-| 5-hour | 75% | 90% |
-| 7-day, most plans | 75% | 90% |
-| 7-day, Max 5x | 80% | 92% |
-| 7-day, Max 20x | 85% | 95% |
+<Row><S c="#f87171">You've used 91% of your 5-hour limit.</S>{'\n'}At 99%, Claude will save its work and pause until 15:51.{'\n'}[Save and stop now] [Keep going]</Row>
 
-The agents still start. The figures shape what Claude does next.
+Claude carries on working. It also says this once in the chat, and you can answer there in your own words:
 
-These warnings do not depend on the statusline. They also work in `claude -p` runs, in Claude Desktop, and with your own statusline.
+- **Do nothing.** Claude keeps working and [pauses at 99%](#the-pause-at-99).
+- **Keep going.** The same, without the message.
+- **Save and stop now.** Claude finishes the step, saves its work, and waits. Nothing starts it again until you do.
+- **Don't pause.** This one has no button, so write it in the chat. Claude works past 99% until that limit resets, which can draw on paid usage.
 
-#### The 5-hour limit
+The message and the pause work in the terminal and in Claude Desktop, and with your own statusline.
 
-**When you are there**, Claude asks how to go on at the warning level:
+#### The pause at 99%
 
-- Split the work, when it divides at the next step.
-- Wait, when the limit would run out before it resets.
-- Push through, which draws on paid usage. When this is the only option, Claude goes on without asking.
+Claude finishes its step, saves its work, and stops the agents it started. After the reset it goes on by itself, as long as you leave the session open.
 
-**When you are away**, Claude splits the work at the warning level. At the critical level, it saves its place and stops. In a `/loop` that sets its own pace, it starts again after the reset. Otherwise, such as in a `claude -p` run, it leaves a prompt for you to paste into a new session.
+- **To go on sooner**, write to Claude once it has paused. It carries on right away, and does not pause again until that limit has reset.
+- **These also cancel the automatic start:** stopping Claude, `/clear`, `/resume`, and closing Claude Code.
+- **An [audit](/workflow/code-audit-team/) does not pause.** If a limit is red before one starts, Claude asks whether to start it now or wait for the reset.
+- **You can still hit the limit.** One long answer can use the last few percent at once, most likely on a smaller plan.
 
-#### The 7-day limit
+#### In a `claude -p` run
 
-Work already under way carries on. Claude puts off optional heavy work, such as a [`/gaia-fitness`](/maintenance/fitness/) run or a batch of [`/gaia-debt`](/workflow/debt/) fixes.
-
-A [`/gaia-next` loop](/workflow/autonomy/#usage-limits-for-a-loop) has its own limit, 90% by default, at which it takes no new job.
+There is no message and no pause, because the run cannot start itself again. If the 5-hour limit is red when Claude starts an agent or a workflow, GAIA tells it to save its work and stop. Claude then leaves a prompt for you to paste into a new session after the reset.
 
 #### When Claude gets no warnings
 
-GAIA has no usage figures to go on in these cases:
+GAIA has no usage figures, so there is no message and no pause, in these cases:
 
 - **No Claude subscription**, such as when you pay by API key.
-- **Claude Code does not load GAIA's [usage reader](/reference/hooks/#the-usage-reader).** The folder may not be trusted yet, Claude Code may be too old, or your organization may block it. [`/setup-gaia`](/getting-started/setup-gaia/#8-usage-warnings) checks this and tells you the fix.
+- **Claude Code does not load [GAIA's mod](/reference/hooks/#gaias-mod).** The folder may not be trusted yet, the mod may be turned off, Claude Code may be too old, or your organization may block it. [`/setup-gaia`](/getting-started/setup-gaia/#8-gaias-mod) checks this and tells you the fix.
 
 ### Using your own statusline
 
@@ -131,6 +138,8 @@ Each command's page explains what triggers its nudge.
 
 #### Starting a command
 
+In Claude Desktop, press the [button](#in-claude-desktop). In a terminal:
+
 - **Type these yourself:** `/setup-gaia`, `/gaia-fitness`, `/gaia-codify`, and `/gaia-residue`.
 - **Type these or ask Claude in plain language:** `/update-gaia`, `/update-deps`, `/gaia-wiki`, `/gaia-cleanse`, and `/gaia-debt`.
 
@@ -142,13 +151,19 @@ Each command's page explains what triggers its nudge.
 
 ### Before setup is done
 
-The right side stays empty until [`/setup-gaia`](/getting-started/setup-gaia/) has finished on this machine, because the nudged commands need what it installs. GAIA [asks about setup](/getting-started/setup-gaia/#when-gaia-asks-you) on your first prompt instead. The right side is also empty while setup runs again.
+GAIA shows no nudges until [`/setup-gaia`](/getting-started/setup-gaia/) has finished on this machine, because the nudged commands need what it installs. GAIA [asks about setup](/getting-started/setup-gaia/#when-gaia-asks-you) on your first prompt instead. Nudges also disappear while setup runs again.
 
 If [`/gaia-init`](/getting-started/gaia-init/) ended partway, run it again. GAIA does not ask about setup until it finishes.
 
-### In a linked worktree
+### In Claude Desktop
 
-Maintenance commands run from the main checkout, so a linked worktree shows no nudges.
+GAIA shows the nudges as a row of buttons above the prompt, once Claude has answered your first message in a session. Press one to run its command. If Claude is busy, the command waits until Claude is done.
+
+The row is hidden while a [usage message](#when-a-limit-runs-high) or a [running audit](/workflow/code-audit-team/#follow-its-progress) is shown there, and while Claude is paused for a limit.
+
+### In a worktree or an app's folder
+
+Maintenance commands run from the root of the main checkout. A session in a linked worktree, or one you open in `apps/web`, shows no nudges.
 
 ### On a narrow terminal
 
@@ -168,8 +183,8 @@ A teammate's GAIA update in progress never shrinks past <code style={{ backgroun
 
 ## When it updates
 
-- **Every 15 seconds**, Claude Code redraws the statusline.
-- **At least every 6 hours**, GAIA refreshes the nudges in the background while Claude Code is open in the main checkout. It refreshes sooner once a GAIA or dependency update lands there.
+- **Every 15 seconds**, Claude Code redraws the statusline. In Claude Desktop, the buttons update each time Claude finishes answering.
+- **At least every 6 hours**, in a terminal, GAIA refreshes the nudges in the background while Claude Code is open in the main checkout. It refreshes sooner once a GAIA or dependency update lands there.
 - **When a command finishes**, it clears or refreshes its own nudge.
 - **The `/gaia-debt` count** also refreshes when Claude files, claims, or closes an issue, and at the start of each session.
 

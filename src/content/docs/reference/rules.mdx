@@ -55,7 +55,7 @@ The same goes for the Markdown Claude reads. Each procedure or convention lives 
 | `bats-assertions` | Write [bats](https://github.com/bats-core/bats-core) tests in which every assertion can fail. | `**/*.bats` |
 | `code-comments` | Write no comment by default, only one for what the file cannot show, such as a platform quirk. | Code files |
 | `file-placement` | Put new hooks at the root of `.claude/hooks/`, and project scripts outside `.gaia/`. | `.claude/hooks/**`, `.gaia/scripts/**` |
-| `generated-files` | Change the source of a generated file, never the file itself. | `apps/web/.claude/settings.json`, `apps/web/.claude/skills/gaia-usage/`, `pnpm-lock.yaml` |
+| `generated-files` | Change the source of a generated file, never the file itself. | `apps/web/.claude/settings.json`, `apps/web/.claude/skills/gaia-mod/`, `pnpm-lock.yaml` |
 | `guards-must-fail` | See a guard and its tests fail before trusting them. | Hooks, GAIA's scripts, bats tests, workflows, and Playwright files |
 | `naming` | Use descriptive names. Spell words out, make functions verb phrases, and name a value for what it holds. | Code files, YAML, and Dockerfiles |
 | `typescript` | Follow the [TypeScript style](#typescript) lint cannot check. | `.ts` and `.tsx` files |
